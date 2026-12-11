@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.ci-hub-root {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #101828;
+  background-color: #FAFAFB;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.ci-hub-root .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for enterprise density */
+.ci-hub-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ci-hub-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ci-hub-scroll::-webkit-scrollbar-thumb {
+  background: #D0D5DD;
+  border-radius: 9999px;
+}
+
+.ci-hub-scroll::-webkit-scrollbar-thumb:hover {
+  background: #98A2B3;
+}
