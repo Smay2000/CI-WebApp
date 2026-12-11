@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--navy:#003c71;--midnight:#001e39;--rail-muted:#b8c4d0;--blue:#3485fe;--teal:#00becc;--teal-text:#00777f;--purple:#8800cc;--purple-ink:#440066;--ink:#262626;--slate:#6a737b;--surface-page:#f7f7f7;--surface-card:#ffffff;--surface-sunken:#f2f2f2;--surface-selected:#eff6fd;--surface-ai:#f8f0ff;--border:#e1e3e5;--border-control:#7b858d;--success:#00b050;--success-text:#0a7a3c;--success-bg:#e6f6ec;--warning:#ffc000;--warning-text:#7a5600;--warning-bg:#fff6d9;--danger:#c62828;--danger-bg:#fdecec;--chart-1:#3485fe;--chart-2:#00a3b0;--chart-3:#8800cc;--chart-4:#e0218a;--chart-other:#9aa3ab;--seq-1:#eaf2fd;--seq-2:#c3dcf9;--seq-3:#8fbcf2;--seq-4:#2f74c8;--seq-5:#003c71;--shadow-card:0 1px 3px rgba(0, 30, 57, 0.18);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius-sm:4px;--radius-md:8px;--radius-lg:14px;--radius-pill:999px;--font-sans:Jost, "Century Gothic", CenturyGothic, system-ui, sans-serif;--text-metric:600 32px/36px var(--font-sans);--text-title-page:600 24px/30px var(--font-sans);--text-title-section:600 17px/24px var(--font-sans);--text-title-mobile:600 22px/28px var(--font-sans);--text-body:400 14px/20px var(--font-sans);--text-body-mobile:400 16px/24px var(--font-sans);--text-body-sm:400 13px/18px var(--font-sans);--text-label:600 12px/16px var(--font-sans);}}</style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Insights Library landing, option A: review queue</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="0e091de7-24c8-4f10-8b0d-94157c8fd93d" data-page="Repo-Land-A-Queue.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./oc-base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&amp;display=swap">
+<style>
+body { margin: 0 }
+.oc { min-height: 1340px }
+.a-run { overflow: hidden }
+.a-run__ai { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 12px 24px; background: var(--ai); color: var(--purple-ink); border-bottom: 1px solid var(--line) }
+.a-run__ai b { font-weight: 600 }
+.a-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin: 0; padding: 0; list-style: none }
+.a-steps li { display: flex; gap: 12px; padding: 12px 24px; border-left: 1px solid var(--line) }
+.a-steps li:first-child { border-left: 0 }
+.a-steps li.on { background: var(--sel); box-shadow: inset 0 -2px 0 var(--navy) }
+.a-num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--sunk); font-weight: 600 }
+.a-steps li.on .a-num { background: var(--navy); color: #fff }
+.a-steps div { flex: 1; min-width: 0 }
+.a-steps b { display: block; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy) }
+.a-steps small { display: block; font-size: 13px; line-height: 18px; color: var(--slate) }
+.a-steps li.on small { color: var(--ink) }
+.a-prog { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: var(--line); overflow: hidden }
+.a-prog i { display: block; height: 100%; background: var(--navy) }
+.a-list { overflow: hidden }
+.a-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 12px 24px }
+.a-tabs button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font-weight: 500 }
+.a-tabs button[aria-selected="true"] { background: var(--navy); color: #fff }
+.a-tabs span { font-size: 12px; font-weight: 600 }
+.a-scroll { overflow-x: auto }
+.a-table { min-width: 1060px }
+.a-cols { display: grid; grid-template-columns: 16px minmax(0, 1fr) 80px 96px 72px 104px 220px; column-gap: 16px; align-items: center; padding: 0 24px }
+.a-head { height: 40px; background: var(--sunk); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase }
+.a-group { display: flex; align-items: baseline; gap: 12px; padding: 10px 24px 6px; border-top: 1px solid var(--line) }
+.a-group h2 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy) }
+.a-group p { margin: 0; font-size: 13px; line-height: 18px; color: var(--slate) }
+.a-row { min-height: 72px; padding-top: 10px; padding-bottom: 10px; border-top: 1px solid var(--line) }
+.a-row:hover, .a-row.hover { background: var(--sel) }
+.a-ev { min-width: 0 }
+.a-ev b { display: block; font-weight: 600 }
+.a-ev small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--slate) }
+.a-row.hover small { color: var(--ink) }
+.a-sigs { font-size: 13px; line-height: 18px }
+.a-sigs span { display: flex; align-items: center; gap: 6px }
+.a-act { display: flex; justify-content: flex-end; gap: 4px; color: var(--slate) }
+.a-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 24px; border-radius: 14px; background: var(--midnight); color: #fff }
+.a-send b { display: block; font-size: 17px; line-height: 24px; font-weight: 600 }
+.a-send small { display: block; font-size: 13px; line-height: 18px; color: var(--rail-muted) }
+.a-send .oc-btn { border-color: var(--rail-muted); background: none; color: #fff }
+.a-send .oc-btn.pri { border-color: #fff; background: #fff; color: var(--navy) }
+.l-chip { height: 34px; padding: 0 14px; border: 1px solid #c3dcf9; border-radius: 8px; background: var(--sel); color: var(--navy); font-weight: 600 }
+.l-demo { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--ctl); border-radius: 6px; font-size: 13px; color: var(--ink) }
+.l-ai { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid #e3c8f5; border-radius: 10px; background: var(--ai); color: var(--purple-ink) }
+.l-ai b { font-weight: 600 }
+.l-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: -8px }
+.l-kpi > div { display: flex; gap: 16px; padding: 16px 20px }
+.l-kpi > div.on { background: var(--sel); border-color: #c3dcf9 }
+.l-ic { color: var(--navy); padding-top: 2px }
+.l-kpi small { display: block; font-size: 13px; line-height: 18px; color: var(--ink) }
+.l-kpi b { display: block; font-size: 30px; line-height: 34px; font-weight: 600; color: var(--midnight) }
+.a-group { background: var(--sel) }
+.a-row { min-height: 0; padding-top: 8px; padding-bottom: 8px }
+.a-ev b { font-size: 14px }
+.a-ev small { flex-wrap: nowrap !important; white-space: nowrap }
+.oc-head p { max-width: none !important }
+.a-act .oc-btn { height: 32px; padding: 0 16px }
+.a-ev small .oc-tag { padding: 0 8px; border: 1px solid var(--line); background: var(--card); font-size: 12px; line-height: 20px }
+.a-ev small { font-size: 12px }
+.oc-chip.new { padding: 0 12px; border-radius: 999px }
+.oc-chip.hold { padding: 0 12px; border-radius: 999px; background: var(--sunk) }
+.oc-link.u { text-decoration: underline }
+.a-flag { display: inline-flex; align-items: center; gap: 4px; height: 20px; margin-left: 8px; padding: 0 8px; border-radius: 4px; background: var(--warn-bg); color: var(--warn-t); font-size: 12px; line-height: 16px; font-weight: 600; vertical-align: 1px; white-space: nowrap }
+.oc-btn.rev { border-color: var(--warn-t); background: var(--warn-t); color: #fff }
+.u-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding: 12px 16px; border: 1px solid #f0b4b4; border-radius: 10px; background: var(--danger-bg); color: var(--ink) }
+.u-alert .u-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--danger); color: #fff }
+.u-alert b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--danger) }
+.u-alert small { display: block; font-size: 13px; line-height: 18px; color: var(--ink) }
+.oc-btn.urg { border-color: var(--danger); background: var(--danger); color: #fff }
+.a-flag.urg { margin-left: 0;  background: var(--danger-bg); color: var(--danger); box-shadow: inset 0 0 0 1px #f0b4b4 }
+.a-group.urg h2 { color: var(--danger) }
+.a-cols { grid-template-columns: 16px minmax(0, 1fr) 96px 120px 200px }
+.a-table { min-width: 760px }
+.a-hsel { display: flex; align-items: center; gap: 14px }
+.a-selall { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px }
+.a-hact { display: flex; align-items: center; justify-content: flex-end; gap: 10px; letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 500; color: var(--ink) }
+.a-head { height: 48px }
+.oc-urg.hi { font-weight: 600; color: var(--danger) }
+.oc-urg.hi::before { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg) }
+/* no tick boxes: selection happens from the bottom banner */
+.a-cols { grid-template-columns: minmax(0, 1fr) 96px 120px 200px }
+</style>
+</helmet>
+<div class="oc">
+<aside class="oc-rail">
+<div class="oc-brand"><span class="oc-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="2.2" fill="currentColor"></circle><circle cx="8" cy="8" r="5.6" fill="none" stroke="#00becc" stroke-width="1.4"></circle></svg></span><span><b>CI Hub</b><small>Endoscopy EMEA</small></span></div>
+<nav class="oc-nav" aria-label="Main">
+<a class="on" href="#" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path></svg>Insights Library<span aria-label="3 to review">3</span></a>
+<a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Landscape</a>
+<a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg>Health dashboard</a>
+</nav>
+<div class="oc-user"><span class="oc-av" aria-hidden="true">CL</span><span><b>CI Lead</b><small>Upstream EMEA Marketing</small></span></div>
+</aside>
+<div class="oc-main">
+<header class="oc-top"><button class="oc-scope" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"></path></svg>All EMEA<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="l-chip" type="button">CI Lead view</button><span class="oc-flex"></span><span class="oc-meta">Analysis updated today, 06:00</span><span class="l-demo"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>Illustrative data</span></header>
+<main class="oc-page">
+<div class="oc-head"><div><p class="oc-eyebrow">Insights Library</p><h1>All Insights</h1><p>Each insight combines field and online signals about the same topic and is ranked by urgency and strength.</p></div><span class="oc-flex"></span></div>
+
+<div class="u-alert" role="status"><span class="u-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 17v.5"></path></svg></span><span><b>2 Alerts&nbsp;</b><small>Olympus backorder on biopsy forceps and snares · Cook Medical biliary stents reaching end of life</small></span><span class="oc-flex"></span><button class="oc-btn urg" type="button">Review urgent insights</button></div>
+<p class="l-ai"><span class="oc-aim">AI</span><span><b>AI analysis complete.</b> 46 new signals from field teams and online research were linked into 6 insights overnight.</span><span class="oc-flex"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3Z"></path><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z"></path></svg></p>
+<div class="l-kpi">
+<div class="oc-card"><span class="l-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path></svg></span><div><small>Insights this week</small><b>6</b><small>Linked from 46 signals</small></div></div>
+<div class="oc-card on"><span class="l-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3Z"></path><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z"></path></svg></span><div><small>New</small><b>3</b><small>Not yet reviewed</small></div></div>
+<div class="oc-card"><span class="l-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z"></path></svg></span><div><small>Sent</small><b>1</b><small>In the last digest, 2 Dec</small></div></div>
+</div>
+
+<div class="oc-filters"><label class="oc-find"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4-4"></path></svg><span class="sr">Search insights</span><input type="search" placeholder="Search insights and competitors"></label><button class="oc-dd" type="button">Competitor<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="oc-dd" type="button">Country<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="oc-dd" type="button">Franchise<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><a class="oc-link u" href="#" style="text-decoration: underline; font-weight: 600">Clear all</a></div>
+
+<section class="oc-card a-list" aria-label="Insights">
+<div class="a-tabs" role="tablist" aria-label="Status"><button type="button" role="tab" aria-selected="true">All <span>6</span></button><button type="button" role="tab" aria-selected="false">New <span>3</span></button><button type="button" role="tab" aria-selected="false">Sent <span>1</span></button></div>
+<div class="a-scroll"><div class="a-table">
+<div class="a-cols a-head"><span class="a-hsel"><span>Insight</span></span><span>Urgency</span><span>Strength</span><span class="a-hact"></span></div>
+
+<div class="a-group"><h2>This week</h2><p>5 insights · most urgent first</p></div>
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>Olympus: backorder on biopsy forceps and snares after an IT outage</b><small><span class="oc-tag">Supply &amp; availability</span><span class="oc-tag">Olympus</span><span class="oc-tag">IT, ES, FR</span></small></a><span class="oc-urg hi">High</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></span>Strong</span><span class="a-act"><button class="oc-btn sm pri" type="button">View</button></span></div>
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>Cook Medical: biliary stent range reaches end of life</b><small><span class="oc-tag">End of life</span><span class="oc-tag">Cook Medical</span><span class="oc-tag">DK</span></small></a><span class="oc-urg hi">High</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></span>Moderate</span><span class="a-act"><button class="oc-btn sm pri" type="button">View</button></span></div>
+
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>Micro-Tech: EVT system launched at ESGE, aimed at Endo-SPONGE</b><small><span class="oc-tag">Product launch</span><span class="oc-tag">Micro-Tech</span><span class="oc-tag">EMEA, DE, NL, ES</span></small></a><span class="oc-urg md">Medium</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></span>Moderate</span><span class="a-act"><button class="oc-btn sm pri" type="button">View</button></span></div>
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>Micro-Tech: low-cost clip range pushed in UK tenders<span class="a-flag"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h12l-2.5 4L17 12H5"></path></svg>Pricing mention</span></b><small><span class="oc-tag">Tender activity</span><span class="oc-tag">Micro-Tech</span><span class="oc-tag">UK</span></small></a><span class="oc-urg md">Medium</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i></i><i></i></span>Weak</span><span class="a-act"><button class="oc-btn sm rev" type="button">Review</button></span></div>
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>Olympus: image drop-out complaints on a duodenoscope</b><small><span class="oc-tag">Quality complaint</span><span class="oc-tag">Olympus</span><span class="oc-tag">NL</span></small></a><span class="oc-urg md">Medium</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i></i><i></i></span>Weak</span><span class="a-act"><button class="oc-btn sm pri" type="button">View</button></span></div>
+
+<div class="a-group"><h2>Keep watching</h2><p>1 insight · low urgency, for awareness</p></div>
+<div class="a-cols a-row"><a class="a-ev" href="#"><b>STERIS: 510(k) submitted for a new snare range</b><small><span class="oc-tag">Regulatory</span><span class="oc-tag">STERIS</span><span class="oc-tag">Global</span></small></a><span class="oc-urg lo">Low</span><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></span>Strong</span><span class="a-act"><button class="oc-btn sm pri" type="button">View</button></span></div>
+</div></div></section>
+
+<section class="a-send" aria-label="This week's digest">
+<div><b>This week's digest</b><small>6 insights ready · 3 new&nbsp;</small></div>
+<span class="oc-flex"></span>
+<button class="oc-btn" type="button">Personalise selection and review digest</button>
+<button class="oc-btn pri" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z"></path></svg>Select all and review digest</button>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

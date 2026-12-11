@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--navy:#003c71;--midnight:#001e39;--rail-muted:#b8c4d0;--blue:#3485fe;--teal:#00becc;--teal-text:#00777f;--purple:#8800cc;--purple-ink:#440066;--ink:#262626;--slate:#6a737b;--surface-page:#f7f7f7;--surface-card:#ffffff;--surface-sunken:#f2f2f2;--surface-selected:#eff6fd;--surface-ai:#f8f0ff;--border:#e1e3e5;--border-control:#7b858d;--success:#00b050;--success-text:#0a7a3c;--success-bg:#e6f6ec;--warning:#ffc000;--warning-text:#7a5600;--warning-bg:#fff6d9;--danger:#c62828;--danger-bg:#fdecec;--chart-1:#3485fe;--chart-2:#00a3b0;--chart-3:#8800cc;--chart-4:#e0218a;--chart-other:#9aa3ab;--seq-1:#eaf2fd;--seq-2:#c3dcf9;--seq-3:#8fbcf2;--seq-4:#2f74c8;--seq-5:#003c71;--shadow-card:0 1px 3px rgba(0, 30, 57, 0.18);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius-sm:4px;--radius-md:8px;--radius-lg:14px;--radius-pill:999px;--font-sans:Jost, "Century Gothic", CenturyGothic, system-ui, sans-serif;--text-metric:600 32px/36px var(--font-sans);--text-title-page:600 24px/30px var(--font-sans);--text-title-section:600 17px/24px var(--font-sans);--text-title-mobile:600 22px/28px var(--font-sans);--text-body:400 14px/20px var(--font-sans);--text-body-mobile:400 16px/24px var(--font-sans);--text-body-sm:400 13px/18px var(--font-sans);--text-label:600 12px/16px var(--font-sans);}}</style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Insights Library: insight card</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="1c0430df-f37a-48b7-94cf-26ec7a420c31" data-page="Repo-Event-Card.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./oc-base.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&amp;display=swap">
+<style>
+body { margin: 0 }
+.oc { min-height: 1160px }
+.ev { position: absolute; z-index: 6; top: 40px; left: 50%; transform: translateX(-50%); width: min(1120px, calc(100% - 32px)); display: flex; flex-direction: column; border-radius: 14px; background: var(--card); box-shadow: 0 8px 32px rgba(0, 30, 57, 0.3) }
+.ev-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--line) }
+.ev-bar span { color: var(--slate) }
+.ev-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink) }
+.ev-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px }
+.ev-main { display: flex; flex-direction: column; gap: 20px; padding: 24px }
+.ev-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.ev-main h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; color: var(--navy); text-wrap: balance }
+.ev-meta { margin: -12px 0 0; color: var(--slate) }
+.ev-so { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 8px; background: var(--ai) }
+.ev-so__h { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--purple-ink) }
+.ev-so p { margin: 0; font-size: 16px; line-height: 24px }
+.ev-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.ev-tile { padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px }
+.ev-tile p { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate) }
+.ev-tile b { display: block; margin-top: 4px; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy) }
+.ev-tile small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px }
+.ev-sh h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600 }
+.ev-sh p { margin: 0; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-sigs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px }
+.ev-sig { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; column-gap: 16px; padding: 16px; border-top: 1px solid var(--line) }
+.ev-sig:first-child { border-top: 0 }
+.ev-badge { display: inline-flex; align-items: center; gap: 6px; align-self: start; height: 24px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600 }
+.ev-badge.field { background: var(--sel); color: var(--navy) }
+.ev-badge.web { background: var(--ai); color: var(--purple-ink) }
+.ev-sig q { display: block; font-size: 15px; line-height: 22px; quotes: none }
+.ev-sig small { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-sig small b { font-weight: 500; color: var(--ink) }
+.ev-att { display: inline-flex; align-items: center; gap: 6px; align-self: start; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--navy); white-space: nowrap }
+.ev-side { display: flex; flex-direction: column; gap: 20px; padding: 24px; border-left: 1px solid var(--line); background: var(--page); border-radius: 0 0 14px 0 }
+.ev-side h3 { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate) }
+.ev-field { padding: 12px; border: 1px solid var(--ctl); border-radius: 8px; background: var(--card) }
+.ev-field small { display: block; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-who { display: flex; flex-direction: column; gap: 8px }
+.ev-who span { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card) }
+.ev-who em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--slate) }
+.ev-acts { display: flex; flex-direction: column; gap: 8px }
+.ev-acts .oc-btn { width: 100% }
+.ev-acts .row { display: flex; gap: 8px }
+.ev-acts .row .oc-btn { flex: 1 }
+.ev-hist { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-hist li + li { margin-top: 6px }
+@media (max-width: 1000px) {
+  .ev-body { grid-template-columns: minmax(0, 1fr) }
+  .ev-side { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px }
+  .ev-tiles { grid-template-columns: minmax(0, 1fr) }
+}
+.rcs { display: flex; flex-wrap: wrap; gap: 8px }
+.rc { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13px }
+.rc button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: var(--slate) }
+.rc-add { height: 30px; padding: 0 12px; border: 1px dashed var(--ctl); border-radius: 999px; background: none; color: var(--navy); font-size: 13px; font-weight: 600 }
+.ev-foot { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--card); border-radius: 0 0 14px 14px }
+.ev-chk { display: inline-flex; align-items: center; gap: 8px; font-size: 14px }
+.ev-chk input { width: 18px; height: 18px }
+.ev-edit { width: 100%; justify-content: center }
+.ev-to { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--ctl); border-radius: 8px; background: var(--card) }
+.ev-to label { font-size: 13px; line-height: 18px; font-weight: 600 }
+.ev-to input { width: 100%; height: 36px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--ctl); border-radius: 8px; background: var(--card); font: inherit; color: var(--ink); box-sizing: border-box }
+.ev-sug { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 600 }
+.ev-to small { display: block; font-size: 13px; line-height: 18px; color: var(--slate) }
+.ev-to .oc-btn { width: 100%; justify-content: center }
+/* message to go with the insight: blank, with an option to have AI draft it */
+.ev-msg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px }
+.ev-ai { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border: 1px solid #e3d3f2; border-radius: 999px; background: var(--ai); color: var(--purple-ink); font: inherit; font-size: 13px; font-weight: 600 }
+.ev-msg textarea { display: block; width: 100%; min-height: 112px; padding: 10px 12px; border: 1px solid var(--ctl); border-radius: 8px; background: var(--card); font: inherit; font-size: 14px; line-height: 20px; color: var(--ink); box-sizing: border-box; resize: vertical }
+</style>
+</helmet>
+<div class="oc">
+<aside class="oc-rail">
+<div class="oc-brand"><span class="oc-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="2.2" fill="currentColor"></circle><circle cx="8" cy="8" r="5.6" fill="none" stroke="#00becc" stroke-width="1.4"></circle></svg></span><span><b>CI Hub</b><small>Endoscopy EMEA</small></span></div>
+<nav class="oc-nav" aria-label="Main"><a class="on" href="#">Insights Library<span>4</span></a><a href="#">Landscape</a><a href="#">Health dashboard</a></nav>
+</aside>
+<div class="oc-ghost" aria-hidden="true"><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="oc-scrim"></div>
+
+<section class="ev" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+<div class="ev-bar"><button class="ev-icon" type="button" aria-label="Previous insight"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button><button class="ev-icon" type="button" aria-label="Next insight"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button><span class="oc-flex"></span><button class="ev-icon" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div class="ev-body">
+<div class="ev-main">
+<div class="ev-kick"><span class="oc-tag">Backorder</span><span class="oc-tag">ETM · Biopsy, snares</span><span class="oc-tag">Local · IT, ES, FR</span><span class="oc-chip new">New</span></div>
+<h2 id="ev-title">Olympus can't supply biopsy forceps and snares in Italy, Spain and France</h2>
+<p class="ev-meta">First seen 2 Dec · last updated today, 07:40 · 3 signals from field teams and online research</p>
+
+<div class="ev-so"><span class="ev-so__h"><span class="oc-aim">AI</span>So what, inferred from the signals</span><p>Olympus accounts in three markets need product now. Offer our biopsy forceps and snares this week, and check our own stock before we commit.</p></div>
+
+<div class="ev-tiles">
+<div class="ev-tile"><p>Urgency</p><b><span class="oc-urg hi">High</span></b><small>Accounts are short of product today</small></div>
+<div class="ev-tile"><p>Strength</p><b><span class="oc-str"><span class="oc-bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></span>Strong</span></b><small>Field and online agree · no conflicts</small></div>
+<div class="ev-tile"><p>Spread</p><b>3 markets</b><small>Italy and Spain from the field, France from the supply notice</small></div>
+</div>
+
+<div class="ev-sh"><h3>Signals behind this insight (3)</h3></div>
+<ul class="ev-sigs">
+<li class="ev-sig"><span class="ev-badge field"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M11 18h2"></path></svg>Field app</span><span><q>A hospital buyer said Olympus can't deliver snares until January.</q><small><b>Field rep, Italy</b><span>2 Dec</span><span>Customer meeting</span><span>Customer said</span></small></span><span></span></li>
+<li class="ev-sig"><span class="ev-badge field"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M11 18h2"></path></svg>Field app</span><span><q>Two accounts asked us for alternative biopsy forceps this week.</q><small><b>Field rep, Spain</b><span>4 Dec</span><span>Customer meeting</span><span>Customer said</span></small></span><span></span></li>
+<li class="ev-sig"><span class="ev-badge web"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"></path></svg>Online research</span><span><q>A customer supply notice lists biopsy forceps and snares as delayed in EMEA.</q><small><b>Found by AI</b><span>5 Dec</span><span>Olympus customer notice</span><span>Published</span></small></span></li>
+</ul>
+</div>
+
+<aside class="ev-side" aria-label="Decision">
+<button class="oc-btn ev-edit" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>Edit insight card</button>
+<div><h3>Send this insight</h3><div class="ev-to"><label for="ev-to-in">To<input id="ev-to-in" type="text" placeholder="Name, team or email"></label><div><span class="ev-sug">Suggested Shares</span><div class="rcs"><span class="rc">Marketing manager, Italy<button type="button" aria-label="Remove Marketing manager, Italy"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></span><span class="rc">Marketing manager, Spain<button type="button" aria-label="Remove Marketing manager, Spain"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></span><span class="rc">Marketing manager, France<button type="button" aria-label="Remove Marketing manager, France"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></span><button class="rc-add" type="button">+ Add a person</button></div></div><div class="ev-msg"><div class="ev-msg-h"><label for="ev-msg-in">Message</label><button class="ev-ai" type="button"><span class="oc-aim">AI</span>Draft with AI</button></div><textarea id="ev-msg-in" rows="5" placeholder="Write a message to go with this insight"></textarea></div><button class="oc-btn pri" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z"></path></svg>Send this insight now</button></div></div>
+<div><h3>History</h3><ul class="ev-hist"><li>Today 07:40 · AI linked a 3rd signal</li><li>5 Dec · AI raised strength to Strong</li><li>2 Dec · Insight created from a field signal</li></ul></div>
+</aside>
+</div>
+<footer class="ev-foot"><span class="oc-flex"></span><button class="oc-btn" type="button">Save edits</button><button class="oc-btn pri" type="button">Close</button></footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

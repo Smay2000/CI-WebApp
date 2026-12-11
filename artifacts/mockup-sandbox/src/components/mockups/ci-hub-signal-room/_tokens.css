@@ -1,0 +1,73 @@
+/* CI Hub, Signal room design tokens.
+   Safe to adopt as is: these are only variables and font loading.
+   Fonts: add this to the page head, or the equivalent for the app's setup:
+   https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@300;400;500&display=swap */
+
+:root {
+  /* Dark surfaces: four depths of Boston Scientific navy */
+  --sr-bg: #060b18;            /* page */
+  --sr-rail: #04070f;          /* side menu, slightly darker than the page */
+  --sr-panel: #0d172a;         /* panels and cards */
+  --sr-panel-raised: #152239;  /* things that sit on a panel */
+  --sr-line: rgba(160, 180, 235, 0.11);
+  --sr-line-strong: rgba(160, 180, 235, 0.20);
+
+  /* Text on dark */
+  --sr-text: #ecf0f8;
+  --sr-text-2: #a9b4cb;
+  --sr-text-3: #7a869f;
+  --sr-white: #ffffff;         /* headlines and key numbers only */
+
+  /* Brand */
+  --sr-navy: #003c71;          /* Boston Scientific navy: ambient light, light-surface actions */
+  --sr-purple: #8800cc;        /* Boston Scientific purple: reserved for AI, used sparingly */
+  --sr-violet: #c98bff;        /* purple made readable on dark: AI tags, node rings, menu marker */
+
+  /* Signal colours: each has one meaning. If nothing is happening, nothing glows. */
+  --sr-teal: #00becc;          /* a field signal, a source reference, "on" */
+  --sr-teal-bright: #62e8ef;   /* the same, as a lit dot or meter segment */
+  --sr-online: #9db4ff;        /* an online source (drawn as a ring, not a filled dot) */
+  --sr-coral: #ff7263;         /* urgent, and only urgent */
+  --sr-amber: #f0b254;         /* not known yet, or needs a check (for example pricing) */
+  --sr-green: #4fd1a1;         /* acted on, check passed */
+
+  /* Light reading surface: used only where people read a brief or digest */
+  --sr-paper: #f8f9fc;
+  --sr-paper-bar: #eef0f6;
+  --sr-paper-line: #e3e7ef;
+  --sr-ink: #0c1626;
+  --sr-ink-2: #4b5568;
+  --sr-ink-3: #7c8698;
+  --sr-paper-heading: #00264a;
+  --sr-paper-action: #003c71;
+  --sr-paper-urgent: #b3261e;
+  --sr-paper-source: #00777f;
+
+  /* Type */
+  --sr-font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sr-font-display: Jost, "Century Gothic", Inter, sans-serif;
+
+  /* Shape */
+  --sr-radius-panel: 16px;
+  --sr-radius-card: 14px;
+  --sr-radius-button: 9px;
+  --sr-radius-small: 8px;
+  --sr-radius-pill: 999px;
+
+  /* Light and depth */
+  --sr-panel-fill: linear-gradient(180deg, rgba(14, 24, 43, 0.78), rgba(8, 13, 26, 0.88));
+  --sr-panel-edge: 0 0 0 1px var(--sr-line-strong), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --sr-ambient: radial-gradient(620px 420px at 88% 4%, rgba(136, 0, 204, 0.13), transparent 70%),
+                radial-gradient(760px 520px at 34% 34%, rgba(0, 74, 150, 0.36), transparent 70%);
+  --sr-button-lit: linear-gradient(180deg, #ffffff, #e2e6f2);
+  --sr-button-lit-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 26px -10px rgba(140, 150, 255, 0.45);
+}
+
+body {
+  font-family: var(--sr-font-ui);
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: -0.006em;
+  font-feature-settings: "cv11", "ss01", "tnum"; /* even-width figures so numbers line up */
+  -webkit-font-smoothing: antialiased;
+}
