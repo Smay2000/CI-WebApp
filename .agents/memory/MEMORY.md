@@ -1,0 +1,1 @@
+- [CI Hub wireframes vs canvas frames](ci-hub-wireframes.md) — existing ci-hub canvas frames are a reworded redesign, not the wireframes; take wording/data from the originals.
