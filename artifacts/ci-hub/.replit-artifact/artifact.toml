@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "CI Hub"
+description = "CI Hub is a competitive intelligence web app for an EMEA endoscopy marketing team. It links field reports and online research into ranked insights, lets the CI Lead review and fix compliance holds, send insights to marketing managers and schedule a weekly digest. Uses demo data."
+version = "1.0.0"
+id = "artifacts/ci-hub"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21911
+
+[services.development]
+run = "pnpm --filter @workspace/ci-hub run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ci-hub", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ci-hub/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21911"
+BASE_PATH = "/"

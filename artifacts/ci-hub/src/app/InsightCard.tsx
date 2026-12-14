@@ -1,0 +1,475 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation, useSearch } from "wouter";
+import type { Urgency } from "@/a2/_shared/data";
+import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
+import { ConvergenceChart, HistoryList, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
+import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
+import { CONTENT, ORDER, type Sig } from "@/store/content";
+import { AppShell, Dropdown, Modal } from "./Shell";
+import { LibraryContent } from "./Library";
+
+const OLD = "came in at about [PRICE] per unit";
+
+type Panel = "send" | "edit" | "resend" | "public";
+
+function Head({
+  pos, onClose, onPrev, onNext, unsaved, onSave, toast, tags, title, meta, notice, metrics,
+}: {
+  pos: string; onClose: () => void; onPrev: () => void; onNext: () => void; unsaved: boolean; onSave: () => void;
+  toast?: ReactNode; tags: ReactNode; title: string; meta: string; notice?: ReactNode; metrics: Metric[];
+}) {
+  return (
+    <header className="a2-drawer-head">
+      <div className="a2-drawer-nav">
+        <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>
+        <span className="a2-drawer-pos" data-testid="text-position">{pos}</span>
+        {unsaved && <span className="a2-unsaved">1 unsaved edit</span>}
+        <span className="a2-flex" />
+        {unsaved && <button type="button" className="a2-btn sm light" onClick={onSave} data-testid="button-save-edits">Save edits</button>}
+        <button type="button" className="a2-sq-btn" aria-label="Previous insight" onClick={onPrev} data-testid="button-prev"><Icon d={icons.left} small /></button>
+        <button type="button" className="a2-sq-btn" aria-label="Next insight" onClick={onNext} data-testid="button-next"><Icon d={icons.right} small /></button>
+      </div>
+      {toast}
+      <div className="a2-drawer-tags">{tags}</div>
+      <h2 data-testid="text-card-title">{title}</h2>
+      <p className="a2-drawer-meta">{meta}</p>
+      {notice}
+      <div className="a2-metrics">
+        {metrics.map((m) => (
+          <div key={m.label} className="a2-metric">
+            <small>{m.label}</small>
+            <div className={`a2-metric-val${m.tone ? ` ${m.tone}` : ""}`}>
+              {m.tone && <i className="a2-urg-dot" style={{ background: m.tone === "high" ? "#FF7875" : "#F5B041" }} />}
+              {m.label === "Urgency" && !m.tone && <i className="a2-urg-dot" style={{ background: "#94A3B8" }} />}
+              {m.rings && <StrengthRings size={26} onDark />}
+              {m.value}
+            </div>
+            <p>{m.note}</p>
+          </div>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+function SignalList({ rows }: { rows: { n: number; source: string; text: ReactNode; meta: string; market: string; marketAccent?: boolean }[] }) {
+  return (
+    <div className="a2-signals-list">
+      {rows.map((s) => (
+        <div key={s.n} className="a2-signal-row" data-testid={`signal-${s.n}`}>
+          <span className="a2-sig-num">{s.n}</span>
+          <span className="a2-sig-src">{s.source}</span>
+          <span className="a2-sig-text">{s.text}</span>
+          <span className="a2-sig-right">
+            <span className={`a2-tag market${s.marketAccent ? " accent" : ""}`}>{s.market}</span>
+            <span>{s.meta}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecipientField({ list, setList, autoFocus, label = "Suggested" }: { list: string[]; setList: (l: string[]) => void; autoFocus?: boolean; label?: string }) {
+  const [to, setTo] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (autoFocus) inputRef.current?.focus(); }, [autoFocus]);
+  const add = () => {
+    const v = to.trim();
+    if (!v) { inputRef.current?.focus(); return; }
+    if (!list.includes(v)) setList([...list, v]);
+    setTo("");
+  };
+  return (
+    <>
+      <label className="a2-field-label" htmlFor="ci-to">To</label>
+      <input id="ci-to" ref={inputRef} type="text" className="a2-input" placeholder="Name, team or email" value={to}
+        onChange={(e) => setTo(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} data-testid="input-to" />
+      <p className="ci-help">Add people by role, for example "Marketing manager, Germany".</p>
+      {list.length > 0 && <p className="a2-field-label">{label}</p>}
+      <div className="a2-chips">
+        {list.map((role) => (
+          <span key={role} className="a2-chip">
+            {role}
+            <button type="button" aria-label={`Remove ${role}`} onClick={() => setList(list.filter((r) => r !== role))}><Icon d={icons.close} small /></button>
+          </span>
+        ))}
+      </div>
+      <button type="button" className="a2-add-link" onClick={add} data-testid="button-add-person">+ Add a person</button>
+    </>
+  );
+}
+
+function SendPanel({ ins, onSend, sending, autoFocus, unlocked }: { ins: Insight; onSend: (r: string[], m: string) => void; sending: boolean; autoFocus: boolean; unlocked?: ReactNode }) {
+  const c = CONTENT[ins.id];
+  const [list, setList] = useState(c.suggested);
+  const [message, setMessage] = useState("");
+  return (
+    <section className="a2-panel tint" aria-label="Send this insight">
+      <h3>Send this insight</h3>
+      {unlocked}
+      <RecipientField list={list} setList={setList} autoFocus={autoFocus} />
+      <div className="a2-field-label" style={{ marginTop: 14 }}>
+        <label htmlFor="ci-msg">Message</label>
+        <button type="button" className="a2-ai-chip soft" onClick={() => setMessage(c.draft)} data-testid="button-draft-ai"><Icon d={icons.spark} small />Draft with AI</button>
+      </div>
+      <textarea id="ci-msg" className="a2-textarea" placeholder="Write a message to go with this insight" value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-message" />
+      <button type="button" className="a2-btn primary wide" style={{ marginTop: 12 }} onClick={() => onSend(list, message)} disabled={sending || list.length === 0} data-testid="button-send-insight">
+        {sending ? <span className="a2-spin" aria-label="Sending" /> : <Icon d={icons.send} small />}
+        Send this insight now
+      </button>
+    </section>
+  );
+}
+
+function SentBox({ ins, onResend }: { ins: Insight; onResend: () => void }) {
+  const digestOnly = ins.recipients.length === 0;
+  return (
+    <section className="a2-panel sent" aria-label="Sent">
+      <h3><span className="a2-sent-ic"><Icon d={icons.check} small /></span>{digestOnly ? "Sent in the 2 Dec digest" : `Sent to ${ins.recipients.length} ${ins.recipients.length === 1 ? "person" : "people"}`}</h3>
+      <p className="a2-sent-meta">{digestOnly ? "2 Dec, 10:00 · by email, to 52 recipients" : `${ins.sentAt} · by email, from CI Lead`}</p>
+      {!digestOnly && <div className="a2-chips">{ins.recipients.map((r) => <span key={r} className="a2-chip plain">{r}</span>)}</div>}
+      {ins.sentMessage && <p className="a2-sent-msg">{ins.sentMessage}</p>}
+      <button type="button" className="a2-btn outline wide" style={{ marginTop: 12 }} onClick={onResend} data-testid="button-send-someone-else">Send to someone else</button>
+    </section>
+  );
+}
+
+function ResendPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
+  const { resend } = useStore();
+  const [list, setList] = useState<string[]>([]);
+  const [message, setMessage] = useState(ins.sentMessage);
+  return (
+    <section className="ci-subpanel" aria-label="Send to someone else">
+      <h3>Send to someone else<button type="button" className="ci-x" aria-label="Close" onClick={onClose}><Icon d={icons.close} small /></button></h3>
+      <p className="ci-help">Already sent to {ins.recipients.length ? ins.recipients.join(", ") : "the 2 Dec digest list"}. New people get the same card.</p>
+      <RecipientField list={list} setList={setList} autoFocus label="Adding" />
+      <label className="a2-field-label" htmlFor="ci-remsg" style={{ marginTop: 14 }}>Message</label>
+      <textarea id="ci-remsg" className="a2-textarea" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message to go with this insight" />
+      <div className="ci-acts">
+        <button type="button" className="a2-btn sm primary" disabled={list.length === 0} onClick={() => { resend(ins.id, list, message); onClose(); }} data-testid="button-resend">
+          <Icon d={icons.send} small />Send to {list.length || ""} {list.length === 1 ? "person" : "people"}
+        </button>
+        <span className="a2-flex" />
+        <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
+      </div>
+    </section>
+  );
+}
+
+function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
+  const { update } = useStore();
+  const [title, setTitle] = useState(ins.cardTitle);
+  const [summary, setSummary] = useState(ins.summary);
+  const [urgency, setUrgency] = useState<Urgency>(ins.urgency);
+  const [category, setCategory] = useState(ins.category);
+  const [markets, setMarkets] = useState(ins.markets);
+  const priceLike = /[€$£]\s?\d|\d+\s?(eur|euro|gbp)/i.test(title + summary);
+  return (
+    <section className="ci-subpanel" aria-label="Edit insight card">
+      <h3>Edit insight card<button type="button" className="ci-x" aria-label="Close" onClick={onClose}><Icon d={icons.close} small /></button></h3>
+      <label className="a2-field-label" htmlFor="ci-et">Title</label>
+      <textarea id="ci-et" className="a2-textarea" style={{ height: 64 }} value={title} onChange={(e) => setTitle(e.target.value)} data-testid="input-edit-title" />
+      <label className="a2-field-label" htmlFor="ci-es">Summary · what it means</label>
+      <textarea id="ci-es" className="a2-textarea" value={summary} onChange={(e) => setSummary(e.target.value)} data-testid="input-edit-summary" />
+      <p className="a2-field-label">Urgency</p>
+      <div className="ci-seg-sm">
+        {(["High", "Medium", "Low"] as Urgency[]).map((u) => (
+          <button key={u} type="button" className={urgency === u ? "on" : ""} onClick={() => setUrgency(u)} data-testid={`button-urgency-${u}`}>{u}</button>
+        ))}
+      </div>
+      <label className="a2-field-label" htmlFor="ci-ec">Topic tag</label>
+      <input id="ci-ec" className="a2-input" value={category} onChange={(e) => setCategory(e.target.value)} />
+      <label className="a2-field-label" htmlFor="ci-em">Market tags</label>
+      <input id="ci-em" className="a2-input" value={markets} onChange={(e) => setMarkets(e.target.value)} />
+      {priceLike && <p className="a2-locked" style={{ marginTop: 10 }}><Icon d={icons.flag} small />This looks like a price. Use [PRICE] instead.</p>}
+      <div className="ci-acts">
+        <button type="button" className="a2-btn sm primary" disabled={!title.trim() || priceLike}
+          onClick={() => { update(ins.id, { cardTitle: title.trim(), summary, urgency, category, markets }); onClose(); }} data-testid="button-save-card">Save changes</button>
+        <span className="a2-flex" />
+        <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
+      </div>
+      <p className="ci-help">Saved changes are recorded in the card history.</p>
+    </section>
+  );
+}
+
+function PublicPanel({ onClose }: { onClose: () => void }) {
+  const { markPublic } = useStore();
+  const [url, setUrl] = useState("");
+  const ok = /^https?:\/\/\S+\.\S+/.test(url.trim());
+  return (
+    <section className="ci-subpanel" aria-label="Add a public source">
+      <h3>Add a public source<button type="button" className="ci-x" aria-label="Close" onClick={onClose}><Icon d={icons.close} small /></button></h3>
+      <p className="ci-help">A price can only be shared if anyone can see it. Link the public page that shows it, for example a published tender award.</p>
+      <label className="a2-field-label" htmlFor="ci-url">Public source link</label>
+      <input id="ci-url" className="a2-input" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} autoFocus data-testid="input-public-url" />
+      <p className="ci-help">The price stays shown as [PRICE] in CI Hub either way.</p>
+      <div className="ci-acts">
+        <button type="button" className="a2-btn sm primary" disabled={!ok} onClick={() => { markPublic(url.trim()); onClose(); }} data-testid="button-confirm-public">Add source and clear hold</button>
+        <span className="a2-flex" />
+        <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
+      </div>
+    </section>
+  );
+}
+
+function AllSignals({ sigs, total, onBack }: { sigs: Sig[]; total: number; onBack: () => void }) {
+  const [kind, setKind] = useState<"" | "field" | "online">("");
+  const [market, setMarket] = useState("");
+  const markets = Array.from(new Set(sigs.map((s) => s.market)));
+  const rows = sigs.filter((s) => (!kind || s.kind === kind) && (!market || s.market === market));
+  return (
+    <>
+      <div className="a2-sec-head" style={{ marginTop: 22 }}>
+        <span>All signals</span>
+        <span className="a2-sec-meta">{rows.length} of {total} · <button type="button" onClick={onBack} data-testid="button-key-signals">Key signals only</button></span>
+      </div>
+      <div className="ci-filters-bar">
+        {([["", "All"], ["field", "Field"], ["online", "Online"]] as const).map(([k, l]) => (
+          <button key={l} type="button" className={`ci-chipbtn${kind === k ? " on" : ""}`} onClick={() => setKind(k)} data-testid={`filter-kind-${l}`}>{l}</button>
+        ))}
+        <span className="a2-flex" />
+        <Dropdown className="a2-dd" label={market || "Market"} heading="Market" allLabel="All markets" value={market} onChange={setMarket} right
+          options={markets.map((m) => ({ value: m, label: m, count: sigs.filter((s) => s.market === m).length }))} />
+      </div>
+      <div style={{ marginTop: 10 }}>
+        {rows.length ? <SignalList rows={sigs.filter((s) => rows.includes(s))} /> : <div className="a2-signals-list"><div className="ci-empty"><b>No signals here</b><p>Try another source type or market.</p></div></div>}
+      </div>
+    </>
+  );
+}
+
+function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; guard: (fn: () => void) => void }) {
+  const store = useStore();
+  const [, nav] = useLocation();
+  const c = CONTENT[ins.id];
+  const isClips = ins.id === "microtech-clips";
+  const stage = store.hold;
+  const [panel, setPanel] = useState<Panel>("send");
+  const [allSigs, setAllSigs] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState<number>(0);
+  const [hover, setHover] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState(DEFAULT_NEW);
+  const [flash, setFlash] = useState(false);
+  const timers = useRef<number[]>([]);
+  const hoverT = useRef<number | undefined>(undefined);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  const idx = ORDER.indexOf(ins.id);
+  const go = (d: number) => guard(() => nav(`/insights/${ORDER[(idx + d + ORDER.length) % ORDER.length]}`));
+  const close = () => guard(() => nav("/insights"));
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".a2-modal")) close(); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  });
+
+  const send = (r: string[], m: string) => {
+    setSending(true);
+    timers.current.push(window.setTimeout(() => {
+      setSending(false);
+      store.send(ins.id, r, m);
+      const t = Date.now();
+      setToast(t);
+      timers.current.push(window.setTimeout(() => setToast((cur) => (cur === t ? 0 : cur)), 6000));
+    }, 600));
+  };
+
+  const apply = (text: string) => {
+    store.applyEdit(text);
+    setHover(false);
+    setEditing(false);
+    setFlash(true);
+    timers.current.push(window.setTimeout(() => setFlash(false), 700));
+  };
+
+  const enter = () => { window.clearTimeout(hoverT.current); hoverT.current = window.setTimeout(() => setHover(true), 150); };
+  const leave = () => { window.clearTimeout(hoverT.current); if (!editing) hoverT.current = window.setTimeout(() => setHover(false), 120); };
+
+  const signal3 =
+    stage === "held" ? (
+      <span className="a2-hl-wrap" onMouseEnter={enter} onMouseLeave={leave} onClick={() => setHover(true)}>
+        A procurement lead said Micro-Tech's clip bid <mark className="a2-mark-price" tabIndex={0} onFocus={() => setHover(true)} data-testid="mark-price">{OLD}</mark> in the latest tender.
+        {hover && (
+          <div className="a2-suggest-pop" role="dialog" aria-label="Suggested wording" onClick={(e) => e.stopPropagation()}>
+            <p className="a2-suggest-title"><Icon d={icons.flag} small />Competitor price, not public</p>
+            <p className="a2-suggest-label">{editing ? "YOUR WORDING" : "SUGGESTED WORDING"}</p>
+            {editing ? (
+              <div className="ci-inline-edit">
+                <textarea className="ci-edit-area" rows={2} value={editText} onChange={(e) => setEditText(e.target.value)} autoFocus data-testid="input-wording" />
+                {editText.includes("[PRICE]") && <p className="ci-help">Remove [PRICE] to clear the hold.</p>}
+              </div>
+            ) : (
+              <p className="a2-suggest-text">… Micro-Tech <mark className="a2-mark-new">{DEFAULT_NEW}</mark> in the latest tender.</p>
+            )}
+            <div className="a2-suggest-acts">
+              <button type="button" className="a2-btn sm primary" disabled={editing && (!editText.trim() || editText.includes("[PRICE]"))}
+                onClick={() => apply(editing ? editText.trim() : DEFAULT_NEW)} data-testid="button-apply">Apply</button>
+              {editing
+                ? <button type="button" className="a2-btn sm outline" onClick={() => { setEditing(false); setEditText(DEFAULT_NEW); }}>Cancel</button>
+                : <button type="button" className="a2-btn sm outline" onClick={() => setEditing(true)} data-testid="button-edit-wording">Edit</button>}
+              <button type="button" className="a2-link plain" onClick={() => { setHover(false); setPanel("public"); }} data-testid="button-is-public">It is public</button>
+            </div>
+          </div>
+        )}
+      </span>
+    ) : stage === "public" ? (
+      <>A procurement lead said Micro-Tech's clip bid {OLD} in the latest tender. <span className="a2-tag green" style={{ marginLeft: 4 }}>Public source added</span></>
+    ) : (
+      <>A procurement lead said Micro-Tech's clip bid{" "}<mark className={`a2-mark-edit${flash ? " flash" : ""}${stage === "saved" ? " saved" : ""}`}>{store.replacement}</mark> in the latest tender.</>
+    );
+
+  const sigs: Sig[] = c.signals;
+  const keySigs = sigs.filter((s) => s.key);
+  const render = (list: Sig[]) => list.map((s) => ({ ...s, text: isClips && s.text === "__CLIPS3__" ? signal3 : s.text }));
+  const totalCount = parseInt(ins.signalsText, 10) || sigs.length;
+  const clipsTotal = isClips ? 4 : totalCount;
+
+  const notice = !isClips ? undefined : stage === "held" ? (
+    <HoldNotice title="Held for review: competitor pricing"
+      text="One of the four signals quotes a competitor's price. Competition law does not allow us to share it unless it is publicly available, so remove the highlighted price before this insight can be sent." />
+  ) : stage === "applied" ? (
+    <HoldNotice title="Price removed, not saved yet" text="You applied the suggested wording to signal 3. Save the edit to clear the hold and unlock sending." />
+  ) : undefined;
+
+  const statusTag = ins.held
+    ? <span className="a2-tag dark-hold"><Icon d={icons.flag} small />Pricing mention</span>
+    : ins.status === "sent" ? <span className="a2-tag dark-cyan">{ins.sentToday ? "Sent today" : "Sent"}</span>
+    : ins.status === "new" ? <span className="a2-tag dark-cyan">New</span> : null;
+
+  const metrics: Metric[] = c.metrics.map((m) =>
+    m.label === "Urgency" ? { ...m, value: ins.urgency, tone: ins.urgency === "High" ? "high" : ins.urgency === "Medium" ? "medium" : undefined } : m,
+  );
+
+  let side: ReactNode;
+  if (panel === "edit") side = <EditPanel ins={ins} onClose={() => setPanel("send")} />;
+  else if (panel === "public") side = <PublicPanel onClose={() => setPanel("send")} />;
+  else if (panel === "resend") side = <ResendPanel ins={ins} onClose={() => setPanel("send")} />;
+  else if (ins.status === "sent") side = <SentBox ins={ins} onResend={() => setPanel("resend")} />;
+  else if (isClips && (stage === "held" || stage === "applied"))
+    side = <LockedSend text={stage === "held" ? "Locked until the highlighted price is removed or a public source is added. Hover the highlight to fix it." : "Locked until you save the edit that removes the price."} />;
+  else
+    side = (
+      <SendPanel key={ins.id} ins={ins} onSend={send} sending={sending} autoFocus={autoSend}
+        unlocked={isClips ? <p className="a2-unlocked"><Icon d={icons.check} small />Hold cleared. You can send this insight now.</p> : undefined} />
+    );
+
+  return (
+    <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <Head
+        pos={`Insight ${idx + 1} of ${ORDER.length}`}
+        onClose={close} onPrev={() => go(-1)} onNext={() => go(1)}
+        unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
+        toast={toast ? (
+          <div className="a2-toast" role="status">
+            <span className="a2-toast-ic"><Icon d={icons.check} small /></span>
+            <span><b>Insight sent to {ins.recipients.length} {ins.recipients.length === 1 ? "person" : "people"}.</b> They get it by email with a link to this card.</span>
+            <button type="button" className="a2-link" onClick={() => { store.undoSend(ins.id); setToast(0); }} data-testid="button-undo">Undo</button>
+          </div>
+        ) : undefined}
+        tags={<>
+          <span className="a2-tag dark">{ins.category}</span>
+          <span className="a2-tag dark">{ins.competitor}</span>
+          <span className="a2-tag dark">{ins.markets}</span>
+          {statusTag}
+        </>}
+        title={ins.cardTitle}
+        meta={c.meta}
+        notice={notice}
+        metrics={metrics}
+      />
+      <div className="ci-drawer-scroll">
+        <div className="a2-drawer-body">
+          <div>
+            <PictureSection meta={c.pictureMeta}
+              chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={c.metrics.find((m) => m.label === "Strength")?.value ?? ins.strength} />}
+              whyLabel={c.whyLabel} why={c.why} />
+            {allSigs ? (
+              <AllSignals sigs={render(sigs) as Sig[]} total={clipsTotal} onBack={() => setAllSigs(false)} />
+            ) : (
+              <>
+                <div className="a2-sec-head" style={{ marginTop: 22 }}>
+                  <span>Key signals</span>
+                  <span className="a2-sec-meta">
+                    {keySigs.length} of {clipsTotal}{isClips ? " · 1 with a price mention" : ""} · <button type="button" onClick={() => setAllSigs(true)} data-testid="button-view-all">View all</button>
+                  </span>
+                </div>
+                <div className={`a2-signals-list${hover ? " has-pop" : ""}`} style={{ marginTop: 10 }}>
+                  {render(keySigs).map((s) => (
+                    <div key={s.n} className="a2-signal-row">
+                      <span className="a2-sig-num">{s.n}</span>
+                      <span className="a2-sig-src">{s.source}</span>
+                      <span className="a2-sig-text">{s.text}</span>
+                      <span className="a2-sig-right">{!isClips && <span className={`a2-tag market${s.marketAccent ? " accent" : ""}`}>{s.market}</span>}<span>{s.meta}</span></span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {!isClips && <HistoryList items={ins.history} />}
+          </div>
+          <div className="a2-side">
+            {panel !== "edit" && (
+              <button type="button" className="a2-btn outline wide" onClick={() => setPanel("edit")} data-testid="button-edit-card">
+                <Icon d={icons.pencil} small />Edit insight card
+              </button>
+            )}
+            {side}
+            {isClips && <HistoryList items={ins.history} boxed />}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function InsightCardPage({ id }: { id: string }) {
+  const store = useStore();
+  const [, nav] = useLocation();
+  const search = useSearch();
+  const ins = store.insights.find((i) => i.id === id);
+  const [pending, setPending] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const guard = (fn: () => void) => {
+    if (store.hold === "applied") setPending(() => fn);
+    else fn();
+  };
+
+  if (!ins) return null;
+  return (
+    <>
+      <div className="ci-blur" aria-hidden="true">
+        <AppShell><LibraryContent selectedId={id} /></AppShell>
+      </div>
+      <div className="ci-layer">
+        <div className="ci-scrim" onClick={() => guard(() => nav("/insights"))} />
+        <aside className="ci-drawer" aria-label="Insight card" role="dialog">
+          <CardBody key={id} ins={ins} autoSend={new URLSearchParams(search).get("send") === "1"} guard={guard} />
+        </aside>
+      </div>
+      {pending && (
+        <Modal>
+          <div className="a2-modal" role="dialog" aria-modal="true" aria-labelledby="ci-unsaved">
+            <h3 id="ci-unsaved">Save your edit before closing?</h3>
+            <p>You removed the competitor price from this insight. If you close without saving, the price comes back and the insight stays on hold.</p>
+            <div className="a2-modal-quote"><b>Signal 3</b> · "{OLD}" replaced with "{store.replacement}"</div>
+            <div className="a2-modal-acts">
+              <button type="button" className="a2-btn sm primary" onClick={() => { store.saveEdit(); const f = pending; setPending(null); f(); }} data-testid="button-save-close">Save and close</button>
+              <button type="button" className="a2-btn sm outline" onClick={() => { store.discardEdit(); const f = pending; setPending(null); f(); }} data-testid="button-discard">Discard edit</button>
+              <span className="a2-flex" />
+              <button type="button" className="a2-link plain" onClick={() => setPending(null)} data-testid="button-keep-editing">Keep editing</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
