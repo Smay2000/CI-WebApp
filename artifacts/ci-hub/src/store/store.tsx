@@ -56,10 +56,8 @@ export const ROLES: Record<Role, { name: string; sub: string; initials: string; 
   "ci-lead": { name: "CI Lead", sub: "Upstream EMEA Marketing", initials: "CL", blurb: "Review, edit and send insights", pill: "CI Lead view" },
   rsm: { name: "Regional sales manager", sub: "Italy · ETM", initials: "RS", blurb: "Insights for your markets, read only", pill: "Regional sales manager view" },
 };
-/* Markets the regional sales manager covers. */
-export const RSM_MARKETS = ["IT"];
-const visibleToRsm = (i: Insight) =>
-  !i.held && (i.markets === "Global" || i.markets.split(", ").some((m) => RSM_MARKETS.includes(m)));
+/* Read-only role: everything the CI Lead has cleared, so the held pricing insight is hidden. */
+const visibleToRsm = (i: Insight) => !i.held;
 
 export interface NotifyPrefs { urgent: boolean; digest: boolean; weekly: boolean }
 

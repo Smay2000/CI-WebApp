@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import type { Urgency } from "@/a2/_shared/data";
 import { AiChip, Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
+import { URGENCY_RANK, useStore } from "@/store/store";
+import { MARKETS } from "@/store/content";
+import { Dropdown, marketLabel } from "./Shell";
 
 /* Regional sales manager (Italy · ETM) dashboard, opened from the weekly digest email.
    Wording and numbers follow wireframe A2 · 7. Only the first insight opens a card. */
@@ -43,10 +47,8 @@ function Chip({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function DashboardContent({ selectedId }: { selectedId?: string }) {
-  const [, nav] = useLocation();
+function DashHeader() {
   return (
-    <div className="ci-dash-page">
       <section className="a2-dark-header" aria-label="Your dashboard summary">
         <div className="ci-head-tools">
           <div className="ci-head-meta">
@@ -68,7 +70,14 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
           <div className="a2-kpi"><b>7 <small className="ci-kpi-of">of 12</small></b><span>seen in your country</span></div>
         </div>
       </section>
+  );
+}
 
+export function DashboardContent({ selectedId }: { selectedId?: string }) {
+  const [, nav] = useLocation();
+  return (
+    <div className="ci-dash-page">
+      <DashHeader />
       <main className="a2-body">
         <div className="ci-dash-filters">
           <span className="ci-dash-show">Show me</span>
@@ -88,7 +97,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
         <section className="a2-table-card" aria-label="Top insights for your selection">
           <div className="ci-dash-tablehead">
             <div><h3>Top insights for your selection</h3><small>4 of 12 · most urgent first</small></div>
-            <span className="a2-btn sm primary ci-inert" aria-disabled="true">View all insights <Icon d={icons.arrowRight} small /></span>
+            <button type="button" className="a2-btn sm primary" onClick={() => nav("/dashboard/all")} data-testid="button-view-all-insights">View all insights <Icon d={icons.arrowRight} small /></button>
           </div>
           <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
           <div className="ci-dash-rows">
@@ -111,5 +120,84 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
         </section>
       </main>
     </div>
+  );
+}
+
+/* "View all insights": the same header, then every cleared insight as cards. Read only. */
+export function AllInsightsContent({ selectedId }: { selectedId?: string }) {
+  const [, nav] = useLocation();
+  const all = useStore().insights;
+  const [tab, setTab] = useState<"all" | "new" | "sent">("all");
+  const [comp, setComp] = useState("");
+  const [country, setCountry] = useState("");
+  const [fr, setFr] = useState("");
+  const byDropdowns = all.filter((i) => (!comp || i.competitor === comp) && (!country || i.markets.split(", ").includes(country)) && (!fr || i.franchise === fr));
+  const inTab = (t: typeof tab) => byDropdowns.filter((i) => t === "all" || (t === "new" ? i.status === "new" : i.status === "sent"));
+  const rows = [...inTab(tab)].sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency]);
+  const competitors = Array.from(new Set(all.map((i) => i.competitor)));
+  const franchises = Array.from(new Set(all.map((i) => i.franchise)));
+  const tabs: [typeof tab, string][] = [["all", "All"], ["new", "New"], ["sent", "Sent"]];
+  return (
+    <>
+      <DashHeader />
+      <main className="a2-body">
+        <div className="a2-filters">
+          <div className="a2-seg" role="tablist" aria-label="Filter insights">
+            {tabs.map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)} data-testid={`tab-${id}`}>
+                {label} <em>{inTab(id).length}</em>
+              </button>
+            ))}
+          </div>
+          <div className="a2-dropdowns">
+            <Dropdown label={comp || "Competitor"} heading="Competitor" allLabel="All competitors" value={comp} onChange={setComp} right
+              options={competitors.map((c) => ({ value: c, label: c, count: all.filter((i) => i.competitor === c).length }))} testId="dropdown-competitor" />
+            <Dropdown label={country ? marketLabel(country) : "Country"} heading="Country" allLabel="All countries" value={country} onChange={setCountry} right
+              options={MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => o.count > 0)} testId="dropdown-country" />
+            <Dropdown label={fr || "Franchise"} heading="Franchise" allLabel="All franchises" value={fr} onChange={setFr} right
+              options={franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length }))} testId="dropdown-franchise" />
+            <span className="a2-dd ci-dash-chip" aria-disabled="true"><Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export</span>
+            <div className="ci-view-toggle" aria-label="Layout">
+              <button type="button" aria-label="Back to the dashboard" onClick={() => nav("/dashboard")} data-testid="button-view-dashboard"><Icon d={icons.library} small /></button>
+              <button type="button" className="active" aria-label="Card view" data-testid="button-view-cards"><Icon d={icons.landscape} small /></button>
+            </div>
+          </div>
+        </div>
+        <p className="ci-grid-count"><b>{rows.length} {rows.length === 1 ? "insight" : "insights"}</b> · most urgent first</p>
+        {rows.length === 0 ? (
+          <div className="ci-empty">
+            <b>No insights match these filters</b>
+            <p>Try another tab, competitor or country.</p>
+            <button type="button" className="a2-btn sm outline" onClick={() => { setTab("all"); setComp(""); setCountry(""); setFr(""); }} data-testid="button-reset-filters">Clear filters</button>
+          </div>
+        ) : (
+          <div className="ci-gcards">
+            {rows.map((r) => {
+              const opens = r.id === "olympus-backorder";
+              return (
+                <article key={r.id} className={`ci-gcard${selectedId === r.id ? " selected" : ""}`} data-testid={`card-${r.id}`}>
+                  <div className="ci-gcard-top">
+                    <UrgencyLabel urgency={r.urgency} />
+                    {r.status === "new" && <span className="a2-tag cyan">New</span>}
+                    {r.status === "sent" && <span className="a2-tag cyan">Sent</span>}
+                  </div>
+                  <small className="ci-gcard-comp">{r.competitor}</small>
+                  <h3>{r.title.charAt(0).toUpperCase() + r.title.slice(1)}</h3>
+                  <p className="ci-gcard-sub">{r.category} · {r.markets}</p>
+                  <div className="ci-gcard-foot">
+                    <div className="a2-str"><b>{r.strength}</b><small>{r.signalsText}</small></div>
+                    {opens ? (
+                      <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}?from=all`)} data-testid={`button-open-${r.id}`}>View</button>
+                    ) : (
+                      <span className="a2-btn sm outline ci-inert" aria-disabled="true">View</span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </>
   );
 }

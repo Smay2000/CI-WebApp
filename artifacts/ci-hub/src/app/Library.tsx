@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { AiChip, Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
-import { Dropdown, HeaderTools, Modal, marketLabel } from "./Shell";
+import { HeaderTools, Modal, marketLabel, useOutside, type Opt } from "./Shell";
 import { ExportDialog } from "./ExportDialog";
 
 type TabId = "all" | "new" | "hold" | "sent";
@@ -107,6 +107,43 @@ function DigestBar() {
   );
 }
 
+interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
+
+/* One "Filters" button that holds the competitor, country and franchise filters. */
+function FiltersButton({ groups }: { groups: FilterGroup[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, () => setOpen(false));
+  const active = groups.filter((g) => g.value).length;
+  return (
+    <div className="ci-dd-wrap" ref={ref}>
+      <button type="button" className={`a2-dd${active ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="button-filters">
+        <Icon d={icons.sliders} small />Filters{active > 0 && <span className="ci-filter-count">{active}</span>}
+      </button>
+      {open && (
+        <div className="ci-menu ci-filter-pop" role="dialog" aria-label="Filters">
+          {groups.map((g) => (
+            <div key={g.key} className="ci-filter-group">
+              <p className="ci-menu-h">{g.title}</p>
+              <div className="ci-filter-chips">
+                <button type="button" className={!g.value ? "on" : ""} onClick={() => g.onChange("")} data-testid={`filter-${g.key}-all`}>All</button>
+                {g.options.map((o) => (
+                  <button key={o.value} type="button" className={g.value === o.value ? "on" : ""} onClick={() => g.onChange(g.value === o.value ? "" : o.value)} data-testid={`filter-${g.key}-${o.value}`}>
+                    {o.label}<em>{o.count}</em>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="ci-filter-foot">
+            <button type="button" className="a2-link plain" disabled={!active} onClick={() => groups.forEach((g) => g.onChange(""))} data-testid="button-clear-filters">Clear all</button>
+            <button type="button" className="a2-btn sm primary" onClick={() => setOpen(false)} data-testid="button-done-filters">Done</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DotRow({ label, n, ring }: { label: string; n: number; ring?: boolean }) {
   return (
     <div className="a2-dotrow">
@@ -194,20 +231,26 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
           </button>
         ))}
       </div>
+        <FiltersButton
+          groups={[
+            { key: "competitor", title: "Competitor", value: comp, onChange: setComp,
+              options: competitors.map((c) => ({ value: c, label: c, count: all.filter((i) => i.competitor === c).length })) },
+            { key: "country", title: "Country", value: country, onChange: setCountry,
+              options: MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => o.count > 0) },
+            { key: "franchise", title: "Franchise", value: fr, onChange: setFr,
+              options: franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length })) },
+          ]}
+        />
+      <span className="a2-flex" />
       <div className="a2-dropdowns">
-        <Dropdown label={comp || "Competitor"} heading="Competitor" allLabel="All competitors" value={comp} onChange={setComp} right
-          options={competitors.map((c) => ({ value: c, label: c, count: all.filter((i) => i.competitor === c).length }))} testId="dropdown-competitor" />
-        <Dropdown label={country ? marketLabel(country) : "Country"} heading="Country" allLabel="All countries" value={country} onChange={setCountry} right
-          options={MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => !isRsm || o.count > 0)} testId="dropdown-country" />
-        <Dropdown label={fr || "Franchise"} heading="Franchise" allLabel="All franchises" value={fr} onChange={setFr} right
-          options={franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length }))} testId="dropdown-franchise" />
-        <button type="button" className="a2-dd ci-export-btn" onClick={() => setExporting(true)} data-testid="button-export">
-          <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export
-        </button>
+        <span className="ci-view-label">View</span>
         <div className="ci-view-toggle" aria-label="Layout">
           <button type="button" className={view !== "split" ? "active" : ""} aria-label="List view" onClick={() => nav("/insights")} data-testid="button-view-list"><Icon d={icons.library} small /></button>
           <button type="button" className={view === "split" ? "active" : ""} aria-label="Split view" onClick={() => preview(previewId ?? rows[0]?.id ?? "olympus-backorder")} data-testid="button-view-split"><Icon d={icons.landscape} small /></button>
         </div>
+        <button type="button" className="a2-dd ci-export-btn" onClick={() => setExporting(true)} data-testid="button-export">
+          <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export
+        </button>
       </div>
     </div>
   );

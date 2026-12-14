@@ -8,7 +8,7 @@ import { InsightCardPage } from '@/app/InsightCard';
 import { DigestPage, ScheduledPage } from '@/app/Digest';
 import { NotFoundPage } from '@/app/Pages';
 import { ORDER } from '@/store/content';
-import { DashboardContent } from '@/app/Dashboard';
+import { AllInsightsContent, DashboardContent } from '@/app/Dashboard';
 
 function Router() {
   const { role } = useStore();
@@ -19,6 +19,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/dashboard"><AppShell><DashboardContent /></AppShell></Route>
+          <Route path="/dashboard/all"><AppShell><AllInsightsContent /></AppShell></Route>
           <Route path="/insights/olympus-backorder"><InsightCardPage id="olympus-backorder" /></Route>
           <Route><Redirect to="/dashboard" /></Route>
         </Switch>

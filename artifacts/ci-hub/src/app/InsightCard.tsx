@@ -8,11 +8,17 @@ import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
 import { AppShell, Dropdown, Modal } from "./Shell";
 import { LibraryContent } from "./Library";
-import { DashboardContent } from "./Dashboard";
+import { AllInsightsContent, DashboardContent } from "./Dashboard";
 
 const OLD = "came in at about [PRICE] per unit";
 
 type Panel = "send" | "edit" | "resend" | "public";
+
+/* Where closing a card returns to: the RSM dashboard (or its all-insights view), else the library. */
+function rsmHome(role: string | null, search: string) {
+  if (role !== "rsm") return "/insights";
+  return new URLSearchParams(search).get("from") === "all" ? "/dashboard/all" : "/dashboard";
+}
 
 function LevelBars({ level, color }: { level: number; color: string }) {
   return (
@@ -289,7 +295,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   const order = ORDER.filter((id) => store.insights.some((i) => i.id === id));
   const idx = order.indexOf(ins.id);
   const go = (d: number) => guard(() => nav(`/insights/${order[(idx + d + order.length) % order.length]}`));
-  const home = store.role === "rsm" ? "/dashboard" : "/insights";
+  const home = rsmHome(store.role, window.location.search);
   const close = () => guard(() => nav(home));
 
   useEffect(() => {
@@ -395,7 +401,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   return (
     <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Head
-        pos={isRsm ? "Top insight 1 of 4" : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
+        pos={isRsm ? (home === "/dashboard/all" ? "Insight 1 of 5" : "Top insight 1 of 4") : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
         onClose={close} onPrev={() => go(-1)} onNext={() => go(1)}
         unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
         toast={toast ? (
@@ -475,14 +481,18 @@ export function InsightCardPage({ id }: { id: string }) {
     else fn();
   };
 
+  const fromAll = new URLSearchParams(search).get("from") === "all";
   if (!ins) return <Redirect to="/insights" />;
   return (
     <>
       <div className="ci-blur" aria-hidden="true">
-        <AppShell>{store.role === "rsm" ? <DashboardContent selectedId={id} /> : <LibraryContent selectedId={id} />}</AppShell>
+        <AppShell>
+          {store.role !== "rsm" ? <LibraryContent selectedId={id} />
+            : fromAll ? <AllInsightsContent selectedId={id} /> : <DashboardContent selectedId={id} />}
+        </AppShell>
       </div>
       <div className="ci-layer">
-        <div className="ci-scrim" onClick={() => guard(() => nav(store.role === "rsm" ? "/dashboard" : "/insights"))} />
+        <div className="ci-scrim" onClick={() => guard(() => nav(rsmHome(store.role, search)))} />
         <aside className="ci-drawer" aria-label="Insight card" role="dialog">
           <CardBody key={id} ins={ins} autoSend={new URLSearchParams(search).get("send") === "1"} guard={guard} />
         </aside>

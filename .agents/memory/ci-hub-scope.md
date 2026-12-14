@@ -10,3 +10,4 @@ Library rows do not open on click; the user switches between list and split view
 There are two sign-ins, picked on a demo sign-in page or from the user menu in the bottom-left: CI Lead (full access) and Regional sales manager (read only; South Europe IT/ES/FR plus Global; held/pricing insights hidden; no send, edit or digest). There is no Marketing manager role.
 **Why:** owner requests, 14 Dec 2026.
 Regional sales manager (Italy · ETM) sees only the Dashboard page from wireframe A2 · 7; only its first insight (Olympus backorder) opens a card, other controls there are inert on purpose. There is no white top bar; search lives in the library's dark header.
+RSM 'View all insights' opens a read-only card grid at /dashboard/all (same header). Pricing/held insight and digest bar are left out for that role.
