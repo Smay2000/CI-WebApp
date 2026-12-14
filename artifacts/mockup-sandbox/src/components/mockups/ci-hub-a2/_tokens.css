@@ -1,0 +1,93 @@
+/* CI Hub — A2 Design Tokens
+   Named tokens for palette, typography, spacing, radii, shadows, and motion. */
+
+:root {
+  /* Brand palette */
+  --a2-navy: #14487E;
+  --a2-navy-hover: #0F3A66;
+  --a2-navy-deep: #091B33;
+  --a2-navy-rail: #091A30;
+  --a2-purple: #8B2FD6;
+  --a2-purple-soft: #F3E8FF;
+  --a2-purple-text: #7A24C2;
+  --a2-cyan: #00C1DE;
+  --a2-cyan-soft: #E0F7FA;
+  --a2-cyan-text: #007E94;
+
+  /* Surfaces */
+  --a2-bg: #F3F6FA;
+  --a2-surface: #FFFFFF;
+  --a2-surface-subtle: #F8FAFC;
+  --a2-surface-tint: #EDF3FA;
+  --a2-border: #E2E8F0;
+  --a2-border-strong: #CBD5E1;
+
+  /* Text */
+  --a2-text-1: #0F172A;
+  --a2-text-2: #475569;
+  --a2-text-3: #64748B;
+  --a2-text-on-dark-1: #FFFFFF;
+  --a2-text-on-dark-2: #C8D9EC;
+  --a2-text-on-dark-3: #90ABC7;
+
+  /* Semantic — urgency & compliance */
+  --a2-high: #D9383A;
+  --a2-high-on-dark: #FF7875;
+  --a2-high-soft: #FEF2F2;
+  --a2-medium: #B4690E;
+  --a2-medium-dot: #D97706;
+  --a2-medium-on-dark: #F5B041;
+  --a2-hold-bg: #FEF5DF;
+  --a2-hold-border: #E7C36A;
+  --a2-low: #64748B;
+  --a2-low-dot: #94A3B8;
+
+  /* Semantic — success */
+  --a2-success: #15803D;
+  --a2-success-dot: #16A34A;
+  --a2-success-soft: #E8F7EE;
+  --a2-success-border: #BBE7CC;
+
+  /* Dark header gradient (the only gradient in the system) */
+  --a2-header-bg:
+    radial-gradient(620px 320px at 88% 12%, rgba(0, 193, 222, 0.28), transparent 68%),
+    radial-gradient(520px 300px at 22% 95%, rgba(139, 47, 214, 0.24), transparent 65%),
+    linear-gradient(125deg, #0C2344 0%, #103562 52%, #134A7F 100%);
+  --a2-stripe: linear-gradient(90deg, #14487E 0%, #14487E 33%, #8B2FD6 33%, #8B2FD6 66%, #00C1DE 66%, #00C1DE 100%);
+
+  /* Typography */
+  --a2-font: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --a2-text-xs: 11px;
+  --a2-text-sm: 12.5px;
+  --a2-text-base: 14px;
+  --a2-text-md: 15.5px;
+  --a2-text-lg: 20px;
+  --a2-text-xl: 26px;
+  --a2-text-2xl: 30px;
+
+  /* Spacing */
+  --a2-sp-1: 4px;
+  --a2-sp-2: 8px;
+  --a2-sp-3: 12px;
+  --a2-sp-4: 16px;
+  --a2-sp-5: 20px;
+  --a2-sp-6: 24px;
+  --a2-sp-7: 28px;
+
+  /* Radii */
+  --a2-r-sm: 6px;
+  --a2-r-md: 8px;
+  --a2-r-lg: 12px;
+  --a2-r-pill: 999px;
+
+  /* Elevation */
+  --a2-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --a2-shadow-drawer: -12px 0 36px rgba(9, 26, 48, 0.24);
+  --a2-shadow-modal: 0 20px 50px rgba(9, 26, 48, 0.28);
+
+  /* Motion timings */
+  --a2-motion-fast: 150ms;
+  --a2-motion-base: 200ms;
+  --a2-motion-drawer: 250ms;
+  --a2-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
