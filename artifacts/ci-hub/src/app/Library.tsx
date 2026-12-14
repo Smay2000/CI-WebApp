@@ -4,6 +4,7 @@ import { AiChip, Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/S
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
 import { Dropdown, Modal, marketLabel } from "./Shell";
+import { ExportDialog } from "./ExportDialog";
 
 type TabId = "all" | "new" | "hold" | "sent";
 
@@ -166,10 +167,11 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
   const [, nav] = useLocation();
   const store = useStore();
   const all = useMarketInsights();
-  const [tab, setTab] = useState<TabId>("all");
-  const [comp, setComp] = useState("");
-  const [country, setCountry] = useState("");
-  const [fr, setFr] = useState("");
+  const [tab, setTab] = useState<TabId>(() => (["all", "new", "hold", "sent"].includes(params.get("tab") ?? "") ? params.get("tab") as TabId : "all"));
+  const [comp, setComp] = useState(() => params.get("competitor") ?? "");
+  const [country, setCountry] = useState(() => params.get("country") ?? "");
+  const [fr, setFr] = useState(() => params.get("franchise") ?? "");
+  const [exporting, setExporting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
 
   const byDropdowns = useMemo(
@@ -209,6 +211,9 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
           options={MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length }))} testId="dropdown-country" />
         <Dropdown label={fr || "Franchise"} heading="Franchise" allLabel="All franchises" value={fr} onChange={setFr} right
           options={franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length }))} testId="dropdown-franchise" />
+        <button type="button" className="a2-dd ci-export-btn" onClick={() => setExporting(true)} data-testid="button-export">
+          <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export
+        </button>
         <div className="ci-view-toggle" aria-label="Layout">
           <button type="button" className={view !== "split" ? "active" : ""} aria-label="List view" onClick={() => nav("/insights")} data-testid="button-view-list"><Icon d={icons.library} small /></button>
           <button type="button" className={view === "split" ? "active" : ""} aria-label="Split view" onClick={() => preview(previewId ?? rows[0]?.id ?? "olympus-backorder")} data-testid="button-view-split"><Icon d={icons.landscape} small /></button>
@@ -216,6 +221,23 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
       </div>
     </div>
   );
+
+  const tabNames: Record<TabId, string> = { all: "Overview", new: "New", hold: "Compliance hold", sent: "Sent" };
+  const exportChips = [
+    tabNames[tab],
+    ...(comp ? [`Competitor: ${comp}`] : []),
+    ...(country ? [`Country: ${marketLabel(country)}`] : ["All EMEA"]),
+    ...(fr ? [`Franchise: ${fr}`] : []),
+  ];
+  const exportLink = (() => {
+    const q = new URLSearchParams();
+    if (tab !== "all") q.set("tab", tab);
+    if (comp) q.set("competitor", comp);
+    if (country) q.set("country", country);
+    if (fr) q.set("franchise", fr);
+    const qs = q.toString();
+    return `${window.location.origin}${import.meta.env.BASE_URL}insights${qs ? `?${qs}` : ""}`;
+  })();
 
   const thead = <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>;
 
@@ -326,6 +348,14 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
       <Header urgentMode={view === "urgent"} urgent={urgentRows.length} fresh={freshCount} />
       <main className="a2-body">
         {(view === "default" || view === "split") && filters}
+        {exporting && (
+          <ExportDialog
+            scope={{ chips: exportChips, rows }}
+            link={exportLink}
+            onClose={() => setExporting(false)}
+            onChangeFilters={() => setExporting(false)}
+          />
+        )}
         {view === "select" && (
           <div className="a2-banner info">
             <b>Choose the insights for the Week 50 digest</b>

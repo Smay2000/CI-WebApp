@@ -136,18 +136,8 @@ export function marketLabel(m: string) {
 }
 
 function TopBar() {
-  const { market, setMarket } = useStore();
   return (
     <header className="a2-topbar">
-      <Dropdown
-        className="a2-pill-btn"
-        label={<><Icon d={icons.globe} small /><span>{marketLabel(market)}</span></>}
-        heading="Market"
-        value={market}
-        options={[{ value: "All EMEA", label: "All EMEA" }, ...MARKETS.map(([c, n]) => ({ value: c, label: n }))]}
-        onChange={setMarket}
-        testId="button-market"
-      />
       <span className="a2-role-pill">CI Lead view</span>
       <Search />
       <span className="a2-flex" />
