@@ -5,5 +5,7 @@ export const modules: ModuleMap = {
   "./components/mockups/ci-hub/InsightDetail.tsx": () => import("../components/mockups/ci-hub/InsightDetail.tsx"),
   "./components/mockups/ci-hub/InsightsLibrary.tsx": () => import("../components/mockups/ci-hub/InsightsLibrary.tsx"),
   "./components/mockups/ci-hub/WeeklyDigest.tsx": () => import("../components/mockups/ci-hub/WeeklyDigest.tsx"),
+  "./components/mockups/ci-hub-signal-room/InsightCard.tsx": () => import("../components/mockups/ci-hub-signal-room/InsightCard.tsx"),
+  "./components/mockups/ci-hub-signal-room/InsightCardHeld.tsx": () => import("../components/mockups/ci-hub-signal-room/InsightCardHeld.tsx"),
   "./components/mockups/ci-hub-signal-room/InsightsLibrary.tsx": () => import("../components/mockups/ci-hub-signal-room/InsightsLibrary.tsx")
 };
