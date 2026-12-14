@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { Urgency } from "@/a2/_shared/data";
 import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
-import { ConvergenceChart, HistoryList, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
+import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
 import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
 import { AppShell, Dropdown, Modal } from "./Shell";
@@ -21,13 +21,13 @@ function Head({
   return (
     <header className="a2-drawer-head">
       <div className="a2-drawer-nav">
-        <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>
         <span className="a2-drawer-pos" data-testid="text-position">{pos}</span>
         {unsaved && <span className="a2-unsaved">1 unsaved edit</span>}
         <span className="a2-flex" />
         {unsaved && <button type="button" className="a2-btn sm light" onClick={onSave} data-testid="button-save-edits">Save edits</button>}
         <button type="button" className="a2-sq-btn" aria-label="Previous insight" onClick={onPrev} data-testid="button-prev"><Icon d={icons.left} small /></button>
         <button type="button" className="a2-sq-btn" aria-label="Next insight" onClick={onNext} data-testid="button-next"><Icon d={icons.right} small /></button>
+        <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>
       </div>
       {toast}
       <div className="a2-drawer-tags">{tags}</div>
@@ -61,7 +61,7 @@ function SignalList({ rows }: { rows: { n: number; source: string; text: ReactNo
           <span className="a2-sig-src">{s.source}</span>
           <span className="a2-sig-text">{s.text}</span>
           <span className="a2-sig-right">
-            <span className={`a2-tag market${s.marketAccent ? " accent" : ""}`}>{s.market}</span>
+            <span className={`a2-tag market`}>{s.market}</span>
             <span>{s.meta}</span>
           </span>
         </div>
@@ -189,7 +189,7 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
         <span className="a2-flex" />
         <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
       </div>
-      <p className="ci-help">Saved changes are recorded in the card history.</p>
+      
     </section>
   );
 }
@@ -404,13 +404,12 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
                       <span className="a2-sig-num">{s.n}</span>
                       <span className="a2-sig-src">{s.source}</span>
                       <span className="a2-sig-text">{s.text}</span>
-                      <span className="a2-sig-right">{!isClips && <span className={`a2-tag market${s.marketAccent ? " accent" : ""}`}>{s.market}</span>}<span>{s.meta}</span></span>
+                      <span className="a2-sig-right">{!isClips && <span className={`a2-tag market`}>{s.market}</span>}<span>{s.meta}</span></span>
                     </div>
                   ))}
                 </div>
               </>
             )}
-            {!isClips && <HistoryList items={ins.history} />}
           </div>
           <div className="a2-side">
             {panel !== "edit" && (
@@ -419,7 +418,6 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
               </button>
             )}
             {side}
-            {isClips && <HistoryList items={ins.history} boxed />}
           </div>
         </div>
       </div>

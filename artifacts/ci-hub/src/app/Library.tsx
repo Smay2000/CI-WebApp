@@ -22,13 +22,16 @@ function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: nu
           <p>Two competitors have supply problems we can act on, and Micro-Tech has launched against Endo-SPONGE.</p>
           <small>46 signals were linked into 6 insights overnight.</small>
         </div>
-        <div className={`a2-kpi urgent${urgentMode ? " on" : ""}`}>
+        <div className={`a2-kpi urgent ci-kpi-toggle${urgentMode ? " on" : ""}`} role="button" tabIndex={0} aria-pressed={urgentMode}
+          onClick={() => nav(urgentMode ? "/insights" : "/insights?view=urgent")}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nav(urgentMode ? "/insights" : "/insights?view=urgent"); } }}
+          data-testid="kpi-urgent">
           <b data-testid="text-urgent-count">{urgent}</b>
           <span>urgent</span>
           {urgentMode ? (
-            <span className="a2-kpi-link static">Showing below</span>
+            <span className="a2-kpi-link" data-testid="button-hide-urgent">Close urgent view ×</span>
           ) : (
-            <button type="button" className="a2-kpi-link" onClick={() => nav("/insights?view=urgent")} data-testid="button-review-urgent">Review urgent →</button>
+            <span className="a2-kpi-link" data-testid="button-review-urgent">Review urgent →</span>
           )}
         </div>
         <div className="a2-kpi new"><b>{fresh}</b><span>new, not yet reviewed</span></div>
@@ -150,7 +153,7 @@ function Preview({ row, onClose }: { row: Insight; onClose: () => void }) {
       <p className="a2-preview-h">{row.signalsText.split(" · ")[0]} behind it</p>
       {c.lanes.map((l) => <DotRow key={l.label} label={l.label} n={l.days.length} ring={l.kind === "online"} />)}
       <button type="button" className="a2-btn primary wide" style={{ marginTop: 18 }} onClick={() => nav(`/insights/${row.id}`)} data-testid="button-open-card">Open insight card →</button>
-      <p className="a2-preview-note">The signals, how the picture formed, history and sending are in the card.</p>
+      <p className="a2-preview-note">The signals, how the picture formed and sending are in the card.</p>
     </aside>
   );
 }
@@ -275,7 +278,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
               <div className="a2-group-bar"><b>{name}</b><span>{note}</span></div>
               {grp.map((row) => (
                 <button key={row.id} type="button" className={`a2-crow ci-row-anim${row.held ? " held" : ""}${previewId === row.id ? " selected" : ""}`}
-                  onClick={() => preview(row.id)} onDoubleClick={() => open(row.id)} data-testid={`row-${row.id}`}>
+                  onClick={() => (previewId === row.id ? nav("/insights") : preview(row.id))} onDoubleClick={() => open(row.id)} data-testid={`row-${row.id}`}>
                   <span className="a2-row-title"><span><span className="a2-row-comp">{row.competitor}: </span><strong>{row.title}</strong></span></span>
                   <span className="a2-crow-meta">
                     <UrgencyLabel urgency={row.urgency} />

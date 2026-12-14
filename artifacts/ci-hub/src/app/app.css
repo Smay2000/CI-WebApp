@@ -124,3 +124,11 @@ body { margin: 0; background: var(--a2-bg); }
 @media (prefers-reduced-motion: reduce) {
   .ci-drawer { animation: a2-fade var(--a2-motion-base) ease both; }
 }
+
+/* Urgent KPI tile toggles the urgent view */
+.ci-kpi-toggle { cursor: pointer; transition: background var(--a2-motion-fast); }
+.ci-kpi-toggle:hover .a2-kpi-link { text-decoration: underline; }
+.ci-kpi-toggle:focus-visible { outline: 2px solid var(--a2-cyan); outline-offset: -2px; }
+
+/* Landscape and Health dashboard are shown but not in use */
+.a2-nav-item.ci-nav-off { cursor: default; pointer-events: none; opacity: 0.55; }

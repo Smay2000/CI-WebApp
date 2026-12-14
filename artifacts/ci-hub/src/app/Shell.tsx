@@ -74,12 +74,12 @@ function LeftRail() {
           <Icon d={icons.library} /><span>Insights Library</span>
           {newCount > 0 && <span className="a2-nav-badge">{newCount}</span>}
         </Link>
-        <Link href="/landscape" className={`a2-nav-item${active === "landscape" ? " active" : ""}`} data-testid="nav-landscape">
+        <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-landscape">
           <Icon d={icons.landscape} /><span>Landscape</span>
-        </Link>
-        <Link href="/health" className={`a2-nav-item${active === "health" ? " active" : ""}`} data-testid="nav-health">
+        </span>
+        <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-health">
           <Icon d={icons.health} /><span>Health dashboard</span>
-        </Link>
+        </span>
       </nav>
       <div className="a2-user">
         <span className="a2-avatar" aria-hidden="true">CL</span>

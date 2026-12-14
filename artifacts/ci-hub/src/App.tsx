@@ -6,7 +6,7 @@ import { AppShell } from '@/app/Shell';
 import { LibraryContent } from '@/app/Library';
 import { InsightCardPage } from '@/app/InsightCard';
 import { DigestPage, ScheduledPage } from '@/app/Digest';
-import { HealthPage, LandscapePage, NotFoundPage } from '@/app/Pages';
+import { NotFoundPage } from '@/app/Pages';
 import { ORDER } from '@/store/content';
 
 function Router() {
@@ -20,8 +20,8 @@ function Router() {
         </Route>
         <Route path="/digest"><AppShell><DigestPage /></AppShell></Route>
         <Route path="/digest/scheduled"><AppShell><ScheduledPage /></AppShell></Route>
-        <Route path="/landscape"><AppShell><LandscapePage /></AppShell></Route>
-        <Route path="/health"><AppShell><HealthPage /></AppShell></Route>
+        <Route path="/landscape"><Redirect to="/insights" /></Route>
+        <Route path="/health"><Redirect to="/insights" /></Route>
         <Route><AppShell><NotFoundPage /></AppShell></Route>
       </Switch>
     </RoutedErrorBoundary>
