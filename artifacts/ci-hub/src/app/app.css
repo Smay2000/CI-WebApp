@@ -264,3 +264,25 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-dash-track i.cyan { background: var(--a2-cyan); }
 .ci-dash-tablehead { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--a2-border); }
 .ci-inert { cursor: default; }
+
+/* RSM card: no side panel, the picture uses the full width */
+.a2-drawer-body.ci-full { grid-template-columns: minmax(0, 1fr); }
+
+/* RSM dashboard fits one screen; the insight list scrolls inside its card */
+.a2:has(.ci-dash-page) { height: 100vh; min-height: 640px; overflow: hidden; }
+.ci-dash-page { display: flex; flex-direction: column; height: 100vh; min-height: 640px; overflow: hidden; }
+.ci-dash-page .a2-dark-header { flex: none; padding: 20px 28px 20px; }
+.ci-dash-page .a2-summary-strip { margin-top: 14px; }
+.ci-dash-page .a2-summary-ai, .ci-dash-page .a2-kpi { padding-top: 12px; padding-bottom: 12px; }
+.ci-dash-page .a2-body { flex: 1; min-height: 0; gap: 12px; padding: 14px 28px 18px; }
+.ci-dash-page .ci-dash-filters { flex: none; margin-bottom: 0; }
+.ci-dash-page .ci-dash-grid { flex: none; margin-bottom: 0; gap: 12px; }
+.ci-dash-page .ci-dash-card { padding: 14px 18px 16px; }
+.ci-dash-page .ci-dash-bars { gap: 8px; margin-top: 12px; }
+.ci-dash-page .a2-table-card { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ci-dash-page .ci-dash-tablehead { flex: none; padding: 12px 20px; }
+.ci-dash-page .a2-thead { flex: none; }
+.ci-dash-rows { flex: 1; min-height: 0; overflow-y: auto; }
+.a2-summary-ai.ci-no-ai-line { border-left: 0; padding-left: 23px; }
+.a2-split:not(.full) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.a2-split:not(.full) .a2-dotrow { grid-template-columns: 90px minmax(0, 1fr) auto; }

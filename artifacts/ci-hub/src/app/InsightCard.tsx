@@ -14,20 +14,6 @@ const OLD = "came in at about [PRICE] per unit";
 
 type Panel = "send" | "edit" | "resend" | "public";
 
-function ReadOnlyBox({ ins }: { ins: Insight }) {
-  return (
-    <section className="a2-panel tint" aria-label="About this insight" data-testid="panel-readonly">
-      <h3>For your markets</h3>
-      <p className="ci-ro-text">
-        {ins.status === "sent"
-          ? `The CI Lead shared this insight${ins.sentAt ? ` (${ins.sentAt})` : ""}.`
-          : "The CI Lead is reviewing this insight. It reaches your team in the weekly digest or when it is sent."}
-      </p>
-      <p className="a2-locked" style={{ marginTop: 12 }}><Icon d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" small />Read only. Only the CI Lead can edit or send insights.</p>
-    </section>
-  );
-}
-
 function LevelBars({ level, color }: { level: number; color: string }) {
   return (
     <svg className="ci-level-bars" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -394,8 +380,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   );
 
   let side: ReactNode;
-  if (isRsm) side = <ReadOnlyBox ins={ins} />;
-  else if (panel === "edit") side = <EditPanel ins={ins} onClose={() => setPanel("send")} />;
+  if (panel === "edit") side = <EditPanel ins={ins} onClose={() => setPanel("send")} />;
   else if (panel === "public") side = <PublicPanel onClose={() => setPanel("send")} />;
   else if (panel === "resend") side = <ResendPanel ins={ins} onClose={() => setPanel("send")} />;
   else if (ins.status === "sent") side = <SentBox ins={ins} onResend={() => setPanel("resend")} />;
@@ -432,7 +417,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
         metrics={metrics}
       />
       <div className="ci-drawer-scroll">
-        <div className="a2-drawer-body">
+        <div className={`a2-drawer-body${isRsm ? " ci-full" : ""}`}>
           <div>
             <PictureSection meta={c.pictureMeta}
               chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={c.metrics.find((m) => m.label === "Strength")?.value ?? ins.strength} />}
@@ -460,14 +445,14 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
               </>
             )}
           </div>
-          <div className="a2-side">
-            {panel !== "edit" && !isRsm && (
+          {!isRsm && <div className="a2-side">
+            {panel !== "edit" && (
               <button type="button" className="a2-btn outline wide" onClick={() => setPanel("edit")} data-testid="button-edit-card">
                 <Icon d={icons.pencil} small />Edit insight card
               </button>
             )}
             {side}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

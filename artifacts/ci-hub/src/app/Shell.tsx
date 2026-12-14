@@ -74,9 +74,6 @@ function LeftRail() {
           <Link href="/dashboard" className="a2-nav-item active" data-testid="nav-dashboard">
             <Icon d={icons.landscape} /><span>Dashboard</span>
           </Link>
-          <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-all-insights">
-            <Icon d={icons.library} /><span>All insights</span><span className="a2-nav-badge">12</span>
-          </span>
         </nav>
       ) : (
       <nav className="a2-nav">

@@ -19,7 +19,7 @@ function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: nu
         Field reports and online research on the same topic are linked into one insight, then ranked by how urgent it is and how strong the evidence is.
       </p>
       <div className="a2-summary-strip">
-        <div className="a2-summary-ai">
+        <div className="a2-summary-ai ci-no-ai-line">
           <AiChip>AI summary · this week</AiChip>
           <p>Two competitors have supply problems we can act on, and Micro-Tech has launched against Endo-SPONGE.</p>
           <small>46 signals were linked into 6 insights overnight.</small>

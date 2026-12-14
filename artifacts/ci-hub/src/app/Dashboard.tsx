@@ -46,7 +46,7 @@ function Chip({ label, value }: { label: string; value: string }) {
 export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const [, nav] = useLocation();
   return (
-    <>
+    <div className="ci-dash-page">
       <section className="a2-dark-header" aria-label="Your dashboard summary">
         <div className="ci-head-tools">
           <div className="ci-head-meta">
@@ -91,6 +91,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             <span className="a2-btn sm primary ci-inert" aria-disabled="true">View all insights <Icon d={icons.arrowRight} small /></span>
           </div>
           <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
+          <div className="ci-dash-rows">
           {TOP.map((r) => (
             <div key={r.id} className={`a2-row ci-row-static${selectedId === r.id ? " selected" : ""}`} data-testid={`row-${r.id}`}>
               <div>
@@ -106,8 +107,9 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
               )}
             </div>
           ))}
+          </div>
         </section>
       </main>
-    </>
+    </div>
   );
 }
