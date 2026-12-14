@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
-import { useStore } from "@/store/store";
+import { ROLES, useStore, type Role } from "@/store/store";
 import { MARKETS } from "@/store/content";
 
 export function useOutside(open: boolean, close: () => void) {
@@ -60,15 +60,25 @@ export function Dropdown({
 
 function LeftRail() {
   const [loc] = useLocation();
-  const { insights } = useStore();
+  const { insights, role } = useStore();
   const newCount = insights.filter((i) => i.status === "new").length;
   const active = loc.startsWith("/landscape") ? "landscape" : loc.startsWith("/health") ? "health" : loc.startsWith("/insights") || loc.startsWith("/digest") ? "library" : "";
   return (
     <aside className="a2-rail" aria-label="Main navigation">
-      <Link href="/insights" className="a2-brand" data-testid="link-home">
+      <Link href={role === "rsm" ? "/dashboard" : "/insights"} className="a2-brand" data-testid="link-home">
         <BrandMark />
         <div><b>CI Hub</b><small>Endoscopy EMEA</small></div>
       </Link>
+      {role === "rsm" ? (
+        <nav className="a2-nav">
+          <Link href="/dashboard" className="a2-nav-item active" data-testid="nav-dashboard">
+            <Icon d={icons.landscape} /><span>Dashboard</span>
+          </Link>
+          <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-all-insights">
+            <Icon d={icons.library} /><span>All insights</span><span className="a2-nav-badge">12</span>
+          </span>
+        </nav>
+      ) : (
       <nav className="a2-nav">
         <Link href="/insights" className={`a2-nav-item${active === "library" ? " active" : ""}`} data-testid="nav-library">
           <Icon d={icons.library} /><span>Insights Library</span>
@@ -81,11 +91,112 @@ function LeftRail() {
           <Icon d={icons.health} /><span>Health dashboard</span>
         </span>
       </nav>
-      <div className="a2-user">
-        <span className="a2-avatar" aria-hidden="true">CL</span>
-        <div><b>CI Lead</b><small>Upstream EMEA Marketing</small></div>
-      </div>
+      )}
+      <UserMenu />
     </aside>
+  );
+}
+
+function UserMenu() {
+  const { role, setRole } = useStore();
+  const [open, setOpen] = useState(false);
+  const [notif, setNotif] = useState(false);
+  const [, nav] = useLocation();
+  const ref = useOutside(open, () => setOpen(false));
+  const me = ROLES[role ?? "ci-lead"];
+  const pick = (r: Role) => { setOpen(false); if (r !== role) { setRole(r); nav(r === "rsm" ? "/dashboard" : "/insights"); } };
+  const signOut = () => { setOpen(false); setRole(null); nav("/insights"); };
+  return (
+    <div className="ci-user-wrap" ref={ref}>
+      {open && (
+        <div className="ci-user-menu" role="menu" data-testid="menu-user">
+          <div className="ci-user-menu-head">
+            <span className="a2-avatar" aria-hidden="true">{me.initials}</span>
+            <div><b>{me.name}</b><small>{me.sub}</small></div>
+          </div>
+          <p className="ci-menu-h">SWITCH VIEW</p>
+          {(Object.keys(ROLES) as Role[]).map((r) => (
+            <button key={r} type="button" role="menuitemradio" aria-checked={role === r} className={`ci-role-opt${role === r ? " on" : ""}`}
+              onClick={() => pick(r)} data-testid={`role-${r}`}>
+              <span><b>{ROLES[r].name}</b><small>{ROLES[r].blurb}</small></span>
+              {role === r && <Icon d={icons.check} small />}
+            </button>
+          ))}
+          <div className="ci-user-menu-sep" />
+          <button type="button" className="ci-user-link" onClick={() => { setOpen(false); setNotif(true); }} data-testid="button-notifications">Notification settings</button>
+          <button type="button" className="ci-user-link" onClick={signOut} data-testid="button-switch-user">Sign in as a different user</button>
+          <button type="button" className="ci-user-link" onClick={signOut} data-testid="button-sign-out">Sign out</button>
+        </div>
+      )}
+      <button type="button" className={`a2-user ci-user-btn${open ? " open" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" data-testid="button-user">
+        <span className="a2-avatar" aria-hidden="true">{me.initials}</span>
+        <div><b>{me.name}</b><small>{me.sub}</small></div>
+      </button>
+      {notif && <NotificationSettings onClose={() => setNotif(false)} />}
+    </div>
+  );
+}
+
+function NotificationSettings({ onClose }: { onClose: () => void }) {
+  const { notify, setNotify, role } = useStore();
+  const [draft, setDraft] = useState(notify);
+  const items: [keyof typeof notify, string, string][] = [
+    ["urgent", "Urgent insights", role === "rsm" ? "Email me when a high-urgency insight affects my markets" : "Email me when a new high-urgency insight is created"],
+    ["digest", "Weekly digest", "Get the weekly digest by email"],
+    ["weekly", "Monday summary", "A short summary of last week's activity every Monday"],
+  ];
+  return (
+    <Modal>
+      <div className="a2-modal" role="dialog" aria-modal="true" aria-labelledby="ci-notif-title" data-testid="dialog-notifications">
+        <h3 id="ci-notif-title">Notification settings</h3>
+        <p>Choose which emails you get from CI Hub.</p>
+        <div className="ci-notif-list">
+          {items.map(([k, label, note]) => (
+            <label key={k} className="ci-notif-row">
+              <span><b>{label}</b><small>{note}</small></span>
+              <input type="checkbox" className="ci-switch" checked={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.checked })} data-testid={`switch-${k}`} />
+            </label>
+          ))}
+        </div>
+        <div className="a2-modal-acts">
+          <button type="button" className="a2-btn sm primary" onClick={() => { setNotify(draft); onClose(); }} data-testid="button-save-notifications">Save</button>
+          <span className="a2-flex" />
+          <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function LoginPage() {
+  const { setRole } = useStore();
+  const [pick, setPick] = useState<Role>("ci-lead");
+  return (
+    <div className="ci-login">
+      <div className="ci-login-card">
+        <div className="ci-login-stripe" aria-hidden="true" />
+        <div className="ci-login-brand">
+          <BrandMark />
+          <div><b>CI Hub</b><small>Endoscopy EMEA</small></div>
+        </div>
+        <h1>Sign in</h1>
+        <p className="ci-login-sub">Choose how you want to use CI Hub today.</p>
+        <div className="ci-login-roles" role="radiogroup" aria-label="Sign in as">
+          {(Object.keys(ROLES) as Role[]).map((r) => (
+            <button key={r} type="button" role="radio" aria-checked={pick === r} className={`ci-login-role${pick === r ? " on" : ""}`}
+              onClick={() => setPick(r)} onDoubleClick={() => setRole(r)} data-testid={`login-${r}`}>
+              <span className="a2-avatar" aria-hidden="true">{ROLES[r].initials}</span>
+              <span><b>{ROLES[r].name}</b><small>{ROLES[r].sub}</small><em>{ROLES[r].blurb}</em></span>
+              <span className="ci-login-radio" aria-hidden="true">{pick === r && <Icon d={icons.check} small />}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="a2-btn primary wide" onClick={() => setRole(pick)} data-testid="button-sign-in">
+          Sign in as {ROLES[pick].name} <Icon d={icons.arrowRight} small />
+        </button>
+        <p className="ci-login-foot">Illustrative data · demo sign-in, no password needed</p>
+      </div>
+    </div>
   );
 }
 
@@ -135,15 +246,16 @@ export function marketLabel(m: string) {
   return m === "All EMEA" ? "All EMEA" : MARKETS.find(([c]) => c === m)?.[1] ?? m;
 }
 
-function TopBar() {
+/* Search, analysis time and demo tag, shown at the top right of the dark page header. */
+export function HeaderTools() {
   return (
-    <header className="a2-topbar">
-      <span className="a2-role-pill">CI Lead view</span>
+    <div className="ci-head-tools">
       <Search />
-      <span className="a2-flex" />
-      <span className="a2-updated"><i className="a2-cyan-dot" aria-hidden="true" />Analysis updated today, 06:00</span>
-      <span className="a2-demo-tag">Illustrative data</span>
-    </header>
+      <div className="ci-head-meta">
+        <span className="a2-updated"><i className="a2-cyan-dot" aria-hidden="true" />Analysis updated today, 06:00</span>
+        <span className="a2-demo-tag">Illustrative data</span>
+      </div>
+    </div>
   );
 }
 
@@ -153,7 +265,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="a2">
         <LeftRail />
         <div className="a2-main">
-          <TopBar />
           {children}
         </div>
       </div>

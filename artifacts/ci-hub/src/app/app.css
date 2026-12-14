@@ -152,3 +152,115 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-export-foot { display: flex; align-items: center; gap: 14px; margin: 20px -24px 0; padding: 14px 24px; border-top: 1px solid var(--a2-border); font-size: 12px; color: var(--a2-text-3); }
 .ci-export-ok { color: var(--a2-success); }
 .ci-export-err { color: var(--a2-high); max-width: 300px; word-break: break-all; }
+
+/* Price suggestion popover: fixed to the viewport so the drawer never clips it */
+.ci-pop-portal { font-family: var(--a2-font); }
+.ci-pop-portal * { box-sizing: border-box; }
+.ci-pop-portal :where(p) { margin: 0; }
+.ci-pop-portal button, .ci-pop-portal textarea { font-family: inherit; }
+.a2-suggest-pop.ci-pop-fixed { position: fixed; z-index: 90; width: 320px; }
+.a2-suggest-pop.ci-pop-fixed.above { transform: translateY(-100%); }
+.a2-row.ci-row-static { cursor: default; }
+
+/* Digest edit mode: remove an insight from the digest */
+.a2-email-icard.ci-removable { position: relative; padding-right: 40px; outline: 1px dashed var(--a2-border-strong); outline-offset: 2px; }
+.ci-icard-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--a2-border); border-radius: 50%; background: #FFFFFF; color: var(--a2-text-2); cursor: pointer; transition: background var(--a2-motion-fast), color var(--a2-motion-fast), border-color var(--a2-motion-fast); }
+.ci-icard-x:hover { background: var(--a2-high-soft); border-color: var(--a2-high); color: var(--a2-high); }
+
+/* Card header level bars */
+.ci-level-bars { flex: none; margin-right: 2px; }
+
+/* Read-only card side panel */
+.ci-ro-text { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--a2-text-2); }
+
+/* User menu (bottom of the left rail) */
+.ci-user-wrap { position: relative; margin-top: auto; }
+.ci-user-btn { width: 100%; margin-top: 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); background: transparent; text-align: left; cursor: pointer; border-radius: 0; transition: background var(--a2-motion-fast); }
+.ci-user-btn:hover, .ci-user-btn.open { background: rgba(255, 255, 255, 0.06); border-radius: var(--a2-r-md); }
+.ci-user-menu { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 80; width: 232px; padding: 8px; border-radius: var(--a2-r-lg); background: #FFFFFF; border: 1px solid var(--a2-border); box-shadow: var(--a2-shadow-modal); animation: a2-fade var(--a2-motion-fast) ease-out both; }
+.ci-user-menu-head { display: flex; align-items: center; gap: 10px; padding: 6px 6px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--a2-border); }
+.ci-user-menu-head .a2-avatar { background: var(--a2-navy); }
+.ci-user-menu-head b { display: block; font-size: 13.5px; font-weight: 600; color: var(--a2-text-1); }
+.ci-user-menu-head small { display: block; font-size: 11.5px; color: var(--a2-text-3); }
+.ci-role-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--a2-r-md); background: transparent; text-align: left; cursor: pointer; color: var(--a2-navy); transition: background var(--a2-motion-fast); }
+.ci-role-opt:hover { background: var(--a2-surface-subtle); }
+.ci-role-opt.on { background: var(--a2-cyan-soft); }
+.ci-role-opt b { display: block; font-size: 13px; font-weight: 600; color: var(--a2-text-1); }
+.ci-role-opt small { display: block; font-size: 11.5px; color: var(--a2-text-3); }
+.ci-user-menu-sep { height: 1px; margin: 6px 0; background: var(--a2-border); }
+.ci-user-link { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--a2-r-md); background: transparent; text-align: left; font-size: 13px; color: var(--a2-text-1); cursor: pointer; }
+.ci-user-link:hover { background: var(--a2-surface-subtle); }
+
+/* Notification settings */
+.ci-notif-list { margin-top: 14px; border-top: 1px solid var(--a2-border); }
+.ci-notif-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--a2-border); cursor: pointer; }
+.ci-notif-row b { display: block; font-size: 13.5px; font-weight: 600; color: var(--a2-text-1); }
+.ci-notif-row small { display: block; margin-top: 2px; font-size: 12px; color: var(--a2-text-3); }
+.ci-switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; background: var(--a2-border-strong); cursor: pointer; transition: background var(--a2-motion-fast); }
+.ci-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: transform var(--a2-motion-fast) var(--a2-ease-out); }
+.ci-switch:checked { background: var(--a2-navy); }
+.ci-switch:checked::after { transform: translateX(16px); }
+
+/* Sign-in page */
+.ci-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px; background: var(--a2-header-bg); font-family: var(--a2-font); }
+.ci-login * { box-sizing: border-box; }
+.ci-login :where(h1, p) { margin: 0; }
+.ci-login button { font-family: inherit; }
+.ci-login-card { position: relative; overflow: hidden; width: 440px; padding: 34px 32px 24px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--a2-shadow-modal); animation: a2-fade var(--a2-motion-base) ease-out both; }
+.ci-login-stripe { position: absolute; inset: 0 0 auto; height: 4px; background: var(--a2-stripe); }
+.ci-login-brand { display: flex; align-items: center; gap: 10px; }
+.ci-login-brand b { display: block; font-size: 15px; font-weight: 600; color: var(--a2-text-1); }
+.ci-login-brand small { display: block; font-size: 12px; color: var(--a2-text-3); }
+.ci-login h1 { margin-top: 26px; font-size: 26px; font-weight: 600; color: var(--a2-navy); }
+.ci-login-sub { margin-top: 4px; font-size: 14px; color: var(--a2-text-2); }
+.ci-login-roles { display: grid; gap: 10px; margin: 22px 0 20px; }
+.ci-login-role { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--a2-border); border-radius: var(--a2-r-lg); background: var(--a2-surface-subtle); text-align: left; cursor: pointer; transition: border-color var(--a2-motion-fast), background var(--a2-motion-fast); }
+.ci-login-role:hover { border-color: var(--a2-border-strong); }
+.ci-login-role.on { border: 1.5px solid var(--a2-navy); background: #FFFFFF; }
+.ci-login-role .a2-avatar { flex: none; width: 36px; height: 36px; background: var(--a2-navy); font-size: 12.5px; }
+.ci-login-role > span:nth-child(2) { flex: 1; }
+.ci-login-role b { display: block; font-size: 14px; font-weight: 600; color: var(--a2-text-1); }
+.ci-login-role small { display: block; font-size: 12px; color: var(--a2-text-3); }
+.ci-login-role em { display: block; margin-top: 4px; font-size: 12px; font-style: normal; color: var(--a2-cyan-text); }
+.ci-login-radio { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1.5px solid var(--a2-border-strong); border-radius: 50%; color: #FFFFFF; }
+.ci-login-role.on .ci-login-radio { border-color: var(--a2-navy); background: var(--a2-navy); }
+.ci-login-foot { margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--a2-text-3); }
+
+/* Keep the left rail (and the user menu at its foot) in view while the page scrolls */
+.ci-frame .a2-rail { position: sticky; top: 0; height: 100vh; align-self: start; }
+.ci-pop-portal .a2-link { padding: 0; border: 0; background: none; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--a2-text-2); }
+.ci-pop-portal .a2-link:hover { color: var(--a2-text-1); }
+
+/* Header tools inside the dark library header (no white top bar) */
+.ci-head-tools { position: absolute; top: 22px; right: 28px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.ci-head-meta { display: flex; align-items: center; gap: 10px; }
+.ci-head-tools .a2-search { width: 300px; margin-left: 0; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); color: var(--a2-text-on-dark-3); }
+.ci-head-tools .a2-search:focus-within { border-color: var(--a2-cyan); background: rgba(255, 255, 255, 0.12); }
+.ci-head-tools .a2-search input { color: #FFFFFF; }
+.ci-head-tools .a2-search input::placeholder { color: var(--a2-text-on-dark-3); }
+.ci-head-tools .a2-updated { color: var(--a2-text-on-dark-2); }
+.ci-head-tools .a2-demo-tag { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.18); color: var(--a2-text-on-dark-2); }
+.ci-head-tools .ci-results { left: auto; right: 0; }
+
+/* Regional sales manager dashboard */
+.ci-reviewed-tick { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--a2-cyan); color: var(--a2-navy); }
+.ci-kpi-of { font-size: 15px; font-weight: 500; color: var(--a2-text-on-dark-2); }
+.ci-dash-filters { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.ci-dash-show { margin-right: 4px; font-size: 12.5px; color: var(--a2-text-3); }
+.ci-dash-chip { cursor: default; }
+.ci-dash-chip b { font-weight: 600; }
+.ci-dash-chip.on { background: #E8F1FA; border-color: #C9DCEF; color: var(--a2-navy); }
+.ci-dash-count { font-size: 12.5px; color: var(--a2-text-3); }
+.ci-dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.ci-dash-card { padding: 18px 20px 20px; border: 1px solid var(--a2-border); border-radius: var(--a2-r-lg); background: var(--a2-surface); box-shadow: var(--a2-shadow-card); }
+.ci-dash-card h3, .ci-dash-tablehead h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--a2-text-1); }
+.ci-dash-card > small, .ci-dash-tablehead small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--a2-text-3); }
+.ci-dash-bars { display: grid; gap: 12px; margin-top: 16px; }
+.ci-dash-bar { display: grid; grid-template-columns: 170px 1fr 24px; align-items: center; gap: 12px; font-size: 13px; color: var(--a2-text-1); }
+.ci-dash-bar b { text-align: right; font-weight: 600; }
+.ci-dash-track { height: 6px; border-radius: 999px; background: var(--a2-surface-subtle); overflow: hidden; }
+.ci-dash-track i { display: block; height: 100%; border-radius: 999px; }
+.ci-dash-track i.navy { background: var(--a2-navy); }
+.ci-dash-track i.cyan { background: var(--a2-cyan); }
+.ci-dash-tablehead { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--a2-border); }
+.ci-inert { cursor: default; }

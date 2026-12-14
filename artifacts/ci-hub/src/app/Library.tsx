@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { AiChip, Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
-import { Dropdown, Modal, marketLabel } from "./Shell";
+import { Dropdown, HeaderTools, Modal, marketLabel } from "./Shell";
 import { ExportDialog } from "./ExportDialog";
 
 type TabId = "all" | "new" | "hold" | "sent";
@@ -12,6 +12,7 @@ function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: nu
   const [, nav] = useLocation();
   return (
     <section className="a2-dark-header" aria-label="Insights Library summary">
+      <HeaderTools />
       <p className="a2-eyebrow">INSIGHTS LIBRARY</p>
       <h1>All Insights</h1>
       <p className="a2-header-sub">
@@ -76,10 +77,9 @@ function groupsOf(rows: Insight[], compact = false): [string, string, Insight[]]
 }
 
 function DigestBar() {
-  const { digest, cancelDigest } = useStore();
+  const { digest } = useStore();
   const all = useStore().insights;
   const [, nav] = useLocation();
-  const [confirm, setConfirm] = useState(false);
   const fresh = all.filter((i) => i.status === "new").length;
   if (digest.scheduled) {
     return (
@@ -90,22 +90,8 @@ function DigestBar() {
           <small>Goes out {digest.when.replace(" · ", " at ")} · {digest.selection.length} insights · 52 recipients</small>
         </div>
         <div className="a2-digest-actions">
-          <button type="button" className="a2-btn ghost-dark" onClick={() => setConfirm(true)} data-testid="button-cancel-digest">Cancel digest</button>
           <button type="button" className="a2-btn white" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest →</button>
         </div>
-        {confirm && (
-          <Modal>
-            <div className="a2-modal" role="dialog" aria-modal="true">
-              <h3>Cancel the Week 50 digest?</h3>
-              <p>It will not go out on {digest.when.split(" · ")[0]}. The selection and your text edits are kept, so you can schedule it again.</p>
-              <div className="a2-modal-acts">
-                <button type="button" className="a2-btn sm primary" onClick={() => { cancelDigest(); setConfirm(false); }} data-testid="button-confirm-cancel">Cancel digest</button>
-                <span className="a2-flex" />
-                <button type="button" className="a2-link plain" onClick={() => setConfirm(false)}>Keep it scheduled</button>
-              </div>
-            </div>
-          </Modal>
-        )}
       </footer>
     );
   }
@@ -162,7 +148,9 @@ function Preview({ row, onClose }: { row: Insight; onClose: () => void }) {
 export function LibraryContent({ selectedId }: { selectedId?: string }) {
   const search = useSearch();
   const params = new URLSearchParams(search);
-  const view = params.get("view") ?? "default";
+  const isRsm = useStore().role === "rsm";
+  const rawView = params.get("view") ?? "default";
+  const view = isRsm && rawView === "select" ? "default" : rawView;
   const previewId = params.get("preview");
   const [, nav] = useLocation();
   const store = useStore();
@@ -189,7 +177,9 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
   const preview = (id: string) => nav(`/insights?view=split&preview=${id}`);
   const competitors = Array.from(new Set(store.insights.map((i) => i.competitor)));
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
-  const tabs: [TabId, string][] = [["all", "All"], ["new", "New"], ["hold", "Compliance hold"], ["sent", "Sent"]];
+  const tabs: [TabId, string][] = isRsm
+    ? [["all", "All"], ["new", "New"], ["sent", "Sent"]]
+    : [["all", "All"], ["new", "New"], ["hold", "Compliance hold"], ["sent", "Sent"]];
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const selectable = store.insights.filter((r) => !r.held).map((r) => r.id);
@@ -208,7 +198,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
         <Dropdown label={comp || "Competitor"} heading="Competitor" allLabel="All competitors" value={comp} onChange={setComp} right
           options={competitors.map((c) => ({ value: c, label: c, count: all.filter((i) => i.competitor === c).length }))} testId="dropdown-competitor" />
         <Dropdown label={country ? marketLabel(country) : "Country"} heading="Country" allLabel="All countries" value={country} onChange={setCountry} right
-          options={MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length }))} testId="dropdown-country" />
+          options={MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => !isRsm || o.count > 0)} testId="dropdown-country" />
         <Dropdown label={fr || "Franchise"} heading="Franchise" allLabel="All franchises" value={fr} onChange={setFr} right
           options={franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length }))} testId="dropdown-franchise" />
         <button type="button" className="a2-dd ci-export-btn" onClick={() => setExporting(true)} data-testid="button-export">
@@ -249,7 +239,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
         <div className="a2-group-bar"><b>Urgent</b><span>{urgentRows.length} insights · high urgency, need a decision today</span></div>
         {urgentRows.length === 0 && <div className="ci-empty"><b>Nothing urgent left</b><p>Every high-urgency insight has been sent.</p></div>}
         {urgentRows.map((row) => (
-          <div key={row.id} className="a2-row urgent ci-row-anim" onClick={() => open(row.id)} data-testid={`row-${row.id}`}>
+          <div key={row.id} className="a2-row urgent ci-row-anim ci-row-static" data-testid={`row-${row.id}`}>
             <div>
               <RowTitle row={row} />
               <p className="a2-row-sub">{row.category} · {row.markets}</p>
@@ -259,7 +249,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
             <div className="a2-str"><b>{row.strength}</b><small>{row.signalsText}</small></div>
             <div className="a2-row-acts" onClick={(e) => e.stopPropagation()}>
               <button type="button" className="a2-btn sm primary" onClick={() => open(row.id)} data-testid={`button-view-${row.id}`}>View</button>
-              <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${row.id}?send=1`)} data-testid={`button-send-${row.id}`}><Icon d={icons.send} small />Send now</button>
+              {!isRsm && <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${row.id}?send=1`)} data-testid={`button-send-${row.id}`}><Icon d={icons.send} small />Send now</button>}
             </div>
           </div>
         ))}
@@ -327,8 +317,8 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
           <div key={name}>
             <div className="a2-group-bar"><b>{name}</b><span>{note}</span></div>
             {grp.map((row) => (
-              <div key={row.id} className={`a2-row ci-row-anim${row.held ? " held" : ""}${selectedId === row.id ? " selected" : ""}`}
-                onClick={() => preview(row.id)} data-testid={`row-${row.id}`}>
+              <div key={row.id} className={`a2-row ci-row-anim ci-row-static${row.held ? " held" : ""}${selectedId === row.id ? " selected" : ""}`}
+                data-testid={`row-${row.id}`}>
                 <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
                 <UrgencyLabel urgency={row.urgency} />
                 <div className="a2-str"><b>{row.strength}</b><small>{row.signalsText}</small></div>
@@ -389,7 +379,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
               </button>
             </div>
           </footer>
-        ) : (
+        ) : isRsm ? null : (
           <DigestBar />
         )}
       </main>

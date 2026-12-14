@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation, useSearch } from "wouter";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Redirect, useLocation, useSearch } from "wouter";
 import type { Urgency } from "@/a2/_shared/data";
 import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
 import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
@@ -7,15 +8,41 @@ import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
 import { AppShell, Dropdown, Modal } from "./Shell";
 import { LibraryContent } from "./Library";
+import { DashboardContent } from "./Dashboard";
 
 const OLD = "came in at about [PRICE] per unit";
 
 type Panel = "send" | "edit" | "resend" | "public";
 
+function ReadOnlyBox({ ins }: { ins: Insight }) {
+  return (
+    <section className="a2-panel tint" aria-label="About this insight" data-testid="panel-readonly">
+      <h3>For your markets</h3>
+      <p className="ci-ro-text">
+        {ins.status === "sent"
+          ? `The CI Lead shared this insight${ins.sentAt ? ` (${ins.sentAt})` : ""}.`
+          : "The CI Lead is reviewing this insight. It reaches your team in the weekly digest or when it is sent."}
+      </p>
+      <p className="a2-locked" style={{ marginTop: 12 }}><Icon d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" small />Read only. Only the CI Lead can edit or send insights.</p>
+    </section>
+  );
+}
+
+function LevelBars({ level, color }: { level: number; color: string }) {
+  return (
+    <svg className="ci-level-bars" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1"
+          fill={color} opacity={i < level ? 1 : 0.25} />
+      ))}
+    </svg>
+  );
+}
+
 function Head({
-  pos, onClose, onPrev, onNext, unsaved, onSave, toast, tags, title, meta, notice, metrics,
+  pos, noNav, onClose, onPrev, onNext, unsaved, onSave, toast, tags, title, meta, notice, metrics,
 }: {
-  pos: string; onClose: () => void; onPrev: () => void; onNext: () => void; unsaved: boolean; onSave: () => void;
+  pos: string; noNav?: boolean; onClose: () => void; onPrev: () => void; onNext: () => void; unsaved: boolean; onSave: () => void;
   toast?: ReactNode; tags: ReactNode; title: string; meta: string; notice?: ReactNode; metrics: Metric[];
 }) {
   return (
@@ -25,8 +52,8 @@ function Head({
         {unsaved && <span className="a2-unsaved">1 unsaved edit</span>}
         <span className="a2-flex" />
         {unsaved && <button type="button" className="a2-btn sm light" onClick={onSave} data-testid="button-save-edits">Save edits</button>}
-        <button type="button" className="a2-sq-btn" aria-label="Previous insight" onClick={onPrev} data-testid="button-prev"><Icon d={icons.left} small /></button>
-        <button type="button" className="a2-sq-btn" aria-label="Next insight" onClick={onNext} data-testid="button-next"><Icon d={icons.right} small /></button>
+        {!noNav && <button type="button" className="a2-sq-btn" aria-label="Previous insight" onClick={onPrev} data-testid="button-prev"><Icon d={icons.left} small /></button>}
+        {!noNav && <button type="button" className="a2-sq-btn" aria-label="Next insight" onClick={onNext} data-testid="button-next"><Icon d={icons.right} small /></button>}
         <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>
       </div>
       {toast}
@@ -39,9 +66,8 @@ function Head({
           <div key={m.label} className="a2-metric">
             <small>{m.label}</small>
             <div className={`a2-metric-val${m.tone ? ` ${m.tone}` : ""}`}>
-              {m.tone && <i className="a2-urg-dot" style={{ background: m.tone === "high" ? "#FF7875" : "#F5B041" }} />}
-              {m.label === "Urgency" && !m.tone && <i className="a2-urg-dot" style={{ background: "#94A3B8" }} />}
-              {m.rings && <StrengthRings size={26} onDark />}
+              {m.label === "Urgency" && <LevelBars level={m.value === "High" ? 3 : m.value === "Medium" ? 2 : 1} color={m.tone === "high" ? "#FF7875" : m.tone === "medium" ? "#F5B041" : "#94A3B8"} />}
+              {m.label === "Strength" && <LevelBars level={m.value === "Strong" ? 3 : m.value === "Moderate" ? 2 : 1} color="#4CE0F5" />}
               {m.value}
             </div>
             <p>{m.note}</p>
@@ -256,11 +282,29 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   const [flash, setFlash] = useState(false);
   const timers = useRef<number[]>([]);
   const hoverT = useRef<number | undefined>(undefined);
+  const markRef = useRef<HTMLElement | null>(null);
+  const [popPos, setPopPos] = useState<{ top: number; left: number; above: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!hover) { setPopPos(null); return; }
+    const place = () => {
+      const r = markRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const above = r.top > 280;
+      setPopPos({ top: above ? r.top - 10 : r.bottom + 10, left: Math.max(12, Math.min(r.left, window.innerWidth - 336)), above });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => { window.removeEventListener("scroll", place, true); window.removeEventListener("resize", place); };
+  }, [hover]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
-  const idx = ORDER.indexOf(ins.id);
-  const go = (d: number) => guard(() => nav(`/insights/${ORDER[(idx + d + ORDER.length) % ORDER.length]}`));
-  const close = () => guard(() => nav("/insights"));
+  const isRsm = store.role === "rsm";
+  const order = ORDER.filter((id) => store.insights.some((i) => i.id === id));
+  const idx = order.indexOf(ins.id);
+  const go = (d: number) => guard(() => nav(`/insights/${order[(idx + d + order.length) % order.length]}`));
+  const home = store.role === "rsm" ? "/dashboard" : "/insights";
+  const close = () => guard(() => nav(home));
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".a2-modal")) close(); };
@@ -293,9 +337,11 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   const signal3 =
     stage === "held" ? (
       <span className="a2-hl-wrap" onMouseEnter={enter} onMouseLeave={leave} onClick={() => setHover(true)}>
-        A procurement lead said Micro-Tech's clip bid <mark className="a2-mark-price" tabIndex={0} onFocus={() => setHover(true)} data-testid="mark-price">{OLD}</mark> in the latest tender.
-        {hover && (
-          <div className="a2-suggest-pop" role="dialog" aria-label="Suggested wording" onClick={(e) => e.stopPropagation()}>
+        A procurement lead said Micro-Tech's clip bid <mark ref={markRef} className="a2-mark-price" tabIndex={0} onFocus={() => setHover(true)} data-testid="mark-price">{OLD}</mark> in the latest tender.
+        {hover && popPos && createPortal(
+          <div className="ci-pop-portal">
+          <div className={`a2-suggest-pop ci-pop-fixed${popPos.above ? " above" : ""}`} style={{ top: popPos.top, left: popPos.left }}
+            role="dialog" aria-label="Suggested wording" onClick={(e) => e.stopPropagation()} onMouseEnter={enter} onMouseLeave={leave}>
             <p className="a2-suggest-title"><Icon d={icons.flag} small />Competitor price, not public</p>
             <p className="a2-suggest-label">{editing ? "YOUR WORDING" : "SUGGESTED WORDING"}</p>
             {editing ? (
@@ -315,6 +361,8 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
               <button type="button" className="a2-link plain" onClick={() => { setHover(false); setPanel("public"); }} data-testid="button-is-public">It is public</button>
             </div>
           </div>
+          </div>,
+          document.body,
         )}
       </span>
     ) : stage === "public" ? (
@@ -346,7 +394,8 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   );
 
   let side: ReactNode;
-  if (panel === "edit") side = <EditPanel ins={ins} onClose={() => setPanel("send")} />;
+  if (isRsm) side = <ReadOnlyBox ins={ins} />;
+  else if (panel === "edit") side = <EditPanel ins={ins} onClose={() => setPanel("send")} />;
   else if (panel === "public") side = <PublicPanel onClose={() => setPanel("send")} />;
   else if (panel === "resend") side = <ResendPanel ins={ins} onClose={() => setPanel("send")} />;
   else if (ins.status === "sent") side = <SentBox ins={ins} onResend={() => setPanel("resend")} />;
@@ -361,7 +410,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   return (
     <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Head
-        pos={`Insight ${idx + 1} of ${ORDER.length}`}
+        pos={isRsm ? "Top insight 1 of 4" : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
         onClose={close} onPrev={() => go(-1)} onNext={() => go(1)}
         unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
         toast={toast ? (
@@ -412,7 +461,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
             )}
           </div>
           <div className="a2-side">
-            {panel !== "edit" && (
+            {panel !== "edit" && !isRsm && (
               <button type="button" className="a2-btn outline wide" onClick={() => setPanel("edit")} data-testid="button-edit-card">
                 <Icon d={icons.pencil} small />Edit insight card
               </button>
@@ -441,14 +490,14 @@ export function InsightCardPage({ id }: { id: string }) {
     else fn();
   };
 
-  if (!ins) return null;
+  if (!ins) return <Redirect to="/insights" />;
   return (
     <>
       <div className="ci-blur" aria-hidden="true">
-        <AppShell><LibraryContent selectedId={id} /></AppShell>
+        <AppShell>{store.role === "rsm" ? <DashboardContent selectedId={id} /> : <LibraryContent selectedId={id} />}</AppShell>
       </div>
       <div className="ci-layer">
-        <div className="ci-scrim" onClick={() => guard(() => nav("/insights"))} />
+        <div className="ci-scrim" onClick={() => guard(() => nav(store.role === "rsm" ? "/dashboard" : "/insights"))} />
         <aside className="ci-drawer" aria-label="Insight card" role="dialog">
           <CardBody key={id} ins={ins} autoSend={new URLSearchParams(search).get("send") === "1"} guard={guard} />
         </aside>

@@ -5,3 +5,8 @@ description: Which CI Hub pages the owner uses, and card layout choices he asked
 The owner said he will not use Landscape or Health dashboard. They stay visible in the left rail but cannot be clicked, and their routes redirect to /insights.
 **Why:** owner request, 14 Dec 2026.
 **How to apply:** don't build or polish those pages unless he asks. Insight cards have no History section, and the close X sits on the right after the prev/next arrows.
+
+Library rows do not open on click; the user switches between list and split view with the toggle on the right only. A digest cannot be cancelled once it is sent or scheduled; after sending, the only link is "Back to Insights Library".
+There are two sign-ins, picked on a demo sign-in page or from the user menu in the bottom-left: CI Lead (full access) and Regional sales manager (read only; South Europe IT/ES/FR plus Global; held/pricing insights hidden; no send, edit or digest). There is no Marketing manager role.
+**Why:** owner requests, 14 Dec 2026.
+Regional sales manager (Italy · ETM) sees only the Dashboard page from wireframe A2 · 7; only its first insight (Olympus backorder) opens a card, other controls there are inert on purpose. There is no white top bar; search lives in the library's dark header.

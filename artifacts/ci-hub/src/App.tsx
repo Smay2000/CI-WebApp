@@ -1,15 +1,30 @@
 import { type ReactNode } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
-import { StoreProvider } from '@/store/store';
-import { AppShell } from '@/app/Shell';
+import { StoreProvider, useStore } from '@/store/store';
+import { AppShell, LoginPage } from '@/app/Shell';
 import { LibraryContent } from '@/app/Library';
 import { InsightCardPage } from '@/app/InsightCard';
 import { DigestPage, ScheduledPage } from '@/app/Digest';
 import { NotFoundPage } from '@/app/Pages';
 import { ORDER } from '@/store/content';
+import { DashboardContent } from '@/app/Dashboard';
 
 function Router() {
+  const { role } = useStore();
+  if (role === null) return <LoginPage />;
+  const lead = role === 'ci-lead';
+  if (!lead) {
+    return (
+      <RoutedErrorBoundary>
+        <Switch>
+          <Route path="/dashboard"><AppShell><DashboardContent /></AppShell></Route>
+          <Route path="/insights/olympus-backorder"><InsightCardPage id="olympus-backorder" /></Route>
+          <Route><Redirect to="/dashboard" /></Route>
+        </Switch>
+      </RoutedErrorBoundary>
+    );
+  }
   return (
     <RoutedErrorBoundary>
       <Switch>
@@ -18,8 +33,9 @@ function Router() {
         <Route path="/insights/:id">
           {(p) => ORDER.includes(p.id) ? <InsightCardPage id={p.id} /> : <AppShell><NotFoundPage /></AppShell>}
         </Route>
-        <Route path="/digest"><AppShell><DigestPage /></AppShell></Route>
-        <Route path="/digest/scheduled"><AppShell><ScheduledPage /></AppShell></Route>
+        <Route path="/digest">{lead ? <AppShell><DigestPage /></AppShell> : <Redirect to="/insights" />}</Route>
+        <Route path="/digest/scheduled">{lead ? <AppShell><ScheduledPage /></AppShell> : <Redirect to="/insights" />}</Route>
+        <Route path="/dashboard"><Redirect to="/insights" /></Route>
         <Route path="/landscape"><Redirect to="/insights" /></Route>
         <Route path="/health"><Redirect to="/insights" /></Route>
         <Route><AppShell><NotFoundPage /></AppShell></Route>

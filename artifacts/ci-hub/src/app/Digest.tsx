@@ -24,9 +24,13 @@ function Stepper({ done }: { done: boolean }) {
   );
 }
 
-function ICard({ i }: { i: Insight }) {
+function ICard({ i, onRemove }: { i: Insight; onRemove?: () => void }) {
   return (
-    <div className="a2-email-icard">
+    <div className={`a2-email-icard${onRemove ? " ci-removable" : ""}`}>
+      {onRemove && (
+        <button type="button" className="ci-icard-x" aria-label={`Remove ${i.competitor}: ${i.title} from the digest`} title="Remove from digest"
+          onClick={onRemove} data-testid={`button-remove-${i.id}`}><Icon d={icons.close} small /></button>
+      )}
       <div className="a2-email-icard-meta"><UrgencyLabel urgency={i.urgency} /><span>{i.competitor}</span><span>{i.markets}</span></div>
       <h4>{i.cardTitle}</h4>
       <p>What it means: {i.summary}</p>
@@ -46,7 +50,7 @@ function InfoPill({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function DigestPage() {
-  const { digest, setDigest, insights, schedule } = useStore();
+  const { digest, setDigest, insights, schedule, setSelection } = useStore();
   const [, nav] = useLocation();
   const [confirm, setConfirm] = useState(false);
   const [test, setTest] = useState(false);
@@ -57,6 +61,7 @@ export function DigestPage() {
   const subcats = Array.from(new Set(franchise.map((i) => i.franchise)));
   const held = insights.filter((i) => i.held).length;
   const bulletIds = sel.map((i) => i.id).filter((id) => digest.bullets[id] !== undefined);
+  const remove = editing ? (id: string) => () => setSelection(digest.selection.filter((x) => x !== id)) : () => undefined;
 
   return (
     <>
@@ -170,7 +175,7 @@ export function DigestPage() {
                   {subcats.map((s) => (
                     <div key={s}>
                       <p className="a2-email-subcat">{s}</p>
-                      <div className="a2-email-cards">{franchise.filter((i) => i.franchise === s).map((i) => <ICard key={i.id} i={i} />)}</div>
+                      <div className="a2-email-cards">{franchise.filter((i) => i.franchise === s).map((i) => <ICard key={i.id} i={i} onRemove={remove(i.id)} />)}</div>
                     </div>
                   ))}
                 </div>
@@ -178,7 +183,7 @@ export function DigestPage() {
               {company.length > 0 && (
                 <div>
                   <div className="a2-email-sec-title"><h3>Company level</h3><span>{company.length} {company.length === 1 ? "insight" : "insights"}</span></div>
-                  <div className="a2-email-cards">{company.map((i) => <ICard key={i.id} i={i} />)}</div>
+                  <div className="a2-email-cards">{company.map((i) => <ICard key={i.id} i={i} onRemove={remove(i.id)} />)}</div>
                 </div>
               )}
               {sel.length === 0 && <div className="ci-empty"><b>No insights selected</b><p>Pick at least one insight to build the digest.</p></div>}
@@ -200,7 +205,7 @@ export function DigestPage() {
             <p>Check the details. Once it has gone out, it cannot be recalled.</p>
             <dl className="a2-facts">
               {([
-                ["When", WHEN[digest.when], "Scheduled. You can cancel until then."],
+                ["When", WHEN[digest.when], "Scheduled. You can still edit the text until then."],
                 ["To", "52 recipients", "Field teams in 7 markets (42), EMEA marketing leads (6), franchise leads (4)"],
                 ["Contains", `${sel.length} ${sel.length === 1 ? "insight" : "insights"}`, sel.map((i) => SHORT[i.id]).join(" · ")],
                 ["Channel", "Email, with a link to each manager's dashboard"],
@@ -222,9 +227,8 @@ export function DigestPage() {
 }
 
 export function ScheduledPage() {
-  const { digest, insights, cancelDigest } = useStore();
+  const { digest, insights } = useStore();
   const [, nav] = useLocation();
-  const [cancel, setCancel] = useState(false);
   const sel = insights.filter((i) => digest.selection.includes(i.id) && !i.held);
   const day = WHEN[digest.when].split(", ")[0];
   const n = sel.length;
@@ -234,7 +238,7 @@ export function ScheduledPage() {
     ["Scheduled by", `CI Lead, today at ${digest.scheduledAt ?? "11:42"}`],
   ];
   const next = [
-    `You can edit or cancel it until ${day.split(" ")[0]} ${WHEN[digest.when].split(", ")[1]}.`,
+    `You can still edit it until ${day.split(" ")[0]} ${WHEN[digest.when].split(", ")[1]}.`,
     "Recipients get the email with a link to their dashboard.",
     `The ${n === 4 ? "four" : n} insights are marked "Sent" in the Insights Library once it goes out.`,
     "Opens and responses show up in the Health dashboard.",
@@ -270,24 +274,10 @@ export function ScheduledPage() {
           <h3 className="a2-next-h">What happens next</h3>
           <ul className="a2-next">{next.map((x) => <li key={x}>{x}</li>)}</ul>
           <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 22 }}>
-            <button type="button" className="a2-btn outline" onClick={() => setCancel(true)} data-testid="button-cancel-scheduled">Cancel digest</button>
             <button type="button" className="a2-btn primary" onClick={() => nav("/insights")} data-testid="button-back-library">Back to Insights Library <Icon d={icons.arrowRight} small /></button>
           </div>
         </section>
       </main>
-      {cancel && (
-        <Modal>
-          <div className="a2-modal" role="dialog" aria-modal="true">
-            <h3>Cancel the Week 50 digest?</h3>
-            <p>It will not go out on {day}. The selection and your text edits are kept, so you can schedule it again.</p>
-            <div className="a2-modal-acts">
-              <button type="button" className="a2-btn sm primary" onClick={() => { cancelDigest(); setCancel(false); nav("/digest"); }} data-testid="button-confirm-cancel">Cancel digest</button>
-              <span className="a2-flex" />
-              <button type="button" className="a2-link plain" onClick={() => setCancel(false)}>Keep it scheduled</button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </>
   );
 }

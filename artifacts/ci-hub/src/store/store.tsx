@@ -51,8 +51,25 @@ const seed = (): Insight[] =>
     };
   });
 
+export type Role = "ci-lead" | "rsm";
+export const ROLES: Record<Role, { name: string; sub: string; initials: string; blurb: string; pill: string }> = {
+  "ci-lead": { name: "CI Lead", sub: "Upstream EMEA Marketing", initials: "CL", blurb: "Review, edit and send insights", pill: "CI Lead view" },
+  rsm: { name: "Regional sales manager", sub: "Italy · ETM", initials: "RS", blurb: "Insights for your markets, read only", pill: "Regional sales manager view" },
+};
+/* Markets the regional sales manager covers. */
+export const RSM_MARKETS = ["IT"];
+const visibleToRsm = (i: Insight) =>
+  !i.held && (i.markets === "Global" || i.markets.split(", ").some((m) => RSM_MARKETS.includes(m)));
+
+export interface NotifyPrefs { urgent: boolean; digest: boolean; weekly: boolean }
+
 interface Store {
+  /* Insights visible to the signed-in role. */
   insights: Insight[];
+  role: Role | null;
+  setRole: (r: Role | null) => void;
+  notify: NotifyPrefs;
+  setNotify: (p: NotifyPrefs) => void;
   market: string;
   setMarket: (m: string) => void;
   hold: HoldStage;
@@ -80,6 +97,8 @@ export const DEFAULT_NEW = "submitted an offer for clips";
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [insights, setInsights] = useState<Insight[]>(seed);
   const [market, setMarket] = useState("All EMEA");
+  const [role, setRole] = useState<Role | null>("ci-lead");
+  const [notify, setNotify] = useState<NotifyPrefs>({ urgent: true, digest: true, weekly: false });
   const [hold, setHold] = useState<HoldStage>("held");
   const [replacement, setReplacement] = useState(DEFAULT_NEW);
   const [publicSource, setPublicSource] = useState("");
@@ -104,7 +123,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     patch("microtech-clips", (i) => ({ ...i, status: "open", held: false, tag: undefined, actionLabel: "View", history: [[`Today ${now()}`, what], ...i.history] }));
 
   const store: Store = {
-    insights,
+    insights: role === "rsm" ? insights.filter(visibleToRsm) : insights,
+    role,
+    setRole,
+    notify,
+    setNotify,
     market,
     setMarket,
     hold,

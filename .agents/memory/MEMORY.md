@@ -1,2 +1,2 @@
 - [CI Hub wireframes vs canvas frames](ci-hub-wireframes.md) — existing ci-hub canvas frames are a reworded redesign, not the wireframes; take wording/data from the originals.
-- [CI Hub app scope](ci-hub-scope.md) — Landscape/Health unused (disabled); cards have no History; close X on the right.
+- [CI Hub app scope](ci-hub-scope.md) — Landscape/Health disabled; no row click; no digest cancel; two roles (CI Lead, read-only RSM).
