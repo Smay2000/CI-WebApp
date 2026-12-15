@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation, useSearch } from "wouter";
-import { Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/Shell";
+import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
 import { HeaderTools, Modal, marketLabel, useOutside, type Opt } from "./Shell";
@@ -143,6 +143,21 @@ function FiltersButton({ groups }: { groups: FilterGroup[] }) {
   );
 }
 
+/* Strength of evidence in the list: three bars (1 = weak, 3 = strong) and the label. */
+function StrengthCell({ strength }: { strength: string }) {
+  const level = strength === "Strong" ? 3 : strength === "Moderate" ? 2 : 1;
+  return (
+    <div className="a2-str ci-str">
+      <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1" fill="#14487E" opacity={i < level ? 1 : 0.2} />
+        ))}
+      </svg>
+      <b>{strength}</b>
+    </div>
+  );
+}
+
 function DotRow({ label, n, ring }: { label: string; n: number; ring?: boolean }) {
   return (
     <div className="a2-dotrow">
@@ -170,7 +185,7 @@ function Preview({ row, onClose }: { row: Insight; onClose: () => void }) {
       <h3>{row.cardTitle}</h3>
       <dl className="a2-preview-facts">
         <dt>Urgency</dt><dd><UrgencyLabel urgency={row.urgency} /></dd>
-        <dt>Strength</dt><dd className="with-rings"><StrengthRings size={22} onDark={false} /><b>{row.strength}</b></dd>
+        <dt>Strength</dt><dd><StrengthCell strength={row.strength} /></dd>
         <dt>Spread</dt><dd><b>{spread.value}</b><small>{spread.note}</small></dd>
       </dl>
       <p className="a2-preview-h">{row.signalsText.split(" · ")[0]} behind it</p>
@@ -288,7 +303,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
               {WHY_NOW[row.id] && <p className="a2-why-now"><b>Why now:</b> {WHY_NOW[row.id]}</p>}
             </div>
             <UrgencyLabel urgency={row.urgency} />
-            <div className="a2-str"><b>{row.strength}</b><small>{row.signalsText}</small></div>
+            <StrengthCell strength={row.strength} />
             <div className="a2-row-acts" onClick={(e) => e.stopPropagation()}>
               <button type="button" className="a2-btn sm primary" onClick={() => open(row.id)} data-testid={`button-view-${row.id}`}>View</button>
               {!isRsm && <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${row.id}?send=1`)} data-testid={`button-send-${row.id}`}><Icon d={icons.send} small />Send now</button>}
@@ -312,7 +327,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
                     aria-label={`Include ${row.competitor}: ${row.title}`} data-testid={`check-${row.id}`} />
                   <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
                   <UrgencyLabel urgency={row.urgency} />
-                  <div className="a2-str"><b>{row.strength}</b><small>{row.signalsText}</small></div>
+                  <StrengthCell strength={row.strength} />
                   <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }}>{row.held ? "Review" : "View"}</button>
                 </div>
               );
@@ -363,7 +378,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
                 data-testid={`row-${row.id}`}>
                 <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
                 <UrgencyLabel urgency={row.urgency} />
-                <div className="a2-str"><b>{row.strength}</b><small>{row.signalsText}</small></div>
+                <StrengthCell strength={row.strength} />
                 <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>
                   {row.held ? "Review" : "View"}
                 </button>

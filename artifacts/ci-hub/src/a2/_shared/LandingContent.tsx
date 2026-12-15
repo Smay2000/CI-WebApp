@@ -30,9 +30,8 @@ function Header({ mode }: { mode: LandingMode }) {
       </p>
       <div className="a2-summary-strip">
         <div className="a2-summary-ai">
-          <AiChip>AI summary · this week</AiChip>
+          <span className="a2-ai-chip">AI summary</span>
           <p>Two competitors have supply problems we can act on, and Micro-Tech has launched against Endo-SPONGE.</p>
-          <small>46 signals were linked into 6 insights overnight.</small>
         </div>
         <div className={`a2-kpi urgent${mode === "urgent" ? " on" : ""}`}>
           <b>2</b>

@@ -325,3 +325,11 @@ body { margin: 0; background: var(--a2-bg); }
 /* Library table: no navy line on top; the header row is tinted instead */
 .ci-frame .a2-table-card:not(.compact) { border-top: 1px solid var(--a2-border); }
 .ci-frame .a2-table-card .a2-thead { background: #E8F1FA; color: var(--a2-navy); border-bottom-color: #D3E3F3; }
+.a2-str.ci-str { display: flex; align-items: center; gap: 8px; }
+/* Split-view preview: urgency and strength text start at the same point (16px icon slot + 6px gap) */
+.a2-preview-facts .a2-urg { gap: 6px; }
+.a2-preview-facts .a2-urg-dot { margin: 0 4.5px; }
+.a2-preview-facts .a2-str.ci-str { gap: 6px; }
+.a2-preview-facts .a2-str.ci-str b { font-size: 14px; line-height: 1.25; }
+.a2-preview-facts dt, .a2-preview-facts dd:not(:has(small)) { display: flex; align-items: center; }
+.a2-preview-facts .a2-urg { font-weight: 600; }
