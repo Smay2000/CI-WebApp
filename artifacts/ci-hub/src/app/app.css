@@ -321,3 +321,7 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-filter-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--a2-border); }
 .ci-menu .ci-filter-foot button { width: auto; }
 .ci-menu .ci-filter-foot .a2-btn { height: 30px; padding: 0 14px; color: #FFFFFF; }
+
+/* Library table: no navy line on top; the header row is tinted instead */
+.ci-frame .a2-table-card:not(.compact) { border-top: 1px solid var(--a2-border); }
+.ci-frame .a2-table-card .a2-thead { background: #E8F1FA; color: var(--a2-navy); border-bottom-color: #D3E3F3; }
