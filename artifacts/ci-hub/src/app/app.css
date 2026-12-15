@@ -344,3 +344,4 @@ body { margin: 0; background: var(--a2-bg); }
     radial-gradient(620px 320px at 88% 12%, rgba(0, 193, 222, 0.28), transparent 68%),
     linear-gradient(125deg, #0C2344 0%, #103562 52%, #134A7F 100%);
 }
+.ci-dash-chip.ci-dash-dd { cursor: pointer; }
