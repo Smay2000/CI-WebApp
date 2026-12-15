@@ -337,11 +337,4 @@ body { margin: 0; background: var(--a2-bg); }
 /* "Review" on a held (compliance hold) insight: filled amber so it reads as needing attention */
 .a2-btn.review { background: var(--a2-medium); border-color: var(--a2-medium); color: #FFFFFF; }
 .a2-btn.review:hover { background: #9A5A0C; border-color: #9A5A0C; }
-.a2-summary-ai.ci-no-ai-line { background: transparent; }
-/* Library header: no purple glow behind the AI summary */
-.a2-dark-header:has(.ci-no-ai-line) {
-  background:
-    radial-gradient(620px 320px at 88% 12%, rgba(0, 193, 222, 0.28), transparent 68%),
-    linear-gradient(125deg, #0C2344 0%, #103562 52%, #134A7F 100%);
-}
 .ci-dash-chip.ci-dash-dd { cursor: pointer; }
