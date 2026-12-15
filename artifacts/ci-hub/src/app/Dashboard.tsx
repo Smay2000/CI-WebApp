@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import type { Urgency } from "@/a2/_shared/data";
-import { AiChip, Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
+import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { URGENCY_RANK, useStore } from "@/store/store";
 import { MARKETS } from "@/store/content";
 import { Dropdown, marketLabel } from "./Shell";
+import { StrengthCell } from "./Library";
 
 /* Regional sales manager (Italy · ETM) dashboard, opened from the weekly digest email.
    Wording and numbers follow wireframe A2 · 7. Only the first insight opens a card. */
@@ -60,10 +61,9 @@ function DashHeader() {
         <h1>Your Dashboard</h1>
         <p className="a2-header-sub">This week's competitor insights for your selection. Change the franchise, country or competitor to make it yours.</p>
         <div className="a2-summary-strip">
-          <div className="a2-summary-ai">
-            <AiChip>AI summary · ETM, Italy</AiChip>
-            <p>Olympus is the most active competitor and it is on the back foot: three of its five insights are supply problems.</p>
-            <small>Micro-Tech is building presence in northern Italy with a clip workshop and an EVT launch.</small>
+          <div className="a2-summary-ai ci-no-ai-line">
+            <span className="a2-ai-chip">AI summary</span>
+            <p>Olympus is the most active competitor and it is on the back foot: three of its five insights are supply problems. Micro-Tech is building presence in northern Italy with a clip workshop and an EVT launch.</p>
           </div>
           <div className="a2-kpi urgent"><b>2</b><span>high urgency, both Olympus</span></div>
           <div className="a2-kpi new"><b>5</b><span>new this week</span></div>
@@ -108,7 +108,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
                 <p className="a2-row-sub">{r.sub}</p>
               </div>
               <UrgencyLabel urgency={r.urgency} />
-              <div className="a2-str"><b>{r.strength}</b><small>{r.signals}</small></div>
+              <StrengthCell strength={r.strength} />
               {r.opens ? (
                 <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}`)} data-testid={`button-open-${r.id}`}>View</button>
               ) : (
@@ -185,7 +185,7 @@ export function AllInsightsContent({ selectedId }: { selectedId?: string }) {
                   <h3>{r.title.charAt(0).toUpperCase() + r.title.slice(1)}</h3>
                   <p className="ci-gcard-sub">{r.category} · {r.markets}</p>
                   <div className="ci-gcard-foot">
-                    <div className="a2-str"><b>{r.strength}</b><small>{r.signalsText}</small></div>
+                    <StrengthCell strength={r.strength} />
                     {opens ? (
                       <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}?from=all`)} data-testid={`button-open-${r.id}`}>View</button>
                     ) : (

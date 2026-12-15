@@ -144,7 +144,7 @@ function FiltersButton({ groups }: { groups: FilterGroup[] }) {
 }
 
 /* Strength of evidence in the list: three bars (1 = weak, 3 = strong) and the label. */
-function StrengthCell({ strength }: { strength: string }) {
+export function StrengthCell({ strength }: { strength: string }) {
   const level = strength === "Strong" ? 3 : strength === "Moderate" ? 2 : 1;
   return (
     <div className="a2-str ci-str">
