@@ -333,3 +333,7 @@ body { margin: 0; background: var(--a2-bg); }
 .a2-preview-facts .a2-str.ci-str b { font-size: 14px; line-height: 1.25; }
 .a2-preview-facts dt, .a2-preview-facts dd:not(:has(small)) { display: flex; align-items: center; }
 .a2-preview-facts .a2-urg { font-weight: 600; }
+
+/* "Review" on a held (compliance hold) insight: filled amber so it reads as needing attention */
+.a2-btn.review { background: var(--a2-medium); border-color: var(--a2-medium); color: #FFFFFF; }
+.a2-btn.review:hover { background: #9A5A0C; border-color: #9A5A0C; }
