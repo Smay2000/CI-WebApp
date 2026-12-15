@@ -28,14 +28,13 @@ function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: nu
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nav(urgentMode ? "/insights" : "/insights?view=urgent"); } }}
           data-testid="kpi-urgent">
           <b data-testid="text-urgent-count">{urgent}</b>
-          <span>urgent</span>
           {urgentMode ? (
             <span className="a2-kpi-link" data-testid="button-hide-urgent">Close urgent view ×</span>
           ) : (
             <span className="a2-kpi-link" data-testid="button-review-urgent">Review urgent →</span>
           )}
         </div>
-        <div className="a2-kpi new"><b>{fresh}</b><span>new, not yet reviewed</span></div>
+        <div className="a2-kpi new"><b>{fresh}</b><span>new</span></div>
         <div className="a2-kpi"><b>1</b><span>sent in the 2 Dec digest</span></div>
       </div>
     </section>
