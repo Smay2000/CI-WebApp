@@ -243,15 +243,11 @@ export function marketLabel(m: string) {
   return m === "All EMEA" ? "All EMEA" : MARKETS.find(([c]) => c === m)?.[1] ?? m;
 }
 
-/* Search, analysis time and demo tag, shown at the top right of the dark page header. */
+/* Search, shown at the top right of the dark page header. */
 export function HeaderTools() {
   return (
     <div className="ci-head-tools">
       <Search />
-      <div className="ci-head-meta">
-        <span className="a2-updated"><i className="a2-cyan-dot" aria-hidden="true" />Analysis updated today, 06:00</span>
-        <span className="a2-demo-tag">Illustrative data</span>
-      </div>
     </div>
   );
 }
