@@ -81,8 +81,8 @@ function DashHeader() {
             <span className="a2-ai-chip">AI summary</span>
             <p>Olympus is the most active competitor and it is on the back foot: three of its five insights are supply problems. Micro-Tech is building presence in northern Italy with a clip workshop and an EVT launch.</p>
           </div>
-          <div className="a2-kpi urgent"><b>2</b><span>high urgency, both Olympus</span></div>
-          <div className="a2-kpi new"><b>5</b><span>new this week</span></div>
+          <div className="a2-kpi urgent"><b>2</b><span>high urgency</span></div>
+          <div className="a2-kpi new"><b>5</b><span>new</span></div>
           <div className="a2-kpi"><b>7 <small className="ci-kpi-of">of 12</small></b><span>seen in your country</span></div>
         </div>
       </section>
