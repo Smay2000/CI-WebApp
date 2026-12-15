@@ -69,7 +69,7 @@ function groupsOf(rows: Insight[], compact = false): [string, string, Insight[]]
   const week = rows.filter((r) => r.group === "week");
   const watch = rows.filter((r) => r.group === "watching");
   const out: [string, string, Insight[]][] = [];
-  if (week.length) out.push(["This week", `${week.length} ${week.length === 1 ? "insight" : "insights"} · most urgent first`, week]);
+  if (week.length) out.push(["This week", `${week.length} ${week.length === 1 ? "insight" : "insights"}`, week]);
   if (watch.length) out.push(["Keep watching", `${watch.length} ${watch.length === 1 ? "insight" : "insights"} · low urgency${compact ? "" : ", for awareness"}`, watch]);
   return out;
 }
@@ -107,7 +107,7 @@ function DigestBar() {
 
 interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
 
-/* One "Filters" button that holds the competitor, country and franchise filters. */
+/* One "Filters" button that holds the competitor, country, franchise, urgency and strength filters. */
 function FiltersButton({ groups }: { groups: FilterGroup[] }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
@@ -209,19 +209,21 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
   const [comp, setComp] = useState(() => params.get("competitor") ?? "");
   const [country, setCountry] = useState(() => params.get("country") ?? "");
   const [fr, setFr] = useState(() => params.get("franchise") ?? "");
+  const [urg, setUrg] = useState(() => params.get("urgency") ?? "");
+  const [str, setStr] = useState(() => params.get("strength") ?? "");
   const [exporting, setExporting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
 
   const byDropdowns = useMemo(
-    () => all.filter((i) => (!comp || i.competitor === comp) && (!country || i.markets.split(", ").includes(country)) && (!fr || i.franchise === fr)),
-    [all, comp, country, fr],
+    () => all.filter((i) => (!comp || i.competitor === comp) && (!country || i.markets.split(", ").includes(country)) && (!fr || i.franchise === fr) && (!urg || i.urgency === urg) && (!str || i.strength === str)),
+    [all, comp, country, fr, urg, str],
   );
   const tabFilter = (t: TabId) => (i: Insight) =>
     t === "all" ? true : t === "new" ? i.status === "new" : t === "hold" ? !!i.held : i.status === "sent";
   const rows = byDropdowns.filter(tabFilter(tab));
   const urgentRows = all.filter((i) => i.urgency === "High" && i.status !== "sent");
   const freshCount = all.filter((i) => i.status === "new").length;
-  const reset = () => { setTab("all"); setComp(""); setCountry(""); setFr(""); };
+  const reset = () => { setTab("all"); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
 
   const open = (id: string) => nav(`/insights/${id}`);
   const preview = (id: string) => nav(`/insights?view=split&preview=${id}`);
@@ -252,6 +254,10 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
               options: MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => o.count > 0) },
             { key: "franchise", title: "Franchise", value: fr, onChange: setFr,
               options: franchises.map((c) => ({ value: c, label: c, count: all.filter((i) => i.franchise === c).length })) },
+            { key: "urgency", title: "Urgency", value: urg, onChange: setUrg,
+              options: ["High", "Medium", "Low"].map((u) => ({ value: u, label: u, count: all.filter((i) => i.urgency === u).length })) },
+            { key: "strength", title: "Strength of evidence", value: str, onChange: setStr,
+              options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v, count: all.filter((i) => i.strength === v).length })) },
           ]}
         />
       <span className="a2-flex" />
@@ -274,6 +280,8 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
     ...(comp ? [`Competitor: ${comp}`] : []),
     ...(country ? [`Country: ${marketLabel(country)}`] : ["All EMEA"]),
     ...(fr ? [`Franchise: ${fr}`] : []),
+    ...(urg ? [`Urgency: ${urg}`] : []),
+    ...(str ? [`Strength: ${str}`] : []),
   ];
   const exportLink = (() => {
     const q = new URLSearchParams();
@@ -281,6 +289,8 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
     if (comp) q.set("competitor", comp);
     if (country) q.set("country", country);
     if (fr) q.set("franchise", fr);
+    if (urg) q.set("urgency", urg);
+    if (str) q.set("strength", str);
     const qs = q.toString();
     return `${window.location.origin}${import.meta.env.BASE_URL}insights${qs ? `?${qs}` : ""}`;
   })();

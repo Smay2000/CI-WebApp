@@ -125,7 +125,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
 
         <section className="a2-table-card" aria-label="Top insights for your selection">
           <div className="ci-dash-tablehead">
-            <div><h3>Top insights for your selection</h3><small>{top.length} of {rows.length} · most urgent first</small></div>
+            <div><h3>Top insights for your selection</h3><small>{top.length} of {rows.length}</small></div>
             <button type="button" className="a2-btn sm primary" onClick={() => nav("/dashboard/all")} data-testid="button-view-all-insights">View all insights <Icon d={icons.arrowRight} small /></button>
           </div>
           <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
@@ -199,7 +199,7 @@ export function AllInsightsContent({ selectedId }: { selectedId?: string }) {
             </div>
           </div>
         </div>
-        <p className="ci-grid-count"><b>{rows.length} {rows.length === 1 ? "insight" : "insights"}</b> · most urgent first</p>
+        <p className="ci-grid-count"><b>{rows.length} {rows.length === 1 ? "insight" : "insights"}</b></p>
         {rows.length === 0 ? (
           <div className="ci-empty">
             <b>No insights match these filters</b>
