@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation, useSearch } from "wouter";
-import { AiChip, Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/Shell";
+import { Icon, icons, StrengthRings, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
 import { HeaderTools, Modal, marketLabel, useOutside, type Opt } from "./Shell";
@@ -20,9 +20,8 @@ function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: nu
       </p>
       <div className="a2-summary-strip">
         <div className="a2-summary-ai ci-no-ai-line">
-          <AiChip>AI summary · this week</AiChip>
+          <span className="a2-ai-chip">AI summary</span>
           <p>Two competitors have supply problems we can act on, and Micro-Tech has launched against Endo-SPONGE.</p>
-          <small>46 signals were linked into 6 insights overnight.</small>
         </div>
         <div className={`a2-kpi urgent ci-kpi-toggle${urgentMode ? " on" : ""}`} role="button" tabIndex={0} aria-pressed={urgentMode}
           onClick={() => nav(urgentMode ? "/insights" : "/insights?view=urgent")}
