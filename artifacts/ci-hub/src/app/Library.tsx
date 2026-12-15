@@ -117,7 +117,7 @@ function FiltersButton({ groups }: { groups: FilterGroup[] }) {
   return (
     <div className="ci-dd-wrap" ref={ref}>
       <button type="button" className={`a2-dd${active ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="button-filters">
-        <Icon d={icons.sliders} small />Filters{active > 0 && <span className="ci-filter-count">{active}</span>}
+        <Icon d={icons.sliders} small />Filters
       </button>
       {open && (
         <div className="ci-menu ci-filter-pop" role="dialog" aria-label="Filters">
@@ -128,7 +128,7 @@ function FiltersButton({ groups }: { groups: FilterGroup[] }) {
                 <button type="button" className={!g.value ? "on" : ""} onClick={() => g.onChange("")} data-testid={`filter-${g.key}-all`}>All</button>
                 {g.options.map((o) => (
                   <button key={o.value} type="button" className={g.value === o.value ? "on" : ""} onClick={() => g.onChange(g.value === o.value ? "" : o.value)} data-testid={`filter-${g.key}-${o.value}`}>
-                    {o.label}<em>{o.count}</em>
+                    {o.label}
                   </button>
                 ))}
               </div>
