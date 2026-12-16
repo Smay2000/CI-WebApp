@@ -427,7 +427,7 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
   const closeCard = () => nav(`/dashboard${qs}`);
   const curtain = useCurtain(closeCard, !!current, true);
-  const title = filter === "new" ? "New insights" : filter === "urgent" ? "Urgent insights" : "All insights";
+  const title = filter === "new" ? "New Insights" : filter === "urgent" ? "Urgent Insights" : "All Insights";
   return (
     <div ref={curtain.panes} className={`ci-ws-panes ci-rsm-panes${curtain.dragging ? " resizing" : ""}${curtain.opening ? " opening" : ""}`} style={current ? curtain.style : undefined}>
       {current && curtain.handle}

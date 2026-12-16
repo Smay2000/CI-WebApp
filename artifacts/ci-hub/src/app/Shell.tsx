@@ -324,8 +324,8 @@ function RsmShell({ children }: { children: ReactNode }) {
   const filter = readDashFilter(search);
   const picked = ROWS.filter((r) => inSelection(dashSel, r));
   const items: [string, string, string][] = [
-    ["new", "New", icons.spark],
-    ["all", "All insights", icons.library],
+    ["new", "New Insights", icons.spark],
+    ["all", "All Insights", icons.library],
   ];
   return (
     <div className="ci-frame">

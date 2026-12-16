@@ -69,7 +69,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const frScope = [sel.country ? countryName(sel.country) : "All countries", "all franchises", sel.comp].filter(Boolean).join(", ");
   const opts = (vals: string[], skip: keyof DashSel, get: (r: DashRow) => string[], name = (v: string) => v) =>
     vals.map((v) => ({ value: v, label: name(v), count: ROWS.filter((r) => inSelection(sel, r, skip) && get(r).includes(v)).length }));
-  const title = filter === "new" ? "New insights" : filter === "urgent" ? "Urgent insights" : "All insights";
+  const title = filter === "new" ? "New Insights" : filter === "urgent" ? "Urgent Insights" : "All Insights";
   const open = (id: string) => nav(`/insights/${id}${search ? `?${search}` : ""}`);
   return (
     <main className="ci-rsm">
