@@ -514,8 +514,8 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-title-cell { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .ci-title-cell > .ci-star { margin: -3px 0 0 -6px; }
 .ci-ws-itemwrap { position: relative; }
-.ci-ws-itemwrap > .ci-star { position: absolute; top: 9px; right: 10px; }
-.ci-ws-itemwrap > .ci-ws-item { padding-right: 40px; }
+.ci-ws-itemwrap > .ci-star { position: absolute; top: 9px; left: 9px; }
+.ci-ws-itemwrap > .ci-ws-item { padding-left: 40px; }
 .ci-sel-hint { font-size: 12px; color: var(--a2-text-2); }
 .ci-star-all { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid transparent; border-radius: var(--a2-r-sm); background: none; font: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--a2-navy); cursor: pointer; }
 .ci-star-all svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
@@ -523,7 +523,7 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-star-all:hover { background: rgba(20, 72, 126, 0.07); }
 .ci-star-all:disabled { opacity: 0.5; cursor: default; }
 .ci-th-star { display: flex; align-items: center; gap: 10px; margin-left: -8px; }
-.ci-ws-starbar { display: flex; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--a2-border); background: #F6F9FD; }
+.ci-ws-starbar { display: flex; align-items: center; padding: 6px 6px; border-bottom: 1px solid var(--a2-border); background: #F6F9FD; }
 /* Curtain: drag handle between the list and the open card. */
 .ci-ws-panes { position: relative; }
 .ci-ws-panes.resizing { user-select: none; cursor: col-resize; }
