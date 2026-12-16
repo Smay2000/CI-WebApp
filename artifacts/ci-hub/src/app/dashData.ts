@@ -60,5 +60,6 @@ export const matchesDashFilter = (f: DashFilter) => (r: DashRow) => (f === "new"
 
 export function readDashFilter(search: string): DashFilter {
   const f = new URLSearchParams(search).get("f");
-  return f === "new" ? f : "all";
+  /* The dashboard lands on New; All insights is ?f=all. */
+  return f === "all" ? "all" : "new";
 }

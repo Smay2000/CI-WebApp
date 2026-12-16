@@ -3,7 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
 import { ROLES, useStore, type Role } from "@/store/store";
 import { MARKETS, ORDER } from "@/store/content";
-import { inSelection, matchesDashFilter, ROWS } from "./dashData";
+import { inSelection, matchesDashFilter, readDashFilter, ROWS } from "./dashData";
 
 export function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -321,7 +321,7 @@ function RsmShell({ children }: { children: ReactNode }) {
   const search = useSearch();
   const { dashSel } = useStore();
   const onDash = loc.startsWith("/dashboard") || loc.startsWith("/insights");
-  const filter = new URLSearchParams(search).get("f") ?? "all";
+  const filter = readDashFilter(search);
   const picked = ROWS.filter((r) => inSelection(dashSel, r));
   const items: [string, string, string][] = [
     ["new", "New", icons.spark],
@@ -334,7 +334,7 @@ function RsmShell({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
           <nav className="ci-top-tabs" aria-label="Insight views">
             {items.map(([f, label, d]) => (
-              <Link key={f} href={f === "all" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
+              <Link key={f} href={f === "new" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
                 {label}
                 <em className={f === "urgent" ? "urgent" : ""}>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
               </Link>
@@ -345,9 +345,7 @@ function RsmShell({ children }: { children: ReactNode }) {
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/dashboard" className="on" data-testid="side-dashboard"><Icon d={icons.library} small /><span>Insights</span></Link>
-              <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Landscape</span></span>
-              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Health</span></span>
+              <Link href="/dashboard" className="on" data-testid="side-dashboard"><Icon d={icons.landscape} small /><span>Your Dashboard</span></Link>
             </nav>
             <span className="a2-flex" />
             <UserMenu />

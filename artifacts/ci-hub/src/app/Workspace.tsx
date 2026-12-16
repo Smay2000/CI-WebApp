@@ -401,7 +401,7 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
   const [, nav] = useLocation();
   const [q, setQ] = useState("");
   const filter = readDashFilter(search);
-  const qs = filter === "all" ? "" : `?f=${filter}`;
+  const qs = filter === "new" ? "" : `?f=${filter}`;
   const t = q.trim().toLowerCase();
   const rows = ROWS.filter((r) => inSelection(store.dashSel, r)).filter(matchesDashFilter(filter))
     .filter((r) => !t || `${r.competitor} ${r.title} ${r.sub}`.toLowerCase().includes(t))
