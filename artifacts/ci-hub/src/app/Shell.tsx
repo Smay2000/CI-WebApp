@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
 import { ROLES, useStore, type Role } from "@/store/store";
-import { MARKETS } from "@/store/content";
+import { MARKETS, ORDER } from "@/store/content";
 
 export function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -265,6 +265,18 @@ function LeadShell({ children }: { children: ReactNode }) {
     urgent: insights.filter((i) => i.urgency === "High" && i.status !== "sent").length,
     hold: insights.filter((i) => i.held).length,
   };
+  /* With a card open, switching section keeps the card view: the same card if it belongs to the section, else the section's first insight. */
+  const openId = onLibrary ? loc.match(/^\/insights\/([^/?]+)/)?.[1] : undefined;
+  const inSection = (f: string, id: string) => {
+    const i = insights.find((x) => x.id === id);
+    return !!i && (f === "new" ? i.status === "new" : f === "urgent" ? i.urgency === "High" && i.status !== "sent" : f === "hold" ? !!i.held : true);
+  };
+  const hrefFor = (f: string) => {
+    const qs = f === "all" ? "" : `?f=${f}`;
+    if (!openId) return `/insights${qs}`;
+    const id = inSection(f, openId) ? openId : ORDER.find((x) => inSection(f, x));
+    return id ? `/insights/${id}${qs}` : `/insights${qs}`;
+  };
   const items: [string, string, string][] = [
     ["all", "All insights", icons.library],
     ["new", "New", icons.spark],
@@ -290,7 +302,7 @@ function LeadShell({ children }: { children: ReactNode }) {
             <p className="ci-side-h">REVIEW &amp; ACT</p>
             <nav className="ci-side-nav">
               {items.map(([f, label, d]) => (
-                <Link key={f} href={f === "all" ? "/insights" : `/insights?f=${f}`} className={onLibrary && filter === f ? "on" : ""} data-testid={`side-${f}`}>
+                <Link key={f} href={hrefFor(f)} className={onLibrary && filter === f ? "on" : ""} data-testid={`side-${f}`}>
                   <Icon d={d} small /><span>{label}</span><em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
                 </Link>
               ))}

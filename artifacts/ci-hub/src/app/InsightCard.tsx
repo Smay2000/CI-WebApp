@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Redirect, useLocation, useSearch } from "wouter";
-import type { Urgency } from "@/a2/_shared/data";
+import type { Strength, Urgency } from "@/a2/_shared/data";
 import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
 import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
 import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
@@ -183,11 +183,17 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
   const [title, setTitle] = useState(ins.cardTitle);
   const [summary, setSummary] = useState(ins.summary);
   const [urgency, setUrgency] = useState<Urgency>(ins.urgency);
+  const [strength, setStrength] = useState<Strength>(ins.strength);
   const [category, setCategory] = useState(ins.category);
   const [markets, setMarkets] = useState(ins.markets);
-  const priceLike = /[€$£]\s?\d|\d+\s?(eur|euro|gbp)/i.test(title + summary);
+  const [sigs, setSigs] = useState<Sig[]>(ins.signals);
+  const removed = ins.signals.length - sigs.length;
+  const setSigText = (n: number, text: string) => setSigs((l) => l.map((x) => (x.n === n ? { ...x, text } : x)));
+  const isPrice = (t: string) => /[€$£]\s?\d|\d+\s?(eur|euro|gbp)/i.test(t);
+  const priceLike = isPrice(title + summary + sigs.filter((x) => x.text !== "__CLIPS3__").map((x) => x.text).join(" "));
+  const emptySig = sigs.some((x) => !x.text.trim());
   return (
-    <section className="ci-subpanel" aria-label="Edit insight card">
+    <section className="ci-subpanel ci-edit-panel" aria-label="Edit insight card">
       <h3>Edit insight card<button type="button" className="ci-x" aria-label="Close" onClick={onClose}><Icon d={icons.close} small /></button></h3>
       <label className="a2-field-label" htmlFor="ci-et">Title</label>
       <textarea id="ci-et" className="a2-textarea" style={{ height: 64 }} value={title} onChange={(e) => setTitle(e.target.value)} data-testid="input-edit-title" />
@@ -199,18 +205,49 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
           <button key={u} type="button" className={urgency === u ? "on" : ""} onClick={() => setUrgency(u)} data-testid={`button-urgency-${u}`}>{u}</button>
         ))}
       </div>
+      <p className="a2-field-label">Strength of evidence</p>
+      <div className="ci-seg-sm">
+        {(["Strong", "Moderate", "Weak"] as Strength[]).map((v) => (
+          <button key={v} type="button" className={strength === v ? "on" : ""} onClick={() => setStrength(v)} data-testid={`button-strength-${v}`}>{v}</button>
+        ))}
+      </div>
       <label className="a2-field-label" htmlFor="ci-ec">Topic tag</label>
-      <input id="ci-ec" className="a2-input" value={category} onChange={(e) => setCategory(e.target.value)} />
+      <input id="ci-ec" className="a2-input" value={category} onChange={(e) => setCategory(e.target.value)} data-testid="input-edit-topic" />
       <label className="a2-field-label" htmlFor="ci-em">Market tags</label>
-      <input id="ci-em" className="a2-input" value={markets} onChange={(e) => setMarkets(e.target.value)} />
+      <input id="ci-em" className="a2-input" value={markets} onChange={(e) => setMarkets(e.target.value)} data-testid="input-edit-markets" />
+      <div className="a2-field-label ci-sig-edit-h">
+        <span>Signals · {sigs.length}</span>
+        {removed > 0 && <button type="button" className="a2-link plain" onClick={() => setSigs(ins.signals)} data-testid="button-restore-signals">Restore {removed} removed</button>}
+      </div>
+      <p className="ci-help" style={{ marginTop: 0 }}>Edit the wording or remove signals that are not relevant.</p>
+      <div className="ci-sig-edit-list">
+        {sigs.map((x) => (
+          <div key={x.n} className="ci-sig-edit" data-testid={`edit-signal-${x.n}`}>
+            <div className="ci-sig-edit-top">
+              <span className="a2-sig-num">{x.n}</span>
+              <b>{x.source}</b>
+              <span className="ci-sig-edit-meta">{x.meta}</span>
+              {x.text !== "__CLIPS3__" && (
+                <button type="button" className="ci-x" aria-label={`Remove signal ${x.n}`} title="Remove signal"
+                  onClick={() => setSigs((l) => l.filter((y) => y.n !== x.n))} data-testid={`button-remove-signal-${x.n}`}><Icon d={icons.close} small /></button>
+              )}
+            </div>
+            {x.text === "__CLIPS3__" ? (
+              <p className="ci-help" style={{ margin: "4px 0 0" }}>Has a competitor price. Fix it from the highlight in the Signals tab.</p>
+            ) : (
+              <textarea className="a2-textarea ci-sig-edit-text" value={x.text} onChange={(e) => setSigText(x.n, e.target.value)} aria-label={`Signal ${x.n} text`} data-testid={`input-signal-${x.n}`} />
+            )}
+          </div>
+        ))}
+        {sigs.length === 0 && <p className="ci-help">No signals left. Restore at least one to save.</p>}
+      </div>
       {priceLike && <p className="a2-locked" style={{ marginTop: 10 }}><Icon d={icons.flag} small />This looks like a price. Use [PRICE] instead.</p>}
       <div className="ci-acts">
-        <button type="button" className="a2-btn sm primary" disabled={!title.trim() || priceLike}
-          onClick={() => { update(ins.id, { cardTitle: title.trim(), summary, urgency, category, markets }); onClose(); }} data-testid="button-save-card">Save changes</button>
+        <button type="button" className="a2-btn sm primary" disabled={!title.trim() || priceLike || emptySig || sigs.length === 0}
+          onClick={() => { update(ins.id, { cardTitle: title.trim(), summary, urgency, strength, category, markets, signals: sigs }); onClose(); }} data-testid="button-save-card">Save changes</button>
         <span className="a2-flex" />
         <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
       </div>
-      
     </section>
   );
 }
@@ -380,11 +417,11 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
       <>A procurement lead said Micro-Tech's clip bid{" "}<mark className={`a2-mark-edit${flash ? " flash" : ""}${stage === "saved" ? " saved" : ""}`}>{store.replacement}</mark> in the latest tender.</>
     );
 
-  const sigs: Sig[] = c.signals;
+  const sigs: Sig[] = ins.signals;
   const keySigs = sigs.filter((s) => s.key);
   const render = (list: Sig[]) => list.map((s) => ({ ...s, text: isClips && s.text === "__CLIPS3__" ? signal3 : s.text }));
   const totalCount = parseInt(ins.signalsText, 10) || sigs.length;
-  const clipsTotal = isClips ? 4 : totalCount;
+  const clipsTotal = isClips ? 4 - (c.signals.length - sigs.length) : totalCount;
 
   const notice = !isClips ? undefined : stage === "held" ? (
     <HoldNotice title="Held for review: competitor pricing"
@@ -399,7 +436,8 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
     : ins.status === "new" ? <span className="a2-tag dark-cyan">New</span> : null;
 
   const metrics: Metric[] = c.metrics.map((m) =>
-    m.label === "Urgency" ? { ...m, value: ins.urgency, tone: ins.urgency === "High" ? "high" : ins.urgency === "Medium" ? "medium" : undefined } : m,
+    m.label === "Urgency" ? { ...m, value: ins.urgency, tone: ins.urgency === "High" ? "high" : ins.urgency === "Medium" ? "medium" : undefined }
+    : m.label === "Strength" ? { ...m, value: ins.strength } : m,
   );
 
   let side: ReactNode;
@@ -484,7 +522,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
                 <p className="ci-means">{ins.summary}</p>
                 <div style={{ marginTop: 20 }}>
                   <PictureSection meta={c.pictureMeta}
-                    chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={c.metrics.find((m) => m.label === "Strength")?.value ?? ins.strength} />}
+                    chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} />}
                     whyLabel={c.whyLabel} why={c.why} />
                 </div>
               </>
@@ -535,7 +573,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
         <div className={`a2-drawer-body${isRsm ? " ci-full" : ""}`}>
           <div>
             <PictureSection meta={c.pictureMeta}
-              chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={c.metrics.find((m) => m.label === "Strength")?.value ?? ins.strength} />}
+              chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} />}
               whyLabel={c.whyLabel} why={c.why} />
             {allSigs ? (
               <AllSignals sigs={render(sigs) as Sig[]} total={clipsTotal} onBack={() => setAllSigs(false)} />

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { INSIGHTS, type InsightRowData, type Urgency } from "@/a2/_shared/data";
-import { CONTENT } from "./content";
+import { CONTENT, type Sig } from "./content";
 
 export type Status = "new" | "open" | "sent" | "held";
 export type HoldStage = "held" | "applied" | "saved" | "public";
@@ -16,6 +16,7 @@ export interface Insight extends InsightRowData {
   sentAt?: string;
   recipients: string[];
   sentMessage: string;
+  signals: Sig[];
 }
 
 export interface DigestState {
@@ -33,6 +34,15 @@ const now = () => {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
 
+/* Signal count line ("14 signals · 9 field · 5 online") after some signals are deleted. */
+function recount(text: string, gone: Sig[], left: number) {
+  const num = (re: RegExp) => Number(text.match(re)?.[1] ?? 0);
+  const total = Math.max(num(/^(\d+) signal/) - gone.length, Math.min(left, 1));
+  const field = Math.max(num(/(\d+) field/) - gone.filter((s) => s.kind === "field").length, 0);
+  const online = Math.max(num(/(\d+) online/) - gone.filter((s) => s.kind === "online").length, 0);
+  return [`${total} ${total === 1 ? "signal" : "signals"}`, field ? `${field} field` : "", online ? `${online} online` : ""].filter(Boolean).join(" · ");
+}
+
 const seed = (): Insight[] =>
   INSIGHTS.map((r) => {
     const c = CONTENT[r.id];
@@ -48,6 +58,7 @@ const seed = (): Insight[] =>
       sentAt: r.tag === "Sent" ? "2 Dec digest" : undefined,
       recipients: [],
       sentMessage: "",
+      signals: c.signals,
     };
   });
 
@@ -80,7 +91,7 @@ interface Store {
   send: (id: string, recipients: string[], message: string) => void;
   undoSend: (id: string) => void;
   resend: (id: string, recipients: string[], message: string) => void;
-  update: (id: string, patch: Partial<Pick<Insight, "cardTitle" | "summary" | "urgency" | "category" | "markets">>) => void;
+  update: (id: string, patch: Partial<Pick<Insight, "cardTitle" | "summary" | "urgency" | "strength" | "category" | "markets" | "signals">>) => void;
   digest: DigestState;
   setSelection: (ids: string[]) => void;
   setDigest: (patch: Partial<DigestState>) => void;
@@ -150,7 +161,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...i, recipients: [...i.recipients, ...recipients.filter((r) => !i.recipients.includes(r))], sentMessage: message || i.sentMessage,
         history: [[`Today ${now()}`, `Also sent to ${recipients.join(", ")} by CI Lead`], ...i.history],
       })),
-    update: (id, p) => patch(id, (i) => ({ ...i, ...p, history: [[`Today ${now()}`, "Card edited by CI Lead"], ...i.history] })),
+    update: (id, p) => patch(id, (i) => {
+      const next = { ...i, ...p, history: [[`Today ${now()}`, "Card edited by CI Lead"], ...i.history] as [string, string][] };
+      if (p.signals) {
+        const gone = i.signals.filter((s) => !p.signals!.some((n) => n.n === s.n));
+        if (gone.length) next.signalsText = recount(i.signalsText, gone, p.signals.length);
+      }
+      return next;
+    }),
     digest,
     setSelection: (ids) => setDigestState((d) => ({ ...d, selection: ids })),
     setDigest: (p) => setDigestState((d) => ({ ...d, ...p })),

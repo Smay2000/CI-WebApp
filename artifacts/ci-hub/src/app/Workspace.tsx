@@ -52,7 +52,6 @@ function DigestStrip() {
       ) : (
         <span><b>This week's digest is ready</b></span>
       )}
-      <button type="button" className="a2-link plain ci-ws-prev" onClick={() => nav("/digest/previous")} data-testid="button-previous-digest">Previous digest</button>
       <span className="a2-flex" />
       {digest.scheduled ? (
         <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest <Icon d={icons.arrowRight} small /></button>
