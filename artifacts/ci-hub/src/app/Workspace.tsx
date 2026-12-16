@@ -283,7 +283,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
   const closeCard = () => guard(() => nav(`/insights${qs}`));
-  const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All Insights";
+  /* The landing view (New) is headed "Insights Library"; the other views use their tab name. */
+  const title = filter === "new" ? "Insights Library" : LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All Insights";
   const curtain = useCurtain(closeCard, !!current);
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });

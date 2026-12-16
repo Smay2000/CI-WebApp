@@ -301,7 +301,7 @@ function LeadShell({ children }: { children: ReactNode }) {
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/insights" className="on" data-testid="side-library"><Icon d={icons.library} small /><span>Insights</span></Link>
+              <Link href="/insights" className="on" data-testid="side-library"><Icon d={icons.library} small /><span>Insights Library</span></Link>
               <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Landscape</span></span>
               <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Health</span></span>
             </nav>
