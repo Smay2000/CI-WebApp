@@ -50,7 +50,8 @@ function DigestStrip({ openId }: { openId?: string }) {
       {digest.scheduled ? (
         <span><b>Week 50 digest scheduled</b> · goes out {digest.when.replace(" · ", " at ")}</span>
       ) : (
-        <span><b>This week's digest is ready</b></span>
+        <span><b>This week's digest is ready.</b> Star the insights to include or automatically select all by{" "}
+          <button type="button" className="ci-strip-link" onClick={() => nav(`/insights${openId ? `/${openId}` : ""}?view=select&all=1`)} data-testid="button-select-all-digest">clicking here</button>.</span>
       )}
       <span className="a2-flex" />
       {digest.scheduled ? (
@@ -170,7 +171,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const starredSendable = sendable.filter((id) => store.starred.includes(id));
   const defaultPick = () => new Set(starredSendable.length ? starredSendable : sendable);
   useEffect(() => {
-    if (selectMode) setPicked(params.get("keep") === "1" ? new Set(store.digest.selection) : defaultPick());
+    if (selectMode) setPicked(params.get("keep") === "1" ? new Set(store.digest.selection) : params.get("all") === "1" ? new Set(sendable) : defaultPick());
   }, [selectMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => {
