@@ -544,3 +544,28 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-ws-card { animation: ci-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes ci-card-in { from { opacity: 0.4; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ci-ws-card { animation: none; } }
+/* Regional sales manager drawer: slides in from the right edge, like the CI Lead card, and can be resized from its left edge. */
+.ci-rsm-drawer { animation: ci-drawer-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; max-width: calc(min(100vw, 1440px) - 200px); }
+@keyframes ci-drawer-in { from { transform: translateX(100%); box-shadow: none; } to { transform: translateX(0); } }
+.ci-blur { animation: ci-blur-in 420ms ease both; }
+@keyframes ci-blur-in { from { filter: none; } to { filter: blur(3px) brightness(0.76); } }
+.ci-drawer-curtain { left: 0; margin-left: -6px; }
+.ci-layer.resizing { cursor: col-resize; user-select: none; }
+.ci-layer.resizing svg { pointer-events: none; }
+.ci-curtain-hint.left { right: 16px; left: auto; }
+@media (prefers-reduced-motion: reduce) { .ci-rsm-drawer, .ci-blur { animation: none; } }
+/* Top bar and sidebar: a softer version of the insight card header gradient. */
+.ci-topbar {
+  background:
+    radial-gradient(520px 120px at 92% 0%, rgba(0, 193, 222, 0.10), transparent 70%),
+    radial-gradient(420px 110px at 38% 100%, rgba(139, 47, 214, 0.07), transparent 70%),
+    linear-gradient(100deg, #0A1E3A 0%, #0D2A4D 60%, #0F3259 100%);
+}
+.ci-side {
+  background:
+    radial-gradient(260px 340px at 0% 100%, rgba(139, 47, 214, 0.08), transparent 70%),
+    radial-gradient(240px 260px at 100% 0%, rgba(0, 193, 222, 0.05), transparent 70%),
+    linear-gradient(180deg, #0A1E3A 0%, #0C2647 60%, #0E2C52 100%);
+}
+/* Tabs start where the sidebar ends: sidebar 232px = top bar padding 18 + brand 192 + gap 22. */
+.ci-topbar .ci-top-brand { flex: none; width: 192px; }

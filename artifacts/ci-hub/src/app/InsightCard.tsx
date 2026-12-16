@@ -653,6 +653,51 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
   );
 }
 
+/* Regional sales manager card: the drawer's left edge can be dragged to widen or narrow it; dragging it almost to the right edge closes it.
+   The width is kept outside the component so it survives moving between insights. */
+const DRAWER_DEFAULT = 1060;
+const DRAWER_MIN = 520;
+const DRAWER_CLOSE = 300;
+let savedDrawerW = DRAWER_DEFAULT;
+
+function useDrawerResize(onClose: () => void) {
+  const [w, setW] = useState(savedDrawerW);
+  const [drag, setDrag] = useState<null | { closing: boolean }>(null);
+  const frame = () => {
+    const vw = window.innerWidth;
+    const right = Math.max(0, (vw - 1440) / 2);
+    return { right, max: Math.min(vw, 1440) - 200 };
+  };
+  const set = (n: number) => { const c = Math.max(DRAWER_MIN, Math.min(n, frame().max)); savedDrawerW = c; setW(c); };
+  const handle = (
+    <div className={`ci-curtain ci-drawer-curtain${drag ? " dragging" : ""}${drag?.closing ? " closing" : ""}`}
+      role="separator" aria-orientation="vertical" aria-label="Resize the insight card" aria-valuenow={Math.round(w)} tabIndex={0}
+      title="Drag to resize the card. Double-click to reset."
+      onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); setDrag({ closing: false }); }}
+      onPointerMove={(e) => {
+        if (!drag) return;
+        const { right } = frame();
+        const width = window.innerWidth - right - e.clientX;
+        const closing = width < DRAWER_CLOSE;
+        if (closing !== drag.closing) setDrag({ closing });
+        set(width);
+      }}
+      onPointerUp={() => { if (drag?.closing) onClose(); setDrag(null); }}
+      onPointerCancel={() => setDrag(null)}
+      onDoubleClick={() => set(DRAWER_DEFAULT)}
+      onKeyDown={(e) => {
+        const step = e.shiftKey ? 80 : 24;
+        if (e.key === "ArrowLeft") { e.preventDefault(); set(w + step); }
+        if (e.key === "ArrowRight") { e.preventDefault(); set(w - step); }
+      }}
+      data-testid="handle-curtain">
+      <span className="grip" aria-hidden="true"><i /><i /><i /></span>
+      {drag?.closing && <span className="ci-curtain-hint left">Release to close</span>}
+    </div>
+  );
+  return { width: w, handle, dragging: !!drag };
+}
+
 export function InsightCardPage({ id }: { id: string }) {
   const store = useStore();
   const [, nav] = useLocation();
@@ -669,6 +714,9 @@ export function InsightCardPage({ id }: { id: string }) {
     else fn();
   };
 
+  const closeDrawer = () => guard(() => nav(rsmHome(store.role, search)));
+  const resize = useDrawerResize(closeDrawer);
+
   if (!ins) return <Redirect to="/insights" />;
   if (store.role !== "rsm") return <AppShell><LeadWorkspace selectedId={id} /></AppShell>;
   return (
@@ -678,9 +726,10 @@ export function InsightCardPage({ id }: { id: string }) {
           {store.role !== "rsm" ? <LibraryContent selectedId={id} /> : <DashboardContent selectedId={id} />}
         </AppShell>
       </div>
-      <div className="ci-layer">
-        <div className="ci-scrim" onClick={() => guard(() => nav(rsmHome(store.role, search)))} />
-        <aside className="ci-drawer" aria-label="Insight card" role="dialog">
+      <div className={`ci-layer${resize.dragging ? " resizing" : ""}`}>
+        <div className="ci-scrim" onClick={closeDrawer} />
+        <aside className="ci-drawer ci-rsm-drawer" aria-label="Insight card" role="dialog" style={{ width: resize.width }}>
+          {resize.handle}
           <CardBody key={id} ins={ins} autoSend={new URLSearchParams(search).get("send") === "1"} guard={guard} />
         </aside>
       </div>
