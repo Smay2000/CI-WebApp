@@ -665,8 +665,7 @@ function useDrawerResize(onClose: () => void) {
   const [drag, setDrag] = useState<null | { closing: boolean }>(null);
   const frame = () => {
     const vw = window.innerWidth;
-    const right = Math.max(0, (vw - 1440) / 2);
-    return { right, max: Math.min(vw, 1440) - 200 };
+    return { right: 0, max: vw - 200 };
   };
   const set = (n: number) => { const c = Math.max(DRAWER_MIN, Math.min(n, frame().max)); savedDrawerW = c; setW(c); };
   const handle = (
