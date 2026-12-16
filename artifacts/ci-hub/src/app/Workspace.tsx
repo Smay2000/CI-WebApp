@@ -52,7 +52,7 @@ function DigestStrip({ onReview }: { onReview: () => void }) {
       {digest.scheduled ? (
         <span><b>Week 50 digest scheduled</b> · goes out {digest.when.replace(" · ", " at ")}</span>
       ) : (
-        <span><b>This week's digest is ready.</b> Star the insights to include.</span>
+        <span><b>This week's digest is ready.</b> Star the insights to include or select all.</span>
       )}
       <span className="a2-flex" />
       {digest.scheduled ? (
@@ -75,6 +75,21 @@ function StarButton({ id, label }: { id: string; label: string }) {
       title={on ? "Starred for the digest" : "Star for the digest"}
       onClick={(e) => { e.stopPropagation(); toggleStar(id); }} data-testid={`button-star-${id}`}>
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
+    </button>
+  );
+}
+
+/* Star every insight in the current list at once (the held pricing insight cannot go in the digest, so it is skipped). */
+function StarAll({ rows }: { rows: Insight[] }) {
+  const { starred, setStarred } = useStore();
+  const ids = rows.filter((r) => !r.held).map((r) => r.id);
+  const allOn = ids.length > 0 && ids.every((id) => starred.includes(id));
+  return (
+    <button type="button" className={`ci-star-all${allOn ? " on" : ""}`} disabled={ids.length === 0} aria-pressed={allOn}
+      onClick={() => setStarred(allOn ? starred.filter((id) => !ids.includes(id)) : Array.from(new Set([...starred, ...ids])))}
+      data-testid="button-star-all">
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
+      {allOn ? "Unselect all" : "Select all"}
     </button>
   );
 }
@@ -238,12 +253,13 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                 <button type="button" className="a2-btn sm outline" onClick={clear} data-testid="button-reset-filters">Clear filters</button>
               </div>
             )}
+            {current && rows.length > 0 && <div className="ci-ws-starbar"><StarAll rows={rows} /></div>}
             {current
               ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)}
                 pick={selecting ? { on: picked.has(i.id), toggle: () => toggle(i.id) } : undefined} />)
               : rows.length > 0 && (
                 <div className="ci-ws-table">
-                  <div className={`a2-thead${selecting ? " check" : ""}`}>{selecting && <span />}<span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
+                  <div className={`a2-thead${selecting ? " check" : ""}`}>{selecting && <span />}<span className="ci-th-star"><StarAll rows={rows} /><span>INSIGHT</span></span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
                   {rows.map((row) => (
                     <div key={row.id} className={`a2-row ci-ws-trow${row.held ? " held" : ""}${selecting ? " check" : ""}${selecting && picked.has(row.id) ? " picked" : ""}`}
                       onClick={() => (selecting ? !row.held && toggle(row.id) : open(row.id))} data-testid={`row-${row.id}`}>

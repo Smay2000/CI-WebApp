@@ -99,6 +99,7 @@ interface Store {
   setSelection: (ids: string[]) => void;
   starred: string[];
   toggleStar: (id: string) => void;
+  setStarred: (ids: string[]) => void;
   setDigest: (patch: Partial<DigestState>) => void;
   schedule: () => void;
   cancelDigest: () => void;
@@ -181,6 +182,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDashSel,
     setSelection: (ids) => setDigestState((d) => ({ ...d, selection: ids })),
     starred: starred ?? [],
+    setStarred: (ids) => setStarred(ids),
     toggleStar: (id) => setStarred((s) => ((s ?? []).includes(id) ? (s ?? []).filter((x) => x !== id) : [...(s ?? []), id])),
     setDigest: (p) => setDigestState((d) => ({ ...d, ...p })),
     schedule: () => setDigestState((d) => ({ ...d, scheduled: true, scheduledAt: now() })),
