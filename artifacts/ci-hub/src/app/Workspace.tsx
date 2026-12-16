@@ -41,7 +41,7 @@ const LIST_TEXT: Record<string, [string, string]> = {
   "steris-510k": ["STERIS 510(k)", "New snare range submitted"],
 };
 
-function DigestStrip({ openId }: { openId: string }) {
+function DigestStrip({ openId }: { openId?: string }) {
   const { digest } = useStore();
   const [, nav] = useLocation();
   return (
@@ -56,10 +56,7 @@ function DigestStrip({ openId }: { openId: string }) {
       {digest.scheduled ? (
         <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest <Icon d={icons.arrowRight} small /></button>
       ) : (
-        <>
-          <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${openId}?view=select`)} data-testid="button-personalise">Personalise selection</button>
-          <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
-        </>
+        <button type="button" className="a2-btn sm primary" onClick={() => nav(`/insights${openId ? `/${openId}` : ""}?view=select`)} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
       )}
     </div>
   );
@@ -130,57 +127,6 @@ function ListItem({ i, selected, onOpen, pick }: { i: Insight; selected: boolean
   );
 }
 
-function DigestSelect() {
-  const store = useStore();
-  const [, nav] = useLocation();
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
-  const rows = ORDER.map((id) => store.insights.find((i) => i.id === id)).filter((i): i is Insight => !!i);
-  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const selectable = rows.filter((r) => !r.held).map((r) => r.id);
-  const ordered = rows.filter((r) => picked.has(r.id));
-  return (
-    <div className="ci-ws-select">
-      <div className="a2-banner info">
-        <b>Choose the insights for the Week 50 digest</b>
-        <span>Tick the ones to include. The pricing insight can be added once it has been reviewed.</span>
-        <span className="a2-flex" />
-        <button type="button" className="a2-link" onClick={() => setPicked(new Set(selectable))} data-testid="button-select-all">Select all</button>
-        <button type="button" className="a2-link" onClick={() => setPicked(new Set())} data-testid="button-clear">Clear</button>
-      </div>
-      <section className="a2-table-card" aria-label="Insights list">
-        <div className="a2-thead check"><span /><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
-        {rows.map((row) => {
-          const on = picked.has(row.id);
-          return (
-            <div key={row.id} className={`a2-row check${row.held ? " held" : ""}${on ? " picked" : ""}`} onClick={() => !row.held && toggle(row.id)} data-testid={`row-${row.id}`}>
-              <input type="checkbox" className="a2-check" checked={on} disabled={row.held} onChange={() => toggle(row.id)} onClick={(e) => e.stopPropagation()}
-                aria-label={`Include ${row.competitor}: ${row.title}`} data-testid={`check-${row.id}`} />
-              <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
-              <UrgencyLabel urgency={row.urgency} />
-              <StrengthCell strength={row.strength} />
-              <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); nav(`/insights/${row.id}`); }}>{row.held ? "Review" : "View"}</button>
-            </div>
-          );
-        })}
-      </section>
-      <footer className="a2-digest-bar" aria-label="Digest selection">
-        <span className="a2-sel-count" data-testid="text-selected-count">{picked.size}</span>
-        <div>
-          <b>of {rows.length} insights selected</b>
-          <small>{ordered.map((r) => SHORT[r.id]).join(" · ") || "Nothing selected yet"}</small>
-        </div>
-        <div className="a2-digest-actions">
-          <button type="button" className="a2-btn ghost-dark" onClick={() => nav("/insights")} data-testid="button-cancel-select">Cancel</button>
-          <button type="button" className="a2-btn white" disabled={picked.size === 0} data-testid="button-review-send"
-            onClick={() => { store.setSelection(ordered.map((r) => r.id)); nav("/digest"); }}>
-            Review and send digest ({picked.size}) →
-          </button>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
 export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const store = useStore();
   const search = useSearch();
@@ -212,7 +158,6 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   }, [all, filter, q, comp, country, fr, urg, str, sort]);
 
   const selecting = params.get("view") === "select";
-  if (selecting && !selectedId) return <DigestSelect />;
 
   const qs = selecting ? "?view=select" : filter === "all" ? "" : `?f=${filter}`;
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
@@ -231,14 +176,14 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
 
   return (
     <div className="ci-ws">
-      {selecting && current ? (
+      {selecting ? (
         <SelectStrip picked={pickedRows} total={allRows.length}
           onAll={() => setPicked(new Set(allRows.filter((r) => !r.held).map((r) => r.id)))}
           onClear={() => setPicked(new Set())}
-          onCancel={() => guard(() => { setPicked(new Set(store.digest.selection)); nav(`/insights/${current.id}`); })}
+          onCancel={() => guard(() => { setPicked(new Set(store.digest.selection)); nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (
-        <DigestStrip openId={current?.id ?? rows[0]?.id ?? ORDER[0]} />
+        <DigestStrip openId={current?.id} />
       )}
       <div className="ci-ws-panes">
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
@@ -277,9 +222,15 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                 pick={selecting ? { on: picked.has(i.id), toggle: () => toggle(i.id) } : undefined} />)
               : rows.length > 0 && (
                 <div className="ci-ws-table">
-                  <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
+                  <div className={`a2-thead${selecting ? " check" : ""}`}>{selecting && <span />}<span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
                   {rows.map((row) => (
-                    <div key={row.id} className={`a2-row ci-ws-trow${row.held ? " held" : ""}`} onClick={() => open(row.id)} data-testid={`row-${row.id}`}>
+                    <div key={row.id} className={`a2-row ci-ws-trow${row.held ? " held" : ""}${selecting ? " check" : ""}${selecting && picked.has(row.id) ? " picked" : ""}`}
+                      onClick={() => (selecting ? !row.held && toggle(row.id) : open(row.id))} data-testid={`row-${row.id}`}>
+                      {selecting && (
+                        <input type="checkbox" className="a2-check" checked={picked.has(row.id)} disabled={row.held} onChange={() => toggle(row.id)} onClick={(e) => e.stopPropagation()}
+                          title={row.held ? "Can be added once the pricing mention has been reviewed" : undefined}
+                          aria-label={`Include ${row.competitor}: ${row.title} in the digest`} data-testid={`check-${row.id}`} />
+                      )}
                       <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
                       <UrgencyLabel urgency={row.urgency} />
                       <StrengthCell strength={row.strength} />
