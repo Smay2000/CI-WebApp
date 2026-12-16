@@ -16,9 +16,9 @@ export type ListFilter = "all" | "new" | "urgent" | "hold";
 
 export const LIST_FILTERS: [ListFilter, string][] = [
   ["new", "New Insights"],
-  ["all", "All insights"],
-  ["urgent", "Urgent insights"],
-  ["hold", "Compliance review"],
+  ["all", "All Insights"],
+  ["urgent", "Urgent Insights"],
+  ["hold", "Compliance Review"],
 ];
 
 export function matchesFilter(f: ListFilter) {
@@ -283,7 +283,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
   const closeCard = () => guard(() => nav(`/insights${qs}`));
-  const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All insights";
+  const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All Insights";
   const curtain = useCurtain(closeCard, !!current);
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
