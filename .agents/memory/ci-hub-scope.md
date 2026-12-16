@@ -27,4 +27,4 @@ RSM 'View all insights' opens a read-only card grid at /dashboard/all (same head
 - Users star insights while reading; selection pre-ticks starred (offers "Starred only") or, if none starred, all sendable insights. Held pricing insight is never tickable.
 - **Why:** user asked for star-as-you-read feeding the digest.
 
-- CI Lead lands on **New** (`/insights` = New; All insights is `?f=all`, second in the sidebar). The digest strip, stars and Select all appear only on New; the digest is built from new insights (starred ones, else all new).
+- CI Lead lands on **New** (`/insights` = New; All insights is `?f=all`, second in the sidebar). The digest strip appears only on New; stars and Select all are on every page. Digest = all starred unsent insights from any page, else all new insights.

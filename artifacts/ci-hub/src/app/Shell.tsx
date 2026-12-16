@@ -279,7 +279,7 @@ function LeadShell({ children }: { children: ReactNode }) {
     return id ? `/insights/${id}${qs}` : `/insights${qs}`;
   };
   const items: [string, string, string][] = [
-    ["new", "New", icons.spark],
+    ["new", "New", "M4 13h4.5l1.5 3h4l1.5-3H20M6.5 5h11L20 13v6H4v-6z"],
     ["all", "All insights", icons.library],
     ["urgent", "Urgent insights", icons.flag],
     ["hold", "Compliance review", icons.check],
