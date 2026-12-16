@@ -503,3 +503,17 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-ws-search-row .ci-ws-search { min-width: 0; }
 .ci-ws-search-row > .ci-dd-wrap { flex: none; }
 .ci-ws-list:not(.full) .ci-ws-search-row .a2-dd { padding: 0 9px; }
+
+/* Star for the digest */
+.ci-star { display: grid; place-items: center; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--a2-r-sm); background: none; color: #A9B6C6; cursor: pointer; }
+.ci-star svg path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.ci-star:hover { color: var(--a2-navy); background: rgba(20, 72, 126, 0.07); }
+.ci-star.on { color: var(--a2-navy); }
+.ci-star.on svg path { fill: currentColor; }
+.ci-star:focus-visible { outline: 2px solid var(--a2-cyan); outline-offset: 1px; }
+.ci-title-cell { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.ci-title-cell > .ci-star { margin: -3px 0 0 -6px; }
+.ci-ws-itemwrap { position: relative; }
+.ci-ws-itemwrap > .ci-star { position: absolute; top: 9px; right: 10px; }
+.ci-ws-itemwrap > .ci-ws-item { padding-right: 40px; }
+.ci-sel-hint { font-size: 12px; color: var(--a2-text-2); }

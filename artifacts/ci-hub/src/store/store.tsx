@@ -97,6 +97,8 @@ interface Store {
   dashSel: DashSel;
   setDashSel: (s: DashSel) => void;
   setSelection: (ids: string[]) => void;
+  starred: string[];
+  toggleStar: (id: string) => void;
   setDigest: (patch: Partial<DigestState>) => void;
   schedule: () => void;
   cancelDigest: () => void;
@@ -110,6 +112,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [insights, setInsights] = useState<Insight[]>(seed);
   const [market, setMarket] = useState("All EMEA");
   const [dashSel, setDashSel] = useState<DashSel>(DEFAULT_SEL);
+  const [starred, setStarred] = useState<string[]>([]);
   const [role, setRole] = useState<Role | null>("ci-lead");
   const [notify, setNotify] = useState<NotifyPrefs>({ urgent: true, digest: true, weekly: false });
   const [hold, setHold] = useState<HoldStage>("held");
@@ -177,6 +180,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dashSel,
     setDashSel,
     setSelection: (ids) => setDigestState((d) => ({ ...d, selection: ids })),
+    starred: starred ?? [],
+    toggleStar: (id) => setStarred((s) => ((s ?? []).includes(id) ? (s ?? []).filter((x) => x !== id) : [...(s ?? []), id])),
     setDigest: (p) => setDigestState((d) => ({ ...d, ...p })),
     schedule: () => setDigestState((d) => ({ ...d, scheduled: true, scheduledAt: now() })),
     cancelDigest: () => setDigestState((d) => ({ ...d, scheduled: false, scheduledAt: undefined })),

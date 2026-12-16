@@ -21,3 +21,8 @@ RSM 'View all insights' opens a read-only card grid at /dashboard/all (same head
 ## RSM layout (Dec 2026)
 - RSM landing follows wireframe "A2 · 7 settled layout": same dark top bar/sidebar frame as CI Lead (sidebar THIS WEEK: All 12 / New 5 / Urgent 2), three bar cards (competitor navy, theme cyan, franchise purple as in the wireframe), one "All insights" table with search and "See N more".
 - **Why:** user supplied that wireframe as "the view of the regional sales manager landing page"; the old dark header + AI summary + card grid view is gone.
+
+## CI Lead digest selection (Dec 2026)
+- No "Personalise selection" button. "Review and send digest" opens selection mode in place (checkboxes on list/table, card may stay open).
+- Users star insights while reading; selection pre-ticks starred (offers "Starred only") or, if none starred, all sendable insights. Held pricing insight is never tickable.
+- **Why:** user asked for star-as-you-read feeding the digest.

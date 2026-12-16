@@ -62,13 +62,31 @@ function DigestStrip({ openId }: { openId?: string }) {
   );
 }
 
+const STAR = "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.85 6.75 19.6l1-5.8L3.5 9.7l5.9-.9z";
+
+/* Star an insight while reading: starred insights are what goes into the digest. */
+function StarButton({ id, label }: { id: string; label: string }) {
+  const { starred, toggleStar } = useStore();
+  const on = starred.includes(id);
+  return (
+    <button type="button" className={`ci-star${on ? " on" : ""}`} aria-pressed={on} aria-label={on ? `Unstar ${label}` : `Star ${label} for the digest`}
+      title={on ? "Starred for the digest" : "Star for the digest"}
+      onClick={(e) => { e.stopPropagation(); toggleStar(id); }} data-testid={`button-star-${id}`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
+    </button>
+  );
+}
+
 /* Digest selection while a card stays open: the strip becomes the selection bar and the list gets checkboxes. */
-function SelectStrip({ picked, total, onAll, onClear, onCancel, onReview }: { picked: Insight[]; total: number; onAll: () => void; onClear: () => void; onCancel: () => void; onReview: () => void }) {
+function SelectStrip({ picked, total, starredCount, onStarred, onAll, onClear, onCancel, onReview }: { picked: Insight[]; total: number; starredCount: number; onStarred: () => void; onAll: () => void; onClear: () => void; onCancel: () => void; onReview: () => void }) {
   return (
     <div className="ci-ws-digest selecting" role="region" aria-label="Digest selection">
       <span className="a2-sel-count sm" data-testid="text-selected-count">{picked.length}</span>
       <span className="ci-sel-text"><b>of {total} insights selected for the Week 50 digest</b><small>{picked.map((r) => SHORT[r.id]).join(" · ") || "Nothing selected yet"}</small></span>
       <span className="a2-flex" />
+      {starredCount > 0
+        ? <button type="button" className="a2-link" onClick={onStarred} data-testid="button-starred-only">Starred only ({starredCount})</button>
+        : <span className="ci-sel-hint">Nothing starred, so all insights are selected</span>}
       <button type="button" className="a2-link" onClick={onAll} data-testid="button-select-all">Select all</button>
       <button type="button" className="a2-link" onClick={onClear} data-testid="button-clear">Clear</button>
       <button type="button" className="a2-btn sm outline" onClick={onCancel} data-testid="button-cancel-select">Cancel</button>
@@ -116,13 +134,15 @@ function ListItem({ i, selected, onOpen, pick }: { i: Insight; selected: boolean
       <span className="ci-ws-meta">{meta}</span>
     </button>
   );
-  if (!pick) return item;
+  const star = <StarButton id={i.id} label={title} />;
+  if (!pick) return <div className="ci-ws-itemwrap">{item}{star}</div>;
   return (
-    <div className={`ci-ws-pickrow${selected ? " on" : ""}${pick.on ? " picked" : ""}`}>
+    <div className={`ci-ws-pickrow ci-ws-itemwrap${selected ? " on" : ""}${pick.on ? " picked" : ""}`}>
       <input type="checkbox" className="a2-check" checked={pick.on} disabled={i.held} onChange={pick.toggle}
         title={i.held ? "Can be added once the pricing mention has been reviewed" : undefined}
         aria-label={`Include ${title} in the digest`} data-testid={`check-${i.id}`} />
       {item}
+      {star}
     </div>
   );
 }
@@ -145,7 +165,13 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
   const selectMode = params.get("view") === "select";
-  useEffect(() => { if (selectMode) setPicked(new Set(store.digest.selection)); }, [selectMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Entering selection: starred insights if any, otherwise everything that can be sent. "keep" (from the digest page) reopens the saved choice. */
+  const sendable = ORDER.filter((id) => store.insights.some((i) => i.id === id && !i.held));
+  const starredSendable = sendable.filter((id) => store.starred.includes(id));
+  const defaultPick = () => new Set(starredSendable.length ? starredSendable : sendable);
+  useEffect(() => {
+    if (selectMode) setPicked(params.get("keep") === "1" ? new Set(store.digest.selection) : defaultPick());
+  }, [selectMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -177,10 +203,11 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   return (
     <div className="ci-ws">
       {selecting ? (
-        <SelectStrip picked={pickedRows} total={allRows.length}
+        <SelectStrip picked={pickedRows} total={allRows.length} starredCount={starredSendable.length}
+          onStarred={() => setPicked(new Set(starredSendable))}
           onAll={() => setPicked(new Set(allRows.filter((r) => !r.held).map((r) => r.id)))}
           onClear={() => setPicked(new Set())}
-          onCancel={() => guard(() => { setPicked(new Set(store.digest.selection)); nav(current ? `/insights/${current.id}` : "/insights"); })}
+          onCancel={() => guard(() => { nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (
         <DigestStrip openId={current?.id} />
@@ -231,7 +258,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                           title={row.held ? "Can be added once the pricing mention has been reviewed" : undefined}
                           aria-label={`Include ${row.competitor}: ${row.title} in the digest`} data-testid={`check-${row.id}`} />
                       )}
-                      <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
+                      <div className="ci-title-cell"><StarButton id={row.id} label={`${row.competitor}: ${row.title}`} /><div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div></div>
                       <UrgencyLabel urgency={row.urgency} />
                       <StrengthCell strength={row.strength} />
                       <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>

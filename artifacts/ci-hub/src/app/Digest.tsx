@@ -109,7 +109,7 @@ export function DigestPage() {
           </div>
           <div className="a2-setting">
             <label>INSIGHTS</label>
-            <button type="button" className="a2-select-pill" onClick={() => nav("/insights?view=select")} data-testid="button-change-selection">
+            <button type="button" className="a2-select-pill" onClick={() => nav("/insights?view=select&keep=1")} data-testid="button-change-selection">
               {sel.length} selected<Icon d={icons.down} small />
             </button>
           </div>
