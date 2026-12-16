@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { INSIGHTS, type InsightRowData, type Urgency } from "@/a2/_shared/data";
 import { CONTENT, type Sig } from "./content";
+import { DEFAULT_SEL, type DashSel } from "@/app/dashData";
 
 export type Status = "new" | "open" | "sent" | "held";
 export type HoldStage = "held" | "applied" | "saved" | "public";
@@ -93,6 +94,8 @@ interface Store {
   resend: (id: string, recipients: string[], message: string) => void;
   update: (id: string, patch: Partial<Pick<Insight, "cardTitle" | "summary" | "urgency" | "strength" | "category" | "markets" | "signals">>) => void;
   digest: DigestState;
+  dashSel: DashSel;
+  setDashSel: (s: DashSel) => void;
   setSelection: (ids: string[]) => void;
   setDigest: (patch: Partial<DigestState>) => void;
   schedule: () => void;
@@ -106,6 +109,7 @@ export const DEFAULT_NEW = "submitted an offer for clips";
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [insights, setInsights] = useState<Insight[]>(seed);
   const [market, setMarket] = useState("All EMEA");
+  const [dashSel, setDashSel] = useState<DashSel>(DEFAULT_SEL);
   const [role, setRole] = useState<Role | null>("ci-lead");
   const [notify, setNotify] = useState<NotifyPrefs>({ urgent: true, digest: true, weekly: false });
   const [hold, setHold] = useState<HoldStage>("held");
@@ -164,12 +168,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     update: (id, p) => patch(id, (i) => {
       const next = { ...i, ...p, history: [[`Today ${now()}`, "Card edited by CI Lead"], ...i.history] as [string, string][] };
       if (p.signals) {
-        const gone = i.signals.filter((s) => !p.signals!.some((n) => n.n === s.n));
+        const gone = (i.signals ?? CONTENT[i.id].signals).filter((s) => !p.signals!.some((n) => n.n === s.n));
         if (gone.length) next.signalsText = recount(i.signalsText, gone, p.signals.length);
       }
       return next;
     }),
     digest,
+    dashSel,
+    setDashSel,
     setSelection: (ids) => setDigestState((d) => ({ ...d, selection: ids })),
     setDigest: (p) => setDigestState((d) => ({ ...d, ...p })),
     schedule: () => setDigestState((d) => ({ ...d, scheduled: true, scheduledAt: now() })),

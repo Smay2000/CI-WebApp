@@ -9,7 +9,7 @@ import { CONTENT, ORDER, type Sig } from "@/store/content";
 import { AppShell, Dropdown, Modal, useOutside } from "./Shell";
 import { LeadWorkspace } from "./Workspace";
 import { LibraryContent } from "./Library";
-import { AllInsightsContent, DashboardContent } from "./Dashboard";
+import { DashboardContent } from "./Dashboard";
 
 const OLD = "came in at about [PRICE] per unit";
 
@@ -18,7 +18,8 @@ type Panel = "send" | "edit" | "resend" | "public";
 /* Where closing a card returns to: the RSM dashboard (or its all-insights view), else the library. */
 function rsmHome(role: string | null, search: string) {
   if (role !== "rsm") return "/insights";
-  return new URLSearchParams(search).get("from") === "all" ? "/dashboard/all" : "/dashboard";
+  const f = new URLSearchParams(search).get("f");
+  return f ? `/dashboard?f=${f}` : "/dashboard";
 }
 
 function LevelBars({ level, color }: { level: number; color: string }) {
@@ -186,8 +187,9 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
   const [strength, setStrength] = useState<Strength>(ins.strength);
   const [category, setCategory] = useState(ins.category);
   const [markets, setMarkets] = useState(ins.markets);
-  const [sigs, setSigs] = useState<Sig[]>(ins.signals);
-  const removed = ins.signals.length - sigs.length;
+  const original = ins.signals ?? CONTENT[ins.id].signals;
+  const [sigs, setSigs] = useState<Sig[]>(original);
+  const removed = original.length - sigs.length;
   const setSigText = (n: number, text: string) => setSigs((l) => l.map((x) => (x.n === n ? { ...x, text } : x)));
   const isPrice = (t: string) => /[€$£]\s?\d|\d+\s?(eur|euro|gbp)/i.test(t);
   const priceLike = isPrice(title + summary + sigs.filter((x) => x.text !== "__CLIPS3__").map((x) => x.text).join(" "));
@@ -217,7 +219,7 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
       <input id="ci-em" className="a2-input" value={markets} onChange={(e) => setMarkets(e.target.value)} data-testid="input-edit-markets" />
       <div className="a2-field-label ci-sig-edit-h">
         <span>Signals · {sigs.length}</span>
-        {removed > 0 && <button type="button" className="a2-link plain" onClick={() => setSigs(ins.signals)} data-testid="button-restore-signals">Restore {removed} removed</button>}
+        {removed > 0 && <button type="button" className="a2-link plain" onClick={() => setSigs(original)} data-testid="button-restore-signals">Restore {removed} removed</button>}
       </div>
       <p className="ci-help" style={{ marginTop: 0 }}>Edit the wording or remove signals that are not relevant.</p>
       <div className="ci-sig-edit-list">
@@ -417,7 +419,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
       <>A procurement lead said Micro-Tech's clip bid{" "}<mark className={`a2-mark-edit${flash ? " flash" : ""}${stage === "saved" ? " saved" : ""}`}>{store.replacement}</mark> in the latest tender.</>
     );
 
-  const sigs: Sig[] = ins.signals;
+  const sigs: Sig[] = ins.signals ?? c.signals;
   const keySigs = sigs.filter((s) => s.key);
   const render = (list: Sig[]) => list.map((s) => ({ ...s, text: isClips && s.text === "__CLIPS3__" ? signal3 : s.text }));
   const totalCount = parseInt(ins.signalsText, 10) || sigs.length;
@@ -499,7 +501,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
             </>}
             toast={toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
             notice={notice && stage === "held" && tab !== "signals" ? (
-              <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Show the price in the signals</button></div>
+              <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Bring me to pricing mention</button></div>
             ) : notice}
           />
           {popOpen && (
@@ -548,7 +550,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
   return (
     <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Head
-        pos={isRsm ? (home === "/dashboard/all" ? "Insight 1 of 5" : "Top insight 1 of 4") : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
+        pos={isRsm ? "Insight 1 of 12" : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
         onClose={close} onPrev={() => go(-1)} onNext={() => go(1)}
         unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
         toast={toast ? (
@@ -628,15 +630,13 @@ export function InsightCardPage({ id }: { id: string }) {
     else fn();
   };
 
-  const fromAll = new URLSearchParams(search).get("from") === "all";
   if (!ins) return <Redirect to="/insights" />;
   if (store.role !== "rsm") return <AppShell><LeadWorkspace selectedId={id} /></AppShell>;
   return (
     <>
       <div className="ci-blur" aria-hidden="true">
         <AppShell>
-          {store.role !== "rsm" ? <LibraryContent selectedId={id} />
-            : fromAll ? <AllInsightsContent selectedId={id} /> : <DashboardContent selectedId={id} />}
+          {store.role !== "rsm" ? <LibraryContent selectedId={id} /> : <DashboardContent selectedId={id} />}
         </AppShell>
       </div>
       <div className="ci-layer">

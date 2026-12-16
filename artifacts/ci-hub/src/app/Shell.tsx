@@ -3,6 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
 import { ROLES, useStore, type Role } from "@/store/store";
 import { MARKETS, ORDER } from "@/store/content";
+import { inSelection, matchesDashFilter, ROWS } from "./dashData";
 
 export function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -317,9 +318,54 @@ function LeadShell({ children }: { children: ReactNode }) {
   );
 }
 
+/* Regional sales manager frame (wireframe A2 · 7): same top bar and dark sidebar, with the dashboard filters. */
+function RsmShell({ children }: { children: ReactNode }) {
+  const [loc] = useLocation();
+  const search = useSearch();
+  const { dashSel } = useStore();
+  const onDash = loc.startsWith("/dashboard");
+  const filter = new URLSearchParams(search).get("f") ?? "all";
+  const picked = ROWS.filter((r) => inSelection(dashSel, r));
+  const items: [string, string, string][] = [
+    ["all", "All insights", icons.library],
+    ["new", "New", icons.spark],
+    ["urgent", "Urgent insights", icons.flag],
+  ];
+  return (
+    <div className="ci-frame">
+      <div className="a2 ci-lead">
+        <header className="ci-topbar">
+          <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
+          <nav className="ci-top-tabs" aria-label="Sections">
+            <Link href="/dashboard" className="on" data-testid="nav-dashboard"><Icon d={icons.landscape} small />Dashboard</Link>
+          </nav>
+        </header>
+        <div className="ci-lead-body">
+          <aside className="ci-side" aria-label="Your Dashboard">
+            <p className="ci-side-title">Your Dashboard</p>
+            <p className="ci-side-h">THIS WEEK</p>
+            <nav className="ci-side-nav">
+              {items.map(([f, label, d]) => (
+                <Link key={f} href={f === "all" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`side-${f}`}>
+                  <Icon d={d} small /><span>{label}</span>
+                  <em className={f === "urgent" ? "urgent" : ""}>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
+                </Link>
+              ))}
+            </nav>
+            <span className="a2-flex" />
+            <UserMenu />
+          </aside>
+          <div className="ci-lead-main">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { role } = useStore();
   if (role === "ci-lead") return <LeadShell>{children}</LeadShell>;
+  if (role === "rsm") return <RsmShell>{children}</RsmShell>;
   return (
     <div className="ci-frame">
       <div className="a2">

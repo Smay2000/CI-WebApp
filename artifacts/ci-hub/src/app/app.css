@@ -466,3 +466,23 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-edit-panel .a2-textarea.ci-sig-edit-text { height: 58px; margin-top: 6px; font-size: 12.5px; }
 .ci-send-pop:has(.ci-edit-panel) { width: 460px; }
 .ci-edit-panel > .ci-acts { position: sticky; bottom: -16px; margin: 14px -16px -16px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid var(--a2-border); }
+
+/* ===== Regional sales manager dashboard (A2 · 7 settled layout) ===== */
+.ci-lead-main:has(> .ci-rsm) { overflow-y: auto; }
+.ci-rsm { flex: none; padding: 22px 24px 28px; }
+.ci-rsm-title { font-size: 22px; font-weight: 600; color: var(--a2-text-1); margin-bottom: 14px !important; }
+.ci-rsm .ci-dash-show { display: inline-flex; align-items: center; gap: 6px; }
+.ci-rsm .ci-dash-chip.plain { background: #FFFFFF; }
+.ci-export-off { cursor: default; opacity: 0.6; background: #FFFFFF; }
+.ci-rsm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.ci-rsm-grid .ci-dash-card { padding: 14px 16px 16px; }
+.ci-rsm-grid .ci-dash-bars { gap: 9px; margin-top: 12px; }
+.ci-rsm-grid .ci-dash-bar { grid-template-columns: 110px 1fr 20px; font-size: 12.5px; }
+.ci-dash-track i.purple { background: var(--a2-purple, #8A3FD1); }
+.ci-rsm-table .ci-dash-tablehead { padding: 12px 18px; }
+.ci-rsm-search { width: 280px; }
+.ci-rsm-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; font-size: 13px; font-weight: 600; color: var(--a2-navy); border-top: 1px solid var(--a2-border); }
+.ci-rsm-more:hover { background: var(--a2-surface-subtle); }
+.ci-rsm-table .ci-dash-tablehead .ci-rsm-search { flex: none; width: 280px; margin-left: auto; }
+.ci-rsm-grid .ci-dash-bar { grid-template-columns: 136px 1fr 20px; }
+.ci-rsm-grid .ci-dash-bar > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

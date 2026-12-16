@@ -17,3 +17,7 @@ RSM 'View all insights' opens a read-only card grid at /dashboard/all (same head
 - **Why:** user asked to "fix the current web app for CI lead with this attached view"; it replaced the earlier dark library header and table.
 - No card is open by default: /insights shows a full-width table; opening an insight shows list + card, and X closes it (user request).
 - **How to apply:** new CI Lead UI changes go into the three-pane frame; don't revive the old library table/header unless asked.
+
+## RSM layout (Dec 2026)
+- RSM landing follows wireframe "A2 · 7 settled layout": same dark top bar/sidebar frame as CI Lead (sidebar THIS WEEK: All 12 / New 5 / Urgent 2), three bar cards (competitor navy, theme cyan, franchise purple as in the wireframe), one "All insights" table with search and "See N more".
+- **Why:** user supplied that wireframe as "the view of the regional sales manager landing page"; the old dark header + AI summary + card grid view is gone.
