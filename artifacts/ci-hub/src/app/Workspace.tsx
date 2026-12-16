@@ -8,6 +8,7 @@ import { CardBody } from "./InsightCard";
 import { EXTRA_LIST_TEXT } from "@/store/moreInsights";
 import { FiltersButton, RowTitle, StrengthCell } from "./Library";
 import { Dropdown, Modal } from "./Shell";
+import { ExportDialog } from "./ExportDialog";
 
 /* CI Lead three-pane view: digest strip on top, insight list in the middle, insight card on the right. */
 
@@ -56,7 +57,7 @@ function DigestStrip({ onReview }: { onReview: () => void }) {
       {digest.scheduled ? (
         <span><b>Week 50 digest scheduled</b> · goes out {digest.when.replace(" · ", " at ")}</span>
       ) : (
-        <span><b>This week's digest is ready.</b> Star the insights to include or select all.</span>
+        <span><b>This week's digest is ready.</b> Deselect all to personalise it.</span>
       )}
       <span className="a2-flex" />
       {digest.scheduled ? (
@@ -89,7 +90,7 @@ function StarAll({ rows }: { rows: Insight[] }) {
   const ids = rows.filter((r) => !r.held && r.status !== "sent").map((r) => r.id);
   const allOn = ids.length > 0 && ids.every((id) => starred.includes(id));
   return (
-    <button type="button" className={`ci-star-all${allOn ? " on" : ""}`} disabled={ids.length === 0} aria-pressed={allOn} aria-label={allOn ? "Unselect all" : "Select all"} title={allOn ? "Unselect all" : "Select all"}
+    <button type="button" className={`ci-star-all${allOn ? " on" : ""}`} disabled={ids.length === 0} aria-pressed={allOn} aria-label={allOn ? "Deselect all" : "Select all"} title={allOn ? "Deselect all" : "Select all"}
       onClick={() => setStarred(allOn ? starred.filter((id) => !ids.includes(id)) : Array.from(new Set([...starred, ...ids])))}
       data-testid="button-star-all">
       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
@@ -246,6 +247,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const [str, setStr] = useState("");
   const [sort, setSort] = useState<SortKey>("priority");
   const [pending, setPending] = useState<(() => void) | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
   const selectMode = params.get("view") === "select";
   /* Entering selection: starred insights if any, otherwise everything that can be sent. "keep" (from the digest page) reopens the saved choice. */
@@ -295,6 +297,14 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
       ) : (
         onNew && <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
       )}
+      {exporting && (
+        <ExportDialog
+          scope={{ chips: [title, comp, country && (MARKETS.find(([c]) => c === country)?.[1] ?? country), fr, urg && `${urg} urgency`, str && `${str} evidence`, q.trim() && `"${q.trim()}"`].filter(Boolean) as string[], rows }}
+          link={window.location.href}
+          onClose={() => setExporting(false)}
+          onChangeFilters={() => setExporting(false)}
+        />
+      )}
       <div ref={curtain.panes} className={`ci-ws-panes${curtain.dragging ? " resizing" : ""}${curtain.opening ? " opening" : ""}`} style={current ? curtain.style : undefined}>
         {current && curtain.handle}
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
@@ -318,6 +328,9 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
               <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={sort} onChange={(v) => setSort(v as SortKey)}
                 label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort</>}
                 options={SORT_OPTIONS} testId="dropdown-sort" />
+              <button type="button" className="a2-dd ci-sort-dd" onClick={() => setExporting(true)} title="Export this view" aria-label="Export this view" data-testid="button-export">
+                <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />{current ? null : "Export"}
+              </button>
             </div>
           </div>
           <div className="ci-ws-items">

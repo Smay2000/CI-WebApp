@@ -4,32 +4,43 @@ import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { URGENCY_RANK, useStore } from "@/store/store";
 import { Dropdown } from "./Shell";
 import { StrengthCell } from "./Library";
+import { ExportDialog } from "./ExportDialog";
 import { COUNTRY_NAMES, countryName, DEFAULT_SEL, inSelection, matchesDashFilter, readDashFilter, ROWS, type DashRow, type DashSel } from "./dashData";
 
 /* Regional sales manager (Italy · ETM) dashboard. Layout, wording and numbers follow wireframe A2 · 7 (settled layout).
-   Only the first insight opens a card. */
+   Every insight opens a card. Hovering a bar's number lists the insights behind it. */
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));
 
-function tally(rows: DashRow[], key: (r: DashRow) => string): [string, number][] {
-  const m = new Map<string, number>();
-  rows.forEach((r) => m.set(key(r), (m.get(key(r)) ?? 0) + 1));
-  return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
+function tally(rows: DashRow[], key: (r: DashRow) => string): [string, DashRow[]][] {
+  const m = new Map<string, DashRow[]>();
+  rows.forEach((r) => m.set(key(r), [...(m.get(key(r)) ?? []), r]));
+  return Array.from(m.entries()).sort((a, b) => b[1].length - a[1].length);
 }
 
-function Bars({ title, rows, tone, scope }: { title: string; rows: [string, number][]; tone: "navy" | "cyan" | "purple"; scope: string }) {
-  const max = Math.max(1, ...rows.map(([, n]) => n));
+function Bars({ title, rows, tone, scope, onOpen }: { title: string; rows: [string, DashRow[]][]; tone: "navy" | "cyan" | "purple"; scope: string; onOpen: (id: string) => void }) {
+  const max = Math.max(1, ...rows.map(([, g]) => g.length));
   return (
     <section className="ci-dash-card" aria-label={title}>
       <h3>{title}</h3>
       <small>{scope}</small>
       <div className="ci-dash-bars">
         {rows.length === 0 && <span className="ci-dash-count">No insights for this selection</span>}
-        {rows.slice(0, 4).map(([label, n]) => (
+        {rows.slice(0, 4).map(([label, g]) => (
           <div key={label} className="ci-dash-bar">
             <span>{label}</span>
-            <span className="ci-dash-track"><i className={tone} style={{ width: `${(n / max) * 100}%` }} /></span>
-            <b>{n}</b>
+            <span className="ci-dash-track"><i className={tone} style={{ width: `${(g.length / max) * 100}%` }} /></span>
+            <span className="ci-dash-num">
+              <button type="button" aria-label={`${g.length} insights: ${label}`} data-testid={`bar-num-${label}`}>{g.length}</button>
+              <span className="ci-dash-pop" role="menu" aria-label={label}>
+                <span className="ci-dash-pop-h">{label} · {g.length} {g.length === 1 ? "insight" : "insights"}</span>
+                {g.map((r) => (
+                  <button key={r.id} type="button" role="menuitem" onClick={() => onOpen(r.id)} data-testid={`bar-open-${r.id}`}>
+                    <i className={`u-${r.urgency.toLowerCase()}`} /><span><b>{r.competitor}:</b> {r.title}</span>
+                  </button>
+                ))}
+              </span>
+            </span>
           </div>
         ))}
       </div>
@@ -63,6 +74,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const [q, setQ] = useState("");
   const [more, setMore] = useState(false);
   const [sort, setSort] = useState<DashSort>("priority");
+  const [exporting, setExporting] = useState(false);
   const filter = readDashFilter(search);
   const set = (p: Partial<DashSel>) => { setDashSel({ ...sel, ...p }); setMore(false); };
   const picked = ROWS.filter((r) => inSelection(sel, r));
@@ -76,6 +88,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const opts = (vals: string[], skip: keyof DashSel, get: (r: DashRow) => string[], name = (v: string) => v) =>
     vals.map((v) => ({ value: v, label: name(v), count: ROWS.filter((r) => inSelection(sel, r, skip) && get(r).includes(v)).length }));
   const title = filter === "new" ? "New insights" : filter === "urgent" ? "Urgent insights" : "All insights";
+  const open = (id: string) => nav(`/insights/${id}${search ? `?${search}` : ""}`);
   return (
     <main className="ci-rsm">
       <h1 className="ci-rsm-title">Your Dashboard</h1>
@@ -91,13 +104,21 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
           label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort: <b>{DASH_SORT_OPTIONS.find((o) => o.value === sort)?.label}</b></>}
           options={DASH_SORT_OPTIONS} testId="dropdown-dash-sort" />
         <span className="a2-flex" />
-        <span className="a2-dd ci-dash-chip ci-export-off" aria-disabled="true"><Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export view</span>
+        <button type="button" className="a2-dd ci-dash-chip" onClick={() => setExporting(true)} data-testid="button-export"><Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export view</button>
       </div>
+      {exporting && (
+        <ExportDialog
+          scope={{ chips: [sel.fr || "All franchises", sel.country ? countryName(sel.country) : "All countries", sel.comp || "All competitors", title], rows: rows.map((r) => insights.find((i) => i.id === r.id)).filter((i): i is NonNullable<typeof i> => !!i) }}
+          link={window.location.href}
+          onClose={() => setExporting(false)}
+          onChangeFilters={() => setExporting(false)}
+        />
+      )}
 
       <div className="ci-rsm-grid">
-        <Bars title="Insights by competitor" rows={tally(picked, (r) => r.competitor)} tone="navy" scope={scope} />
-        <Bars title="Insights by theme" rows={tally(picked, (r) => r.theme)} tone="cyan" scope={scope} />
-        <Bars title="Insights by franchise" rows={tally(ROWS.filter((r) => inSelection(sel, r, "fr")), (r) => r.franchise)} tone="purple" scope={frScope} />
+        <Bars title="Insights by competitor" rows={tally(picked, (r) => r.competitor)} tone="navy" scope={scope} onOpen={open} />
+        <Bars title="Insights by theme" rows={tally(picked, (r) => r.theme)} tone="cyan" scope={scope} onOpen={open} />
+        <Bars title="Insights by franchise" rows={tally(ROWS.filter((r) => inSelection(sel, r, "fr")), (r) => r.franchise)} tone="purple" scope={frScope} onOpen={open} />
       </div>
 
       <section className="a2-table-card ci-rsm-table" aria-label={title}>
@@ -124,11 +145,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             </div>
             <UrgencyLabel urgency={r.urgency} />
             <StrengthCell strength={r.strength} />
-            {r.opens || insights.some((i) => i.id === r.id) ? (
-              <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}${search ? `?${search}` : ""}`)} data-testid={`button-open-${r.id}`}>View</button>
-            ) : (
-              <span className="a2-btn sm outline ci-inert" aria-disabled="true">View</span>
-            )}
+            <button type="button" className="a2-btn sm outline" onClick={() => open(r.id)} data-testid={`button-open-${r.id}`}>View</button>
           </div>
         ))}
         {!t && rows.length > PAGE && (

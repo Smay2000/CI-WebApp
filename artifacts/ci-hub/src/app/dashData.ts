@@ -59,5 +59,5 @@ export const matchesDashFilter = (f: DashFilter) => (r: DashRow) => (f === "new"
 
 export function readDashFilter(search: string): DashFilter {
   const f = new URLSearchParams(search).get("f");
-  return f === "new" || f === "urgent" ? f : "all";
+  return f === "new" ? f : "all";
 }

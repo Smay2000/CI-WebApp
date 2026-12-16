@@ -29,3 +29,6 @@ RSM 'View all insights' opens a read-only card grid at /dashboard/all (same head
 
 - CI Lead lands on **New** (`/insights` = New; All insights is `?f=all`, second in the sidebar). The digest strip appears only on New; stars and Select all are on every page. Digest = all starred unsent insights from any page, else all new insights.
 - RSM card uses the same split view as the CI Lead (no blurred drawer): dashboard rows on the left (rows without a card shown inactive), card on the right, same slide-in and drag-to-resize edge. Prev/next only moves through rows that have a card.
+- Navigation (user request, Dec 2026): sidebar = sections (Insights, Landscape and Health disabled); top bar = views (New, All insights, Urgent, Compliance review; RSM: All, New, Urgent) with counts.
+- CI Lead lands on New with every sendable new insight pre-starred; strip says "Deselect all to personalise it".
+- Every RSM dashboard row opens a card: missing cards are generated from the row (RSM-only, CI Lead lists unaffected).

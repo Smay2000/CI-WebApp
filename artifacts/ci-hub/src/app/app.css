@@ -571,3 +571,28 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-topbar .ci-top-brand { flex: none; width: 192px; }
 .ci-rsm-table .ci-dash-tablehead { gap: 8px; }
 .ci-ws-item-off { cursor: default; opacity: 0.55; }
+/* Views in the top bar, sections in the sidebar. */
+.ci-top-tabs > a:hover:not(.on) { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.ci-top-tabs em { margin-left: 2px; padding: 0 6px; min-width: 20px; height: 18px; line-height: 18px; text-align: center; border-radius: 9px; font-style: normal; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.12); color: inherit; }
+.ci-top-tabs .on em { background: #E8F1FA; color: var(--a2-navy); }
+.ci-top-tabs em.urgent { color: var(--a2-high-on-dark); }
+.ci-top-tabs .on em.urgent { color: var(--a2-high); background: #FDECEC; }
+.ci-side-h.first { margin-top: 2px; }
+.ci-side-nav > span { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 10px; border-radius: var(--a2-r-md); font-size: 13px; color: var(--a2-text-on-dark-2); }
+.ci-side-nav > span.off { opacity: 0.5; cursor: default; }
+/* RSM bar numbers: hover or focus lists the insights behind the number. */
+.ci-dash-num { position: relative; justify-self: end; }
+.ci-dash-num > button { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; font-weight: 700; font-size: 12.5px; color: var(--a2-text-1); text-decoration: underline dotted rgba(20, 72, 126, 0.4); text-underline-offset: 3px; }
+.ci-dash-num:hover > button, .ci-dash-num:focus-within > button { background: #E8F1FA; color: var(--a2-navy); text-decoration-color: transparent; }
+.ci-dash-pop { display: none; position: absolute; z-index: 40; top: 100%; right: -8px; width: 320px; max-height: 300px; overflow: auto; padding: 8px 6px 6px; margin-top: 0; border: 1px solid var(--a2-border); border-radius: var(--a2-r-md); background: #FFFFFF; box-shadow: 0 12px 32px rgba(10, 30, 58, 0.18); text-align: left; }
+.ci-dash-num::after { content: ""; position: absolute; left: -10px; right: -10px; top: 100%; height: 6px; }
+.ci-dash-num:hover .ci-dash-pop, .ci-dash-num:focus-within .ci-dash-pop { display: block; }
+.ci-dash-pop-h { display: block; padding: 2px 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--a2-text-3); text-transform: uppercase; }
+.ci-dash-pop button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; line-height: 1.35; color: var(--a2-text-1); text-align: left; }
+.ci-dash-pop button:hover, .ci-dash-pop button:focus-visible { background: #E8F1FA; }
+.ci-dash-pop button b { font-weight: 600; }
+.ci-dash-pop i { flex: none; width: 6px; height: 6px; border-radius: 50%; transform: translateY(-1px); }
+.ci-dash-pop i.u-high { background: var(--a2-high); }
+.ci-dash-pop i.u-medium { background: var(--a2-medium); }
+.ci-dash-pop i.u-low { background: var(--a2-text-3); }
+.ci-rsm-grid .ci-dash-bar { grid-template-columns: 136px 1fr 28px; }

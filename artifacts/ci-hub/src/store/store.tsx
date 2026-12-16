@@ -1,3 +1,4 @@
+import { RSM_EXTRA } from "./rsmInsights";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { type InsightRowData, type Urgency } from "@/a2/_shared/data";
 import { ALL_ROWS, CONTENT, type Sig } from "./content";
@@ -114,7 +115,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [insights, setInsights] = useState<Insight[]>(seed);
   const [market, setMarket] = useState("All EMEA");
   const [dashSel, setDashSel] = useState<DashSel>(DEFAULT_SEL);
-  const [starred, setStarred] = useState<string[]>([]);
+  /* Landing on New: every new insight that can be sent starts starred, so the digest is ready as is. */
+  const [starred, setStarred] = useState<string[]>(() => seed().filter((i) => i.status === "new").map((i) => i.id));
   const [role, setRole] = useState<Role | null>("ci-lead");
   const [notify, setNotify] = useState<NotifyPrefs>({ urgent: true, digest: true, weekly: false });
   const [hold, setHold] = useState<HoldStage>("held");
@@ -142,7 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     patch("microtech-clips", (i) => ({ ...i, status: "open", held: false, tag: undefined, actionLabel: "View", history: [[`Today ${now()}`, what], ...i.history] }));
 
   const store: Store = {
-    insights: role === "rsm" ? insights.filter(visibleToRsm) : insights,
+    insights: role === "rsm" ? [...insights.filter(visibleToRsm), ...RSM_EXTRA] : insights,
     role,
     setRole,
     notify,

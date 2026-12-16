@@ -289,22 +289,21 @@ function LeadShell({ children }: { children: ReactNode }) {
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
-          <nav className="ci-top-tabs" aria-label="Sections">
-            <Link href="/insights" className="on" data-testid="nav-library"><Icon d={icons.library} small />Insights</Link>
-            <span className="off" aria-disabled="true" data-testid="nav-landscape"><Icon d={icons.landscape} small />Landscape</span>
-            <span className="off" aria-disabled="true" data-testid="nav-health"><Icon d={icons.health} small />Health</span>
+          <nav className="ci-top-tabs" aria-label="Insight views">
+            {items.map(([f, label, d]) => (
+              <Link key={f} href={hrefFor(f)} className={onLibrary && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
+                {label}<em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
+              </Link>
+            ))}
           </nav>
         </header>
         <div className="ci-lead-body">
-          <aside className="ci-side" aria-label="Insights Library">
-            <p className="ci-side-title">Insights Library</p>
-            <p className="ci-side-h">REVIEW &amp; ACT</p>
+          <aside className="ci-side" aria-label="Sections">
+            <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              {items.map(([f, label, d]) => (
-                <Link key={f} href={hrefFor(f)} className={onLibrary && filter === f ? "on" : ""} data-testid={`side-${f}`}>
-                  <Icon d={d} small /><span>{label}</span><em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
-                </Link>
-              ))}
+              <Link href="/insights" className="on" data-testid="side-library"><Icon d={icons.library} small /><span>Insights</span></Link>
+              <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Landscape</span></span>
+              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Health</span></span>
             </nav>
             <span className="a2-flex" />
             <UserMenu />
@@ -321,34 +320,34 @@ function RsmShell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const search = useSearch();
   const { dashSel } = useStore();
-  const onDash = loc.startsWith("/dashboard");
+  const onDash = loc.startsWith("/dashboard") || loc.startsWith("/insights");
   const filter = new URLSearchParams(search).get("f") ?? "all";
   const picked = ROWS.filter((r) => inSelection(dashSel, r));
   const items: [string, string, string][] = [
-    ["all", "All insights", icons.library],
     ["new", "New", icons.spark],
-    ["urgent", "Urgent insights", icons.flag],
+    ["all", "All insights", icons.library],
   ];
   return (
     <div className="ci-frame">
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
-          <nav className="ci-top-tabs" aria-label="Sections">
-            <Link href="/dashboard" className="on" data-testid="nav-dashboard"><Icon d={icons.landscape} small />Dashboard</Link>
+          <nav className="ci-top-tabs" aria-label="Insight views">
+            {items.map(([f, label, d]) => (
+              <Link key={f} href={f === "all" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
+                {label}
+                <em className={f === "urgent" ? "urgent" : ""}>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
+              </Link>
+            ))}
           </nav>
         </header>
         <div className="ci-lead-body">
-          <aside className="ci-side" aria-label="Your Dashboard">
-            <p className="ci-side-title">Your Dashboard</p>
-            <p className="ci-side-h">THIS WEEK</p>
+          <aside className="ci-side" aria-label="Sections">
+            <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              {items.map(([f, label, d]) => (
-                <Link key={f} href={f === "all" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`side-${f}`}>
-                  <Icon d={d} small /><span>{label}</span>
-                  <em className={f === "urgent" ? "urgent" : ""}>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
-                </Link>
-              ))}
+              <Link href="/dashboard" className="on" data-testid="side-dashboard"><Icon d={icons.library} small /><span>Insights</span></Link>
+              <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Landscape</span></span>
+              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Health</span></span>
             </nav>
             <span className="a2-flex" />
             <UserMenu />
