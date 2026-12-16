@@ -23,7 +23,8 @@ export const LIST_FILTERS: [ListFilter, string][] = [
 
 export function matchesFilter(f: ListFilter) {
   return (i: Insight) =>
-    f === "new" ? i.status === "new"
+    /* New includes insights waiting on compliance review: they are new to the CI Lead too. */
+    f === "new" ? i.status === "new" || !!i.held
     : f === "urgent" ? i.urgency === "High" && i.status !== "sent"
     : f === "hold" ? !!i.held
     : true;
@@ -272,7 +273,6 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const selecting = params.get("view") === "select";
 
   const qs = selecting ? "?view=select" : filter === "new" ? "" : `?f=${filter}`;
-  const onNew = filter === "new" && !selecting;
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
   const currentId = selectedId;
   const current = store.insights.find((i) => i.id === currentId);
@@ -298,7 +298,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
           onCancel={() => guard(() => { nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (
-        onNew && <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
+        /* The digest banner stays on every view (New, All, Urgent, Compliance Review). */
+        <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
       )}
       {exporting && (
         <ExportDialog

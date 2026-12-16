@@ -262,7 +262,7 @@ function LeadShell({ children }: { children: ReactNode }) {
   const filter = new URLSearchParams(search).get("f") ?? "new";
   const counts: Record<string, number> = {
     all: insights.length,
-    new: insights.filter((i) => i.status === "new").length,
+    new: insights.filter((i) => i.status === "new" || i.held).length,
     urgent: insights.filter((i) => i.urgency === "High" && i.status !== "sent").length,
     hold: insights.filter((i) => i.held).length,
   };
@@ -270,7 +270,7 @@ function LeadShell({ children }: { children: ReactNode }) {
   const openId = onLibrary ? loc.match(/^\/insights\/([^/?]+)/)?.[1] : undefined;
   const inSection = (f: string, id: string) => {
     const i = insights.find((x) => x.id === id);
-    return !!i && (f === "new" ? i.status === "new" : f === "urgent" ? i.urgency === "High" && i.status !== "sent" : f === "hold" ? !!i.held : true);
+    return !!i && (f === "new" ? i.status === "new" || !!i.held : f === "urgent" ? i.urgency === "High" && i.status !== "sent" : f === "hold" ? !!i.held : true);
   };
   const hrefFor = (f: string) => {
     const qs = f === "new" ? "" : `?f=${f}`;
