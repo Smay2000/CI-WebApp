@@ -11,3 +11,8 @@ There are two sign-ins, picked on a demo sign-in page or from the user menu in t
 **Why:** owner requests, 14 Dec 2026.
 Regional sales manager (Italy · ETM) sees only the Dashboard page from wireframe A2 · 7; only its first insight (Olympus backorder) opens a card, other View buttons and Export are inert on purpose. The Franchise/Country/Competitor filters must work (user asked, Dec 2026); the default ETM + Italy selection must keep the wireframe numbers. There is no white top bar; search lives in the library's dark header.
 RSM 'View all insights' opens a read-only card grid at /dashboard/all (same header). Pricing/held insight and digest bar are left out for that role.
+
+## CI Lead layout: three-pane (Dec 2026)
+- The CI Lead Insights screen follows the "A2 · 1 three-pane" wireframe the user attached: top bar tabs, dark sidebar (All / New / Urgent / Compliance review), digest strip, list pane, insight card pane with Overview/Signals tabs and Send/Edit popovers. RSM keeps the old rail + dashboard.
+- **Why:** user asked to "fix the current web app for CI lead with this attached view"; it replaced the earlier dark library header and table.
+- **How to apply:** new CI Lead UI changes go into the three-pane frame; don't revive the old library table/header unless asked.

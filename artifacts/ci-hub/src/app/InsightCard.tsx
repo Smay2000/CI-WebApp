@@ -6,7 +6,8 @@ import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
 import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
 import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
-import { AppShell, Dropdown, Modal } from "./Shell";
+import { AppShell, Dropdown, Modal, useOutside } from "./Shell";
+import { LeadWorkspace } from "./Workspace";
 import { LibraryContent } from "./Library";
 import { AllInsightsContent, DashboardContent } from "./Dashboard";
 
@@ -32,9 +33,10 @@ function LevelBars({ level, color }: { level: number; color: string }) {
 }
 
 function Head({
-  pos, noNav, onClose, onPrev, onNext, unsaved, onSave, toast, tags, title, meta, notice, metrics,
+  pos, noNav, onClose, onPrev, onNext, unsaved, onSave, toast, tags, title, meta, notice, metrics, actions,
 }: {
-  pos: string; noNav?: boolean; onClose: () => void; onPrev: () => void; onNext: () => void; unsaved: boolean; onSave: () => void;
+  actions?: ReactNode;
+  pos: string; noNav?: boolean; onClose?: () => void; onPrev: () => void; onNext: () => void; unsaved: boolean; onSave: () => void;
   toast?: ReactNode; tags: ReactNode; title: string; meta: string; notice?: ReactNode; metrics: Metric[];
 }) {
   return (
@@ -44,9 +46,10 @@ function Head({
         {unsaved && <span className="a2-unsaved">1 unsaved edit</span>}
         <span className="a2-flex" />
         {unsaved && <button type="button" className="a2-btn sm light" onClick={onSave} data-testid="button-save-edits">Save edits</button>}
+        {actions}
         {!noNav && <button type="button" className="a2-sq-btn" aria-label="Previous insight" onClick={onPrev} data-testid="button-prev"><Icon d={icons.left} small /></button>}
         {!noNav && <button type="button" className="a2-sq-btn" aria-label="Next insight" onClick={onNext} data-testid="button-next"><Icon d={icons.right} small /></button>}
-        <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>
+        {onClose && <button type="button" className="a2-sq-btn" aria-label="Close insight card" onClick={onClose} data-testid="button-close-card"><Icon d={icons.close} small /></button>}
       </div>
       {toast}
       <div className="a2-drawer-tags">{tags}</div>
@@ -258,7 +261,10 @@ function AllSignals({ sigs, total, onBack }: { sigs: Sig[]; total: number; onBac
   );
 }
 
-function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; guard: (fn: () => void) => void }) {
+/* In the CI Lead three-pane view the card sits in the right pane: the list decides the order, and send/edit open as popovers. */
+export interface PaneNav { order: string[]; hrefFor: (id: string) => string }
+
+export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSend: boolean; guard: (fn: () => void) => void; pane?: PaneNav }) {
   const store = useStore();
   const [, nav] = useLocation();
   const c = CONTENT[ins.id];
@@ -266,6 +272,9 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   const stage = store.hold;
   const [panel, setPanel] = useState<Panel>("send");
   const [allSigs, setAllSigs] = useState(false);
+  const [tab, setTab] = useState<"overview" | "signals">("overview");
+  const [popOpen, setPopOpen] = useState(!!pane && autoSend);
+  const popRef = useOutside(popOpen, () => { if (!document.querySelector(".ci-pop-portal")) setPopOpen(false); });
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<number>(0);
   const [hover, setHover] = useState(false);
@@ -292,13 +301,18 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
   const isRsm = store.role === "rsm";
-  const order = ORDER.filter((id) => store.insights.some((i) => i.id === id));
+  const order = pane ? pane.order : ORDER.filter((id) => store.insights.some((i) => i.id === id));
   const idx = order.indexOf(ins.id);
-  const go = (d: number) => guard(() => nav(`/insights/${order[(idx + d + order.length) % order.length]}`));
+  const go = (d: number) => {
+    if (idx < 0 || order.length === 0) return;
+    const id = order[(idx + d + order.length) % order.length];
+    guard(() => nav(pane ? pane.hrefFor(id) : `/insights/${id}`));
+  };
   const home = rsmHome(store.role, window.location.search);
   const close = () => guard(() => nav(home));
 
   useEffect(() => {
+    if (pane) return;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".a2-modal")) close(); };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
@@ -350,7 +364,7 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
               {editing
                 ? <button type="button" className="a2-btn sm outline" onClick={() => { setEditing(false); setEditText(DEFAULT_NEW); }}>Cancel</button>
                 : <button type="button" className="a2-btn sm outline" onClick={() => setEditing(true)} data-testid="button-edit-wording">Edit</button>}
-              <button type="button" className="a2-link plain" onClick={() => { setHover(false); setPanel("public"); }} data-testid="button-is-public">It is public</button>
+              <button type="button" className="a2-link plain" onClick={() => { setHover(false); setPanel("public"); setPopOpen(true); }} data-testid="button-is-public">It is public</button>
             </div>
           </div>
           </div>,
@@ -397,6 +411,98 @@ function CardBody({ ins, autoSend, guard }: { ins: Insight; autoSend: boolean; g
       <SendPanel key={ins.id} ins={ins} onSend={send} sending={sending} autoFocus={autoSend}
         unlocked={isClips ? <p className="a2-unlocked"><Icon d={icons.check} small />Hold cleared. You can send this insight now.</p> : undefined} />
     );
+
+  const toastNode = toast ? (
+    <div className="a2-toast" role="status">
+      <span className="a2-toast-ic"><Icon d={icons.check} small /></span>
+      <span><b>Insight sent to {ins.recipients.length} {ins.recipients.length === 1 ? "person" : "people"}.</b> They get it by email with a link to this card.</span>
+      <button type="button" className="a2-link" onClick={() => { store.undoSend(ins.id); setToast(0); }} data-testid="button-undo">Undo</button>
+    </div>
+  ) : undefined;
+  const tags = <>
+    <span className="a2-tag dark">{ins.category}</span>
+    <span className="a2-tag dark">{ins.competitor}</span>
+    <span className="a2-tag dark">{ins.markets}</span>
+    {statusTag}
+  </>;
+
+  if (pane) {
+    const openPanel = (p: Panel) => { setPanel(p); setPopOpen(true); };
+    const keyList = (
+      <div className={`a2-signals-list${hover ? " has-pop" : ""}`} style={{ marginTop: 10 }}>
+        {render(keySigs).map((s) => (
+          <div key={s.n} className="a2-signal-row">
+            <span className="a2-sig-num">{s.n}</span>
+            <span className="a2-sig-src">{s.source}</span>
+            <span className="a2-sig-text">{s.text}</span>
+            <span className="a2-sig-right">{!isClips && <span className="a2-tag market">{s.market}</span>}<span>{s.meta}</span></span>
+          </div>
+        ))}
+      </div>
+    );
+    return (
+      <div className="ci-xfade ci-pane-card" key={ins.id}>
+        <div className="ci-pane-head-wrap" ref={popRef}>
+          <Head
+            pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
+            onPrev={() => go(-1)} onNext={() => go(1)}
+            unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
+            actions={<>
+              <button type="button" className={`ci-head-btn${popOpen && panel === "edit" ? " on" : ""}`} onClick={() => (popOpen && panel === "edit" ? setPopOpen(false) : openPanel("edit"))} data-testid="button-edit-card">
+                <Icon d={icons.pencil} small />Edit
+              </button>
+              <button type="button" className={`ci-head-btn${popOpen && panel !== "edit" ? " on" : ""}`}
+                onClick={() => (popOpen && panel !== "edit" ? setPopOpen(false) : openPanel(ins.status === "sent" && panel === "resend" ? "resend" : "send"))} data-testid="button-open-send">
+                <Icon d={icons.send} small />{ins.status === "sent" ? "Sent" : "Send this insight"}
+              </button>
+            </>}
+            toast={toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
+            notice={notice && stage === "held" && tab !== "signals" ? (
+              <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Show the price in the signals</button></div>
+            ) : notice}
+          />
+          {popOpen && (
+            <div className="ci-send-pop" role="dialog" aria-label={panel === "edit" ? "Edit insight card" : "Send this insight"}>
+              {side}
+            </div>
+          )}
+        </div>
+        <div className="ci-pane-tabs" role="tablist" aria-label="Insight sections">
+          <button type="button" role="tab" aria-selected={tab === "overview"} className={tab === "overview" ? "on" : ""} onClick={() => setTab("overview")} data-testid="tab-overview">Overview</button>
+          <button type="button" role="tab" aria-selected={tab === "signals"} className={tab === "signals" ? "on" : ""} onClick={() => setTab("signals")} data-testid="tab-signals">
+            Signals <em>{clipsTotal}</em>
+          </button>
+        </div>
+        <div className="ci-drawer-scroll">
+          <div className="ci-pane-body">
+            {tab === "overview" ? (
+              <>
+                <div className="a2-sec-head"><span>What this means</span></div>
+                <p className="ci-means">{ins.summary}</p>
+                <div style={{ marginTop: 20 }}>
+                  <PictureSection meta={c.pictureMeta}
+                    chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={c.metrics.find((m) => m.label === "Strength")?.value ?? ins.strength} />}
+                    whyLabel={c.whyLabel} why={c.why} />
+                </div>
+              </>
+            ) : allSigs ? (
+              <AllSignals sigs={render(sigs) as Sig[]} total={clipsTotal} onBack={() => setAllSigs(false)} />
+            ) : (
+              <>
+                <div className="a2-sec-head">
+                  <span>Key signals</span>
+                  <span className="a2-sec-meta">
+                    {keySigs.length} of {clipsTotal} shown{isClips ? " · 1 with a price mention" : ""} · <button type="button" onClick={() => setAllSigs(true)} data-testid="button-view-all">View all</button>
+                  </span>
+                </div>
+                {keyList}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -483,6 +589,7 @@ export function InsightCardPage({ id }: { id: string }) {
 
   const fromAll = new URLSearchParams(search).get("from") === "all";
   if (!ins) return <Redirect to="/insights" />;
+  if (store.role !== "rsm") return <AppShell><LeadWorkspace selectedId={id} /></AppShell>;
   return (
     <>
       <div className="ci-blur" aria-hidden="true">

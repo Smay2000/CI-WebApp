@@ -64,7 +64,7 @@ function Header({ urgentMode, urgent }: { urgentMode: boolean; urgent: number })
   );
 }
 
-function RowTitle({ row }: { row: Insight }) {
+export function RowTitle({ row }: { row: Insight }) {
   return (
     <div className="a2-row-title">
       <span><span className="a2-row-comp">{row.competitor}: </span><strong>{row.title}</strong></span>
@@ -97,10 +97,10 @@ function groupsOf(rows: Insight[], _compact = false): [string, string, Insight[]
   return out;
 }
 
-interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
+export interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
 
 /* One "Filters" button that holds the competitor, country, franchise, urgency and strength filters. */
-function FiltersButton({ groups }: { groups: FilterGroup[] }) {
+export function FiltersButton({ groups }: { groups: FilterGroup[] }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
   const active = groups.filter((g) => g.value).length;

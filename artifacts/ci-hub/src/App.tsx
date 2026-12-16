@@ -3,7 +3,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { StoreProvider, useStore } from '@/store/store';
 import { AppShell, LoginPage } from '@/app/Shell';
-import { LibraryContent } from '@/app/Library';
+import { LeadWorkspace } from '@/app/Workspace';
 import { InsightCardPage } from '@/app/InsightCard';
 import { DigestPage, PreviousDigestPage, ScheduledPage } from '@/app/Digest';
 import { NotFoundPage } from '@/app/Pages';
@@ -30,9 +30,8 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/"><Redirect to="/insights" /></Route>
-        <Route path="/insights"><AppShell><LibraryContent /></AppShell></Route>
-        <Route path="/insights/:id">
-          {(p) => ORDER.includes(p.id) ? <InsightCardPage id={p.id} /> : <AppShell><NotFoundPage /></AppShell>}
+        <Route path="/insights/:id?">
+          {(p) => !p.id || ORDER.includes(p.id) ? <AppShell><LeadWorkspace selectedId={p.id} /></AppShell> : <AppShell><NotFoundPage /></AppShell>}
         </Route>
         <Route path="/digest">{lead ? <AppShell><DigestPage /></AppShell> : <Redirect to="/insights" />}</Route>
         <Route path="/digest/previous"><AppShell><PreviousDigestPage /></AppShell></Route>

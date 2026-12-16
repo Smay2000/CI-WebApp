@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
 import { ROLES, useStore, type Role } from "@/store/store";
 import { MARKETS } from "@/store/content";
@@ -252,7 +252,62 @@ export function HeaderTools() {
   );
 }
 
+/* CI Lead frame: dark top bar with the section tabs, dark sidebar with the library filters. */
+function LeadShell({ children }: { children: ReactNode }) {
+  const [loc] = useLocation();
+  const search = useSearch();
+  const { insights } = useStore();
+  const onLibrary = loc.startsWith("/insights") && new URLSearchParams(search).get("view") !== "select";
+  const filter = new URLSearchParams(search).get("f") ?? "all";
+  const counts: Record<string, number> = {
+    all: insights.length,
+    new: insights.filter((i) => i.status === "new").length,
+    urgent: insights.filter((i) => i.urgency === "High" && i.status !== "sent").length,
+    hold: insights.filter((i) => i.held).length,
+  };
+  const items: [string, string, string][] = [
+    ["all", "All insights", icons.library],
+    ["new", "New", icons.spark],
+    ["urgent", "Urgent insights", icons.flag],
+    ["hold", "Compliance review", icons.check],
+  ];
+  return (
+    <div className="ci-frame">
+      <div className="a2 ci-lead">
+        <header className="ci-topbar">
+          <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
+          <nav className="ci-top-tabs" aria-label="Sections">
+            <Link href="/insights" className="on" data-testid="nav-library"><Icon d={icons.library} small />Insights</Link>
+            <span className="off" aria-disabled="true" data-testid="nav-landscape"><Icon d={icons.landscape} small />Landscape</span>
+            <span className="off" aria-disabled="true" data-testid="nav-health"><Icon d={icons.health} small />Health</span>
+          </nav>
+          <span className="a2-flex" />
+          <Search />
+        </header>
+        <div className="ci-lead-body">
+          <aside className="ci-side" aria-label="Insights Library">
+            <p className="ci-side-title">Insights Library</p>
+            <p className="ci-side-h">REVIEW &amp; ACT</p>
+            <nav className="ci-side-nav">
+              {items.map(([f, label, d]) => (
+                <Link key={f} href={f === "all" ? "/insights" : `/insights?f=${f}`} className={onLibrary && filter === f ? "on" : ""} data-testid={`side-${f}`}>
+                  <Icon d={d} small /><span>{label}</span><em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
+                </Link>
+              ))}
+            </nav>
+            <span className="a2-flex" />
+            <UserMenu />
+          </aside>
+          <div className="ci-lead-main">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const { role } = useStore();
+  if (role === "ci-lead") return <LeadShell>{children}</LeadShell>;
   return (
     <div className="ci-frame">
       <div className="a2">
