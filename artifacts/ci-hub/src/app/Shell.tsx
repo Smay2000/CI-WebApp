@@ -294,8 +294,6 @@ function LeadShell({ children }: { children: ReactNode }) {
             <span className="off" aria-disabled="true" data-testid="nav-landscape"><Icon d={icons.landscape} small />Landscape</span>
             <span className="off" aria-disabled="true" data-testid="nav-health"><Icon d={icons.health} small />Health</span>
           </nav>
-          <span className="a2-flex" />
-          <Search />
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Insights Library">
