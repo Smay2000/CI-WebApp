@@ -87,6 +87,9 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
           options={opts(COUNTRY_NAMES.map(([c]) => c), "country", (r) => r.countries, countryName)} testId="dropdown-dash-country" />
         <Dropdown className="a2-dd ci-dash-chip ci-dash-dd plain" label={<>Competitor: <b>{sel.comp || "All"}</b></>} heading="Competitor" allLabel="All competitors" value={sel.comp} onChange={(v) => set({ comp: v })}
           options={opts(uniq(ROWS.map((r) => r.competitor)), "comp", (r) => [r.competitor])} testId="dropdown-dash-competitor" />
+        <Dropdown className="a2-dd ci-dash-chip ci-dash-dd plain" heading="Sort by" value={sort} onChange={(v) => { setSort(v as DashSort); setMore(false); }}
+          label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort: <b>{DASH_SORT_OPTIONS.find((o) => o.value === sort)?.label}</b></>}
+          options={DASH_SORT_OPTIONS} testId="dropdown-dash-sort" />
         <span className="a2-flex" />
         <span className="a2-dd ci-dash-chip ci-export-off" aria-disabled="true"><Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />Export view</span>
       </div>
@@ -104,9 +107,6 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             <Icon d={icons.search} small />
             <input type="search" placeholder="Search insights" aria-label="Search insights" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-dash-search" />
           </label>
-          <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={sort} onChange={(v) => setSort(v as DashSort)}
-            label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort</>}
-            options={DASH_SORT_OPTIONS} testId="dropdown-dash-sort" />
         </div>
         <div className="a2-thead"><span>INSIGHTS</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
         {rows.length === 0 && (
