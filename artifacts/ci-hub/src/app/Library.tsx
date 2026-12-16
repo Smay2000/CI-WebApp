@@ -65,12 +65,12 @@ function Empty({ onReset }: { onReset: () => void }) {
   );
 }
 
-function groupsOf(rows: Insight[], compact = false): [string, string, Insight[]][] {
+function groupsOf(rows: Insight[], _compact = false): [string, string, Insight[]][] {
   const week = rows.filter((r) => r.group === "week");
   const watch = rows.filter((r) => r.group === "watching");
   const out: [string, string, Insight[]][] = [];
   if (week.length) out.push(["This week", `${week.length} ${week.length === 1 ? "insight" : "insights"}`, week]);
-  if (watch.length) out.push(["Keep watching", `${watch.length} ${watch.length === 1 ? "insight" : "insights"} · low urgency${compact ? "" : ", for awareness"}`, watch]);
+  if (watch.length) out.push(["All other insights", `${watch.length} ${watch.length === 1 ? "insight" : "insights"}`, watch]);
   return out;
 }
 
