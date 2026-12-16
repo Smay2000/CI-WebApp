@@ -487,3 +487,14 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-rsm-grid .ci-dash-bar { grid-template-columns: 136px 1fr 20px; }
 .ci-rsm-grid .ci-dash-bar > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ci-send-pop.ci-rsm-send { top: 46px; right: 24px; }
+
+/* Digest selection with a card open */
+.ci-ws-digest.selecting { padding: 8px 18px; gap: 12px; }
+.ci-ws-digest .a2-sel-count.sm { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: var(--a2-r-md); background: var(--a2-navy); color: #FFFFFF; font-size: 15px; font-weight: 600; }
+.ci-sel-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.ci-sel-text small { font-size: 11.5px; color: var(--a2-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px; }
+.ci-ws-pickrow { display: flex; align-items: flex-start; gap: 0; border-bottom: 1px solid var(--a2-border); background: #FFFFFF; }
+.ci-ws-pickrow > .a2-check { flex: none; margin: 16px 0 0 14px; }
+.ci-ws-pickrow > .ci-ws-item { flex: 1; min-width: 0; border-bottom: 0; padding-left: 10px; }
+.ci-ws-pickrow.on { background: #E8F1FA; }
+.ci-ws-pickrow.on > .ci-ws-item { background: transparent; }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
@@ -41,7 +41,7 @@ const LIST_TEXT: Record<string, [string, string]> = {
   "steris-510k": ["STERIS 510(k)", "New snare range submitted"],
 };
 
-function DigestStrip() {
+function DigestStrip({ openId }: { openId: string }) {
   const { digest } = useStore();
   const [, nav] = useLocation();
   return (
@@ -57,10 +57,27 @@ function DigestStrip() {
         <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest <Icon d={icons.arrowRight} small /></button>
       ) : (
         <>
-          <button type="button" className="a2-btn sm outline" onClick={() => nav("/insights?view=select")} data-testid="button-personalise">Personalise selection</button>
+          <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${openId}?view=select`)} data-testid="button-personalise">Personalise selection</button>
           <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
         </>
       )}
+    </div>
+  );
+}
+
+/* Digest selection while a card stays open: the strip becomes the selection bar and the list gets checkboxes. */
+function SelectStrip({ picked, total, onAll, onClear, onCancel, onReview }: { picked: Insight[]; total: number; onAll: () => void; onClear: () => void; onCancel: () => void; onReview: () => void }) {
+  return (
+    <div className="ci-ws-digest selecting" role="region" aria-label="Digest selection">
+      <span className="a2-sel-count sm" data-testid="text-selected-count">{picked.length}</span>
+      <span className="ci-sel-text"><b>of {total} insights selected for the Week 50 digest</b><small>{picked.map((r) => SHORT[r.id]).join(" · ") || "Nothing selected yet"}</small></span>
+      <span className="a2-flex" />
+      <button type="button" className="a2-link" onClick={onAll} data-testid="button-select-all">Select all</button>
+      <button type="button" className="a2-link" onClick={onClear} data-testid="button-clear">Clear</button>
+      <button type="button" className="a2-btn sm outline" onClick={onCancel} data-testid="button-cancel-select">Cancel</button>
+      <button type="button" className="a2-btn sm primary" disabled={picked.length === 0} onClick={onReview} data-testid="button-review-send">
+        Review and send digest ({picked.length}) <Icon d={icons.arrowRight} small />
+      </button>
     </div>
   );
 }
@@ -70,17 +87,26 @@ function urgencyLine(i: Insight) {
   return i.held ? `${base} · on compliance hold` : base;
 }
 
-function ListItem({ i, selected, onOpen }: { i: Insight; selected: boolean; onOpen: () => void }) {
+function ListItem({ i, selected, onOpen, pick }: { i: Insight; selected: boolean; onOpen: () => void; pick?: { on: boolean; toggle: () => void } }) {
   const [title, sub] = LIST_TEXT[i.id] ?? [`${i.competitor}: ${i.title}`, i.category];
   const signals = i.signalsText.split(" · ")[0];
   const meta = [i.markets, signals, i.strength, i.status === "sent" ? "Sent" : ""].filter(Boolean).join(" · ");
-  return (
+  const item = (
     <button type="button" className={`ci-ws-item${selected ? " on" : ""}${i.held ? " held" : ""}`} onClick={onOpen} aria-current={selected || undefined} data-testid={`row-${i.id}`}>
       <span className={`ci-ws-urg ${i.urgency.toLowerCase()}`}><i />{urgencyLine(i)}</span>
       <b>{title}</b>
       <span className="ci-ws-sub">{sub}</span>
       <span className="ci-ws-meta">{meta}</span>
     </button>
+  );
+  if (!pick) return item;
+  return (
+    <div className={`ci-ws-pickrow${selected ? " on" : ""}${pick.on ? " picked" : ""}`}>
+      <input type="checkbox" className="a2-check" checked={pick.on} disabled={i.held} onChange={pick.toggle}
+        title={i.held ? "Can be added once the pricing mention has been reviewed" : undefined}
+        aria-label={`Include ${title} in the digest`} data-testid={`check-${i.id}`} />
+      {item}
+    </div>
   );
 }
 
@@ -150,6 +176,9 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const [urg, setUrg] = useState("");
   const [str, setStr] = useState("");
   const [pending, setPending] = useState<(() => void) | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
+  const selectMode = params.get("view") === "select";
+  useEffect(() => { if (selectMode) setPicked(new Set(store.digest.selection)); }, [selectMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -160,9 +189,10 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
       .filter((i) => !t || [i.competitor, i.title, i.cardTitle, i.category, i.markets, LIST_TEXT[i.id]?.join(" ")].join(" ").toLowerCase().includes(t));
   }, [all, filter, q, comp, country, fr, urg, str]);
 
-  if (params.get("view") === "select") return <DigestSelect />;
+  const selecting = params.get("view") === "select";
+  if (selecting && !selectedId) return <DigestSelect />;
 
-  const qs = filter === "all" ? "" : `?f=${filter}`;
+  const qs = selecting ? "?view=select" : filter === "all" ? "" : `?f=${filter}`;
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
   const currentId = selectedId;
   const current = store.insights.find((i) => i.id === currentId);
@@ -173,9 +203,21 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const closeCard = () => guard(() => nav(`/insights${qs}`));
   const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All insights";
 
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allRows = ORDER.map((id) => store.insights.find((i) => i.id === id)).filter((i): i is Insight => !!i);
+  const pickedRows = allRows.filter((r) => picked.has(r.id));
+
   return (
     <div className="ci-ws">
-      <DigestStrip />
+      {selecting && current ? (
+        <SelectStrip picked={pickedRows} total={allRows.length}
+          onAll={() => setPicked(new Set(allRows.filter((r) => !r.held).map((r) => r.id)))}
+          onClear={() => setPicked(new Set())}
+          onCancel={() => guard(() => { setPicked(new Set(store.digest.selection)); nav(`/insights/${current.id}`); })}
+          onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
+      ) : (
+        <DigestStrip openId={current?.id ?? rows[0]?.id ?? ORDER[0]} />
+      )}
       <div className="ci-ws-panes">
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
           <div className="ci-ws-list-head">
@@ -206,7 +248,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
               </div>
             )}
             {current
-              ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)} />)
+              ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)}
+                pick={selecting ? { on: picked.has(i.id), toggle: () => toggle(i.id) } : undefined} />)
               : rows.length > 0 && (
                 <div className="ci-ws-table">
                   <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
