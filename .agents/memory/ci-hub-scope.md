@@ -15,4 +15,5 @@ RSM 'View all insights' opens a read-only card grid at /dashboard/all (same head
 ## CI Lead layout: three-pane (Dec 2026)
 - The CI Lead Insights screen follows the "A2 · 1 three-pane" wireframe the user attached: top bar tabs, dark sidebar (All / New / Urgent / Compliance review), digest strip, list pane, insight card pane with Overview/Signals tabs and Send/Edit popovers. RSM keeps the old rail + dashboard.
 - **Why:** user asked to "fix the current web app for CI lead with this attached view"; it replaced the earlier dark library header and table.
+- No card is open by default: /insights shows a full-width table; opening an insight shows list + card, and X closes it (user request).
 - **How to apply:** new CI Lead UI changes go into the three-pane frame; don't revive the old library table/header unless asked.

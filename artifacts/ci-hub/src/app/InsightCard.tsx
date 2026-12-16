@@ -262,7 +262,7 @@ function AllSignals({ sigs, total, onBack }: { sigs: Sig[]; total: number; onBac
 }
 
 /* In the CI Lead three-pane view the card sits in the right pane: the list decides the order, and send/edit open as popovers. */
-export interface PaneNav { order: string[]; hrefFor: (id: string) => string }
+export interface PaneNav { order: string[]; hrefFor: (id: string) => string; onClose: () => void }
 
 export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSend: boolean; guard: (fn: () => void) => void; pane?: PaneNav }) {
   const store = useStore();
@@ -312,8 +312,11 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
   const close = () => guard(() => nav(home));
 
   useEffect(() => {
-    if (pane) return;
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".a2-modal")) close(); };
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector(".a2-modal")) return;
+      if (pane) { if (!popOpen && !document.querySelector(".ci-pop-portal, .ci-menu")) pane.onClose(); return; }
+      close();
+    };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
   });
@@ -445,7 +448,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
         <div className="ci-pane-head-wrap" ref={popRef}>
           <Head
             pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
-            onPrev={() => go(-1)} onNext={() => go(1)}
+            onPrev={() => go(-1)} onNext={() => go(1)} onClose={pane.onClose}
             unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
             actions={<>
               <button type="button" className={`ci-head-btn${popOpen && panel === "edit" ? " on" : ""}`} onClick={() => (popOpen && panel === "edit" ? setPopOpen(false) : openPanel("edit"))} data-testid="button-edit-card">

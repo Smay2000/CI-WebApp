@@ -165,19 +165,20 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
 
   const qs = filter === "all" ? "" : `?f=${filter}`;
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
-  const currentId = selectedId ?? rows[0]?.id;
+  const currentId = selectedId;
   const current = store.insights.find((i) => i.id === currentId);
   const guard = (fn: () => void) => { if (store.hold === "applied") setPending(() => fn); else fn(); };
   const competitors = Array.from(new Set(store.insights.map((i) => i.competitor)));
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
+  const closeCard = () => guard(() => nav(`/insights${qs}`));
   const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All insights";
 
   return (
     <div className="ci-ws">
       <DigestStrip />
       <div className="ci-ws-panes">
-        <section className="ci-ws-list" aria-label="Insights list">
+        <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
           <div className="ci-ws-list-head">
             <div className="ci-ws-list-title"><h1>{title}</h1><span>{rows.length} {rows.length === 1 ? "result" : "results"}</span></div>
             <div className="ci-ws-search-row">
@@ -205,17 +206,31 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                 <button type="button" className="a2-btn sm outline" onClick={clear} data-testid="button-reset-filters">Clear filters</button>
               </div>
             )}
-            {rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)} />)}
+            {current
+              ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)} />)
+              : rows.length > 0 && (
+                <div className="ci-ws-table">
+                  <div className="a2-thead"><span>INSIGHT</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
+                  {rows.map((row) => (
+                    <div key={row.id} className={`a2-row ci-ws-trow${row.held ? " held" : ""}`} onClick={() => open(row.id)} data-testid={`row-${row.id}`}>
+                      <div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div>
+                      <UrgencyLabel urgency={row.urgency} />
+                      <StrengthCell strength={row.strength} />
+                      <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>
+                        {row.held ? "Review" : "View"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
           </div>
         </section>
-        <section className="ci-ws-card" aria-label="Insight card">
-          {current ? (
+        {current && (
+          <section className="ci-ws-card" aria-label="Insight card">
             <CardBody key={current.id} ins={current} autoSend={params.get("send") === "1"} guard={guard}
-              pane={{ order: rows.map((r) => r.id), hrefFor }} />
-          ) : (
-            <div className="ci-empty"><b>Nothing selected</b><p>Pick an insight from the list.</p></div>
-          )}
-        </section>
+              pane={{ order: rows.map((r) => r.id), hrefFor, onClose: closeCard }} />
+          </section>
+        )}
       </div>
       {pending && (
         <Modal>
