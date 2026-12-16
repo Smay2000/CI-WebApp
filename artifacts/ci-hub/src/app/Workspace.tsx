@@ -283,8 +283,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
   const closeCard = () => guard(() => nav(`/insights${qs}`));
-  /* The landing view (New) is headed "Insights Library"; the other views use their tab name. */
-  const title = filter === "new" ? "Insights Library" : LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All Insights";
+  /* The page is the Insights Library whichever view (tab) is chosen. */
+  const title = "Insights Library";
   const curtain = useCurtain(closeCard, !!current);
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -302,7 +302,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
       )}
       {exporting && (
         <ExportDialog
-          scope={{ chips: [title, comp, country && (MARKETS.find(([c]) => c === country)?.[1] ?? country), fr, urg && `${urg} urgency`, str && `${str} evidence`, q.trim() && `"${q.trim()}"`].filter(Boolean) as string[], rows }}
+          scope={{ chips: [LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All Insights", comp, country && (MARKETS.find(([c]) => c === country)?.[1] ?? country), fr, urg && `${urg} urgency`, str && `${str} evidence`, q.trim() && `"${q.trim()}"`].filter(Boolean) as string[], rows }}
           link={window.location.href}
           onClose={() => setExporting(false)}
           onChangeFilters={() => setExporting(false)}
