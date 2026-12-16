@@ -43,7 +43,8 @@ const LIST_TEXT: Record<string, [string, string]> = {
 
 /* Review and send digest goes straight to the digest: the starred insights if any, otherwise every insight that can be sent. */
 function DigestStrip({ onReview }: { onReview: () => void }) {
-  const { digest } = useStore();
+  const { digest, starred, insights } = useStore();
+  const starCount = starred.filter((id) => insights.some((i) => i.id === id && !i.held)).length;
   const [, nav] = useLocation();
   return (
     <div className="ci-ws-digest">
@@ -57,7 +58,7 @@ function DigestStrip({ onReview }: { onReview: () => void }) {
       {digest.scheduled ? (
         <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest <Icon d={icons.arrowRight} small /></button>
       ) : (
-        <button type="button" className="a2-btn sm primary" onClick={onReview} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
+        <button type="button" className="a2-btn sm primary" onClick={onReview} data-testid="button-review-digest">Review and send digest{starCount > 0 ? ` (${starCount})` : ""} <Icon d={icons.arrowRight} small /></button>
       )}
     </div>
   );
