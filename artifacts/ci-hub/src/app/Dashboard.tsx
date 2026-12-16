@@ -104,14 +104,9 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             <UrgencyLabel urgency={r.urgency} />
             <StrengthCell strength={r.strength} />
             {r.opens || insights.some((i) => i.id === r.id) ? (
-              <div className="a2-row-acts">
-                <button type="button" className="a2-btn sm primary" onClick={() => nav(`/insights/${r.id}${search ? `?${search}` : ""}`)} data-testid={`button-open-${r.id}`}>View</button>
-                <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}?${search ? `${search}&` : ""}send=1`)} data-testid={`button-send-${r.id}`}><Icon d={icons.send} small />Send now</button>
-              </div>
+              <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${r.id}${search ? `?${search}` : ""}`)} data-testid={`button-open-${r.id}`}>View</button>
             ) : (
-              <div className="a2-row-acts">
-                <span className="a2-btn sm outline ci-inert" aria-disabled="true">View</span>
-              </div>
+              <span className="a2-btn sm outline ci-inert" aria-disabled="true">View</span>
             )}
           </div>
         ))}
