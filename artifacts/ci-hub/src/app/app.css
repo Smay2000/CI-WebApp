@@ -498,3 +498,8 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-ws-pickrow > .ci-ws-item { flex: 1; min-width: 0; border-bottom: 0; padding-left: 10px; }
 .ci-ws-pickrow.on { background: #E8F1FA; }
 .ci-ws-pickrow.on > .ci-ws-item { background: transparent; }
+.a2-dd.ci-sort-dd { height: 34px; gap: 6px; }
+.ci-sort-dd.on { background: #FFFFFF; }
+.ci-ws-search-row .ci-ws-search { min-width: 0; }
+.ci-ws-search-row > .ci-dd-wrap { flex: none; }
+.ci-ws-list:not(.full) .ci-ws-search-row .a2-dd { padding: 0 9px; }

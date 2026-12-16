@@ -5,7 +5,7 @@ import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { MARKETS, ORDER, SHORT } from "@/store/content";
 import { CardBody } from "./InsightCard";
 import { FiltersButton, RowTitle, StrengthCell } from "./Library";
-import { Modal } from "./Shell";
+import { Dropdown, Modal } from "./Shell";
 
 /* CI Lead three-pane view: digest strip on top, insight list in the middle, insight card on the right. */
 
@@ -81,6 +81,26 @@ function SelectStrip({ picked, total, onAll, onClear, onCancel, onReview }: { pi
     </div>
   );
 }
+
+/* Sort orders for the list. "Priority" is the curated order the CI team set. */
+type SortKey = "priority" | "urgency" | "strength" | "signals" | "competitor";
+const RANK: Record<string, number> = { High: 0, Strong: 0, Medium: 1, Moderate: 1, Low: 2, Weak: 2 };
+const signalCount = (i: Insight) => parseInt(i.signalsText, 10) || 0;
+const byOrder = (a: Insight, b: Insight) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
+const SORTS: Record<SortKey, (a: Insight, b: Insight) => number> = {
+  priority: byOrder,
+  urgency: (a, b) => RANK[a.urgency] - RANK[b.urgency] || byOrder(a, b),
+  strength: (a, b) => (RANK[a.strength] ?? 3) - (RANK[b.strength] ?? 3) || byOrder(a, b),
+  signals: (a, b) => signalCount(b) - signalCount(a) || byOrder(a, b),
+  competitor: (a, b) => a.competitor.localeCompare(b.competitor) || byOrder(a, b),
+};
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "priority", label: "Priority" },
+  { value: "urgency", label: "Urgency, high first" },
+  { value: "strength", label: "Strength, strongest first" },
+  { value: "signals", label: "Most signals" },
+  { value: "competitor", label: "Competitor, A to Z" },
+];
 
 function urgencyLine(i: Insight) {
   const base = i.urgency === "High" ? "High urgency" : i.urgency;
@@ -175,6 +195,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const [fr, setFr] = useState("");
   const [urg, setUrg] = useState("");
   const [str, setStr] = useState("");
+  const [sort, setSort] = useState<SortKey>("priority");
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
   const selectMode = params.get("view") === "select";
@@ -186,8 +207,9 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
       .filter(matchesFilter(filter))
       .filter((i) => (!comp || i.competitor === comp) && (!country || i.markets.split(", ").includes(country)) && (!fr || i.franchise === fr)
         && (!urg || i.urgency === urg) && (!str || i.strength === str))
-      .filter((i) => !t || [i.competitor, i.title, i.cardTitle, i.category, i.markets, LIST_TEXT[i.id]?.join(" ")].join(" ").toLowerCase().includes(t));
-  }, [all, filter, q, comp, country, fr, urg, str]);
+      .filter((i) => !t || [i.competitor, i.title, i.cardTitle, i.category, i.markets, LIST_TEXT[i.id]?.join(" ")].join(" ").toLowerCase().includes(t))
+      .sort(SORTS[sort]);
+  }, [all, filter, q, comp, country, fr, urg, str, sort]);
 
   const selecting = params.get("view") === "select";
   if (selecting && !selectedId) return <DigestSelect />;
@@ -237,6 +259,9 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                   { key: "strength", title: "Strength of evidence", value: str, onChange: setStr, options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v })) },
                 ]}
               />
+              <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={sort} onChange={(v) => setSort(v as SortKey)}
+                label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort</>}
+                options={SORT_OPTIONS} testId="dropdown-sort" />
             </div>
           </div>
           <div className="ci-ws-items">
