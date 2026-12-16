@@ -41,7 +41,8 @@ const LIST_TEXT: Record<string, [string, string]> = {
   "steris-510k": ["STERIS 510(k)", "New snare range submitted"],
 };
 
-function DigestStrip({ openId }: { openId?: string }) {
+/* Review and send digest goes straight to the digest: the starred insights if any, otherwise every insight that can be sent. */
+function DigestStrip({ onReview }: { onReview: () => void }) {
   const { digest } = useStore();
   const [, nav] = useLocation();
   return (
@@ -56,7 +57,7 @@ function DigestStrip({ openId }: { openId?: string }) {
       {digest.scheduled ? (
         <button type="button" className="a2-btn sm primary" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest <Icon d={icons.arrowRight} small /></button>
       ) : (
-        <button type="button" className="a2-btn sm primary" onClick={() => nav(`/insights${openId ? `/${openId}` : ""}?view=select`)} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
+        <button type="button" className="a2-btn sm primary" onClick={onReview} data-testid="button-review-digest">Review and send digest <Icon d={icons.arrowRight} small /></button>
       )}
     </div>
   );
@@ -202,7 +203,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
           onCancel={() => guard(() => { nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (
-        <DigestStrip openId={current?.id} />
+        <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
       )}
       <div className="ci-ws-panes">
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
