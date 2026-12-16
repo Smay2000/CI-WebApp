@@ -39,19 +39,37 @@ function Bars({ title, rows, tone, scope }: { title: string; rows: [string, numb
 
 const PAGE = 6;
 
+/* Sort orders for the dashboard table. "Priority" is the order the CI team set. */
+type DashSort = "priority" | "urgency" | "strength" | "competitor";
+const STRENGTH_RANK: Record<string, number> = { Strong: 0, Moderate: 1, Weak: 2 };
+const byRows = (a: DashRow, b: DashRow) => ROWS.indexOf(a) - ROWS.indexOf(b);
+const DASH_SORTS: Record<DashSort, (a: DashRow, b: DashRow) => number> = {
+  priority: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
+  urgency: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || byRows(a, b),
+  strength: (a, b) => (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
+  competitor: (a, b) => a.competitor.localeCompare(b.competitor) || byRows(a, b),
+};
+const DASH_SORT_OPTIONS: { value: DashSort; label: string }[] = [
+  { value: "priority", label: "Priority" },
+  { value: "urgency", label: "Urgency, high first" },
+  { value: "strength", label: "Strength, strongest first" },
+  { value: "competitor", label: "Competitor, A to Z" },
+];
+
 export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const [, nav] = useLocation();
   const search = useSearch();
   const { dashSel: sel, setDashSel, insights } = useStore();
   const [q, setQ] = useState("");
   const [more, setMore] = useState(false);
+  const [sort, setSort] = useState<DashSort>("priority");
   const filter = readDashFilter(search);
   const set = (p: Partial<DashSel>) => { setDashSel({ ...sel, ...p }); setMore(false); };
   const picked = ROWS.filter((r) => inSelection(sel, r));
   const t = q.trim().toLowerCase();
   const rows = picked.filter(matchesDashFilter(filter))
     .filter((r) => !t || `${r.competitor} ${r.title} ${r.sub}`.toLowerCase().includes(t))
-    .sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency]);
+    .sort(DASH_SORTS[sort]);
   const shown = more || t ? rows : rows.slice(0, PAGE);
   const scope = [sel.fr || "All franchises", sel.country ? countryName(sel.country) : "All countries", sel.comp].filter(Boolean).join(", ");
   const frScope = [sel.country ? countryName(sel.country) : "All countries", "all franchises", sel.comp].filter(Boolean).join(", ");
@@ -86,6 +104,9 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             <Icon d={icons.search} small />
             <input type="search" placeholder="Search insights" aria-label="Search insights" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-dash-search" />
           </label>
+          <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={sort} onChange={(v) => setSort(v as DashSort)}
+            label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort</>}
+            options={DASH_SORT_OPTIONS} testId="dropdown-dash-sort" />
         </div>
         <div className="a2-thead"><span>INSIGHTS</span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
         {rows.length === 0 && (
