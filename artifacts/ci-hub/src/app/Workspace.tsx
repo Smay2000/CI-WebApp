@@ -15,7 +15,7 @@ import { ExportDialog } from "./ExportDialog";
 export type ListFilter = "all" | "new" | "urgent" | "hold";
 
 export const LIST_FILTERS: [ListFilter, string][] = [
-  ["new", "New insights"],
+  ["new", "New Insights"],
   ["all", "All insights"],
   ["urgent", "Urgent insights"],
   ["hold", "Compliance review"],
