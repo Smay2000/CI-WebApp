@@ -524,3 +524,23 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-star-all:disabled { opacity: 0.5; cursor: default; }
 .ci-th-star { display: flex; align-items: center; gap: 10px; margin-left: -8px; }
 .ci-ws-starbar { display: flex; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--a2-border); background: #F6F9FD; }
+/* Curtain: drag handle between the list and the open card. */
+.ci-ws-panes { position: relative; }
+.ci-ws-panes.resizing { user-select: none; cursor: col-resize; }
+.ci-ws-panes.resizing iframe, .ci-ws-panes.resizing svg { pointer-events: none; }
+.ci-curtain { position: absolute; top: 0; bottom: 0; width: 12px; margin-left: -6px; z-index: 6; cursor: col-resize; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.ci-curtain::before { content: ""; position: absolute; top: 0; bottom: 0; left: 5px; width: 2px; background: transparent; transition: background 0.15s; }
+.ci-curtain:hover::before, .ci-curtain.dragging::before, .ci-curtain:focus-visible::before { background: var(--a2-cyan, #00C1DE); }
+.ci-curtain:focus-visible { outline: none; }
+.ci-curtain .grip { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 7px 3px; border-radius: 6px; background: #FFFFFF; border: 1px solid var(--a2-border); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+.ci-curtain .grip i { display: block; width: 3px; height: 3px; border-radius: 50%; background: #64748B; }
+.ci-curtain:hover .grip, .ci-curtain.dragging .grip { border-color: #00C1DE; }
+.ci-curtain.closing::before { background: #64748B; }
+.ci-curtain-hint { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: #0F172A; color: #FFFFFF; font-size: 11.5px; font-weight: 500; }
+/* Card opening from the full list: the card grows in from the right; its content fades in as it settles. */
+.ci-ws-panes.opening { overflow: hidden; }
+.ci-ws-panes.opening .ci-ws-card { min-width: 0; overflow: hidden; box-shadow: -8px 0 24px rgba(15, 23, 42, 0.10); }
+.ci-ws-panes.opening .ci-ws-card > * { min-width: 420px; }
+.ci-ws-card { animation: ci-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ci-card-in { from { opacity: 0.4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ci-ws-card { animation: none; } }

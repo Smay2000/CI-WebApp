@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { INSIGHTS, type InsightRowData, type Urgency } from "@/a2/_shared/data";
-import { CONTENT, type Sig } from "./content";
+import { type InsightRowData, type Urgency } from "@/a2/_shared/data";
+import { ALL_ROWS, CONTENT, type Sig } from "./content";
+import { EXTRA_BULLETS } from "./moreInsights";
 import { DEFAULT_SEL, type DashSel } from "@/app/dashData";
 
 export type Status = "new" | "open" | "sent" | "held";
@@ -45,7 +46,7 @@ function recount(text: string, gone: Sig[], left: number) {
 }
 
 const seed = (): Insight[] =>
-  INSIGHTS.map((r) => {
+  ALL_ROWS.map((r) => {
     const c = CONTENT[r.id];
     return {
       ...r,
@@ -128,6 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       "olympus-backorder": "Olympus cannot supply biopsy forceps and snares in Italy, Spain and France. This is the best chance this quarter to win its accounts.",
       "cook-eol": "Cook Medical is ending a biliary stent range in Denmark. Its accounts will need a new supplier by March.",
       "microtech-evt": "Micro-Tech has moved into EVT against Endo-SPONGE. Expect pressure in Germany and the Netherlands from January.",
+      ...EXTRA_BULLETS,
     },
     scheduled: false,
   });

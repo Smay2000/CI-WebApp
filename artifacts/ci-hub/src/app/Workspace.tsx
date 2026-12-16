@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { MARKETS, ORDER, SHORT } from "@/store/content";
 import { CardBody } from "./InsightCard";
+import { EXTRA_LIST_TEXT } from "@/store/moreInsights";
 import { FiltersButton, RowTitle, StrengthCell } from "./Library";
 import { Dropdown, Modal } from "./Shell";
 
@@ -40,6 +41,7 @@ const LIST_TEXT: Record<string, [string, string]> = {
   "microtech-clips": ["Micro-Tech low-cost clips", "Pushed in UK tenders"],
   "olympus-duodenoscope": ["Olympus image drop-outs", "Complaints on a duodenoscope"],
   "steris-510k": ["STERIS 510(k)", "New snare range submitted"],
+  ...EXTRA_LIST_TEXT,
 };
 
 /* Review and send digest goes straight to the digest: the starred insights if any, otherwise every insight that can be sent. */
@@ -86,11 +88,10 @@ function StarAll({ rows }: { rows: Insight[] }) {
   const ids = rows.filter((r) => !r.held && r.status !== "sent").map((r) => r.id);
   const allOn = ids.length > 0 && ids.every((id) => starred.includes(id));
   return (
-    <button type="button" className={`ci-star-all${allOn ? " on" : ""}`} disabled={ids.length === 0} aria-pressed={allOn}
+    <button type="button" className={`ci-star-all${allOn ? " on" : ""}`} disabled={ids.length === 0} aria-pressed={allOn} aria-label={allOn ? "Unselect all" : "Select all"} title={allOn ? "Unselect all" : "Select all"}
       onClick={() => setStarred(allOn ? starred.filter((id) => !ids.includes(id)) : Array.from(new Set([...starred, ...ids])))}
       data-testid="button-star-all">
       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
-      {allOn ? "Unselect all" : "Select all"}
     </button>
   );
 }
@@ -160,6 +161,73 @@ function ListItem({ i, selected, onOpen, pick, starrable }: { i: Insight; select
   );
 }
 
+/* Width of the list next to an open card. Kept outside the component so it survives moving between cards. */
+const LIST_MIN = 240;
+const CARD_MIN = 420;
+const CARD_CLOSE = 220;
+let savedListW = 330;
+
+/* Drag handle between the list and the card. Drag left to widen the card, right to narrow it; dragging it almost to the right edge closes the card. */
+function useCurtain(onClose: () => void, open: boolean) {
+  const panes = useRef<HTMLDivElement>(null);
+  const [listW, setListW] = useState(savedListW);
+  /* Opening a card from the full list: the card grows in from the right edge to its width. */
+  const [opening, setOpening] = useState<null | "start" | "run">(null);
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    const was = wasOpen.current;
+    wasOpen.current = open;
+    if (!open || was || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setOpening("start");
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => setOpening("run")); });
+    const done = window.setTimeout(() => setOpening(null), 460);
+    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); clearTimeout(done); };
+  }, [open]);
+  const [drag, setDrag] = useState<null | { closing: boolean }>(null);
+  const total = () => panes.current?.getBoundingClientRect().width ?? 1200;
+  const clamp = (w: number) => Math.max(LIST_MIN, Math.min(w, total() - CARD_MIN));
+  const set = (w: number) => { savedListW = w; setListW(w); };
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ closing: false });
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag || !panes.current) return;
+    const x = e.clientX - panes.current.getBoundingClientRect().left;
+    const closing = total() - x < CARD_CLOSE;
+    if (closing !== drag.closing) setDrag({ closing });
+    set(clamp(x));
+  };
+  const onPointerUp = () => {
+    if (drag?.closing) onClose();
+    setDrag(null);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 80 : 24;
+    if (e.key === "ArrowLeft") { e.preventDefault(); set(clamp(listW - step)); }
+    if (e.key === "ArrowRight") { e.preventDefault(); set(clamp(listW + step)); }
+    if (e.key === "Home") { e.preventDefault(); set(LIST_MIN); }
+    if (e.key === "End") { e.preventDefault(); set(clamp(Infinity)); }
+  };
+  const handle = (
+    <div className={`ci-curtain${drag ? " dragging" : ""}${drag?.closing ? " closing" : ""}`} style={{ left: listW }}
+      role="separator" aria-orientation="vertical" aria-label="Resize the insight card" aria-valuenow={Math.round(listW)} tabIndex={0}
+      title="Drag to resize the card. Double-click to reset."
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
+      onDoubleClick={() => set(330)} onKeyDown={onKeyDown} data-testid="handle-curtain">
+      <span className="grip" aria-hidden="true"><i /><i /><i /></span>
+      {drag?.closing && <span className="ci-curtain-hint">Release to close</span>}
+    </div>
+  );
+  const full = total();
+  const style = opening === "start" ? { gridTemplateColumns: `${full}px 0px` }
+    : opening === "run" ? { gridTemplateColumns: `${listW}px ${full - listW}px`, transition: "grid-template-columns 420ms cubic-bezier(0.22, 1, 0.36, 1)" }
+    : { gridTemplateColumns: `${listW}px minmax(0, 1fr)` };
+  return { panes, style, handle: opening ? null : handle, dragging: !!drag, opening: !!opening };
+}
+
 export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const store = useStore();
   const search = useSearch();
@@ -210,6 +278,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
   const closeCard = () => guard(() => nav(`/insights${qs}`));
   const title = LIST_FILTERS.find(([f]) => f === filter)?.[1] ?? "All insights";
+  const curtain = useCurtain(closeCard, !!current);
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const allRows = ORDER.map((id) => store.insights.find((i) => i.id === id)).filter((i): i is Insight => !!i);
@@ -224,7 +293,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
       ) : (
         onNew && <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
       )}
-      <div className="ci-ws-panes">
+      <div ref={curtain.panes} className={`ci-ws-panes${curtain.dragging ? " resizing" : ""}${curtain.opening ? " opening" : ""}`} style={current ? curtain.style : undefined}>
+        {current && curtain.handle}
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
           <div className="ci-ws-list-head">
             <div className="ci-ws-list-title"><h1>{title}</h1><span>{rows.length} {rows.length === 1 ? "result" : "results"}</span></div>

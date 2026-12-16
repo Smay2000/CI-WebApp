@@ -1,5 +1,6 @@
 import type { Lane, Metric } from "@/a2/_shared/Drawer";
 import { BACKORDER_CHART_LANES, BACKORDER_SIGNALS, INSIGHTS, type InsightRowData } from "@/a2/_shared/data";
+import { EXTRA_AFTER, EXTRA_CONTENT, EXTRA_ROWS, EXTRA_SHORT } from "./moreInsights";
 import { CLIPS_LANES, CLIPS_METRICS, CLIPS_SIGNALS_START, CLIPS_HISTORY, BACKORDER_METRICS } from "@/a2/_shared/Drawer";
 
 export interface Sig {
@@ -31,6 +32,8 @@ export interface CardContent {
   summary: string;
   franchise: string;
   isNew: boolean;
+  /* Month of the chart ticks when not December. */
+  month?: string;
 }
 
 const f = (n: number, source: string, text: string, market: string, meta: string, key = false): Sig => ({
@@ -209,6 +212,7 @@ export const CONTENT: Record<string, CardContent> = {
     franchise: "Company level",
     isNew: false,
   },
+  ...EXTRA_CONTENT,
 };
 
 export const SHORT: Record<string, string> = {
@@ -218,6 +222,7 @@ export const SHORT: Record<string, string> = {
   "microtech-clips": "Micro-Tech clips",
   "olympus-duodenoscope": "Olympus duodenoscope",
   "steris-510k": "STERIS",
+  ...EXTRA_SHORT,
 };
 
 export const WHY_NOW: Record<string, string> = {
@@ -230,5 +235,10 @@ export const MARKETS: [string, string][] = [
   ["IT", "Italy"], ["ES", "Spain"], ["FR", "France"], ["DK", "Denmark"], ["DE", "Germany"], ["NL", "Netherlands"], ["UK", "United Kingdom"],
 ];
 
-export const ORDER = INSIGHTS.map((i) => i.id);
+/* All insight rows in priority order: the original six with the extra ones slotted in. */
+export const ALL_ROWS: InsightRowData[] = INSIGHTS.flatMap(function withExtras(r): InsightRowData[] {
+  const after = EXTRA_ROWS.filter((x) => EXTRA_AFTER[x.id] === r.id);
+  return [r, ...after.flatMap(withExtras)];
+});
+export const ORDER = ALL_ROWS.map((i) => i.id);
 export type { InsightRowData };

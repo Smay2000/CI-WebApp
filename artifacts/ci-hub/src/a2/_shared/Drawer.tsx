@@ -77,7 +77,8 @@ export function HoldNotice({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function ConvergenceChart({ lanes, start, end, ticks, nodeLabel }: { lanes: Lane[]; start: number; end: number; ticks: number[]; nodeLabel: string }) {
+/* month: the month of the tick days; days above 30 roll into December (for charts that start in November). */
+export function ConvergenceChart({ lanes, start, end, ticks, nodeLabel, month = "Dec" }: { lanes: Lane[]; start: number; end: number; ticks: number[]; nodeLabel: string; month?: string }) {
   const laneYs = lanes.map((_, i) => 42 + i * 50);
   const bottom = laneYs[laneYs.length - 1];
   const height = bottom + 50;
@@ -94,7 +95,7 @@ export function ConvergenceChart({ lanes, start, end, ticks, nodeLabel }: { lane
           <text x="4" y={laneYs[i] + 13} fill="#64748B" fontSize="10.5">{lane.sub}</text>
         </g>
       ))}
-      {ticks.map((t) => <text key={t} x={xForDay(t)} y={height - 12} textAnchor="middle" fill="#64748B" fontSize="10.5">{t} Dec</text>)}
+      {ticks.map((t) => <text key={t} x={xForDay(t)} y={height - 12} textAnchor="middle" fill="#64748B" fontSize="10.5">{month !== "Dec" && t > 30 ? `${t - 30} Dec` : `${t} ${month}`}</text>)}
       <g fill="none" stroke="#9BB6D3" strokeWidth="1.2" opacity="0.72">
         {lanes.flatMap((lane, i) =>
           lane.days.map((d, j) => {

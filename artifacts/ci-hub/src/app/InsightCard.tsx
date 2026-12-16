@@ -510,7 +510,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
                 <p className="ci-means">{ins.summary}</p>
                 <div style={{ marginTop: 20 }}>
                   <PictureSection meta={c.pictureMeta}
-                    chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} />}
+                    chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} month={c.month} />}
                     whyLabel={c.whyLabel} why={c.why} />
                 </div>
               </>
@@ -613,7 +613,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
         <div className="a2-drawer-body">
           <div>
             <PictureSection meta={c.pictureMeta}
-              chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} />}
+              chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} month={c.month} />}
               whyLabel={c.whyLabel} why={c.why} />
             {allSigs ? (
               <AllSignals sigs={render(sigs) as Sig[]} total={clipsTotal} onBack={() => setAllSigs(false)} />
