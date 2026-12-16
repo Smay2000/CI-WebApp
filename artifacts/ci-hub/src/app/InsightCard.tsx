@@ -122,9 +122,9 @@ function RecipientField({ list, setList, autoFocus, label = "Suggested" }: { lis
   );
 }
 
-function SendPanel({ ins, onSend, sending, autoFocus, unlocked }: { ins: Insight; onSend: (r: string[], m: string) => void; sending: boolean; autoFocus: boolean; unlocked?: ReactNode }) {
+function SendPanel({ ins, onSend, sending, autoFocus, unlocked, suggested }: { ins: Insight; onSend: (r: string[], m: string) => void; sending: boolean; autoFocus: boolean; unlocked?: ReactNode; suggested?: string[] }) {
   const c = CONTENT[ins.id];
-  const [list, setList] = useState(c.suggested);
+  const [list, setList] = useState(suggested ?? c.suggested);
   const [message, setMessage] = useState("");
   return (
     <section className="a2-panel tint" aria-label="Send this insight">
@@ -312,7 +312,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
   const [panel, setPanel] = useState<Panel>("send");
   const [allSigs, setAllSigs] = useState(false);
   const [tab, setTab] = useState<"overview" | "signals">("overview");
-  const [popOpen, setPopOpen] = useState(!!pane && autoSend);
+  const [popOpen, setPopOpen] = useState((!!pane || store.role === "rsm") && autoSend);
   const popRef = useOutside(popOpen, () => { if (!document.querySelector(".ci-pop-portal")) setPopOpen(false); });
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<number>(0);
@@ -354,6 +354,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
     const k = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || document.querySelector(".a2-modal")) return;
       if (pane) { if (!popOpen && !document.querySelector(".ci-pop-portal, .ci-menu")) pane.onClose(); return; }
+      if (popOpen) { setPopOpen(false); return; }
       close();
     };
     document.addEventListener("keydown", k);
@@ -368,6 +369,18 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
       const t = Date.now();
       setToast(t);
       timers.current.push(window.setTimeout(() => setToast((cur) => (cur === t ? 0 : cur)), 6000));
+    }, 600));
+  };
+
+  /* A regional sales manager can forward a cleared insight to their team. It does not change the insight's status for the CI Lead. */
+  const [rsmSent, setRsmSent] = useState(0);
+  const rsmSend = (r: string[]) => {
+    setSending(true);
+    timers.current.push(window.setTimeout(() => {
+      setSending(false);
+      setPopOpen(false);
+      setRsmSent(r.length);
+      timers.current.push(window.setTimeout(() => setRsmSent(0), 6000));
     }, 600));
   };
 
@@ -469,8 +482,6 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
     {statusTag}
   </>;
 
-  if (pane) {
-    const openPanel = (p: Panel) => { setPanel(p); setPopOpen(true); };
     const keyList = (
       <div className={`a2-signals-list${hover ? " has-pop" : ""}`} style={{ marginTop: 10 }}>
         {render(keySigs).map((s) => (
@@ -483,33 +494,8 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
         ))}
       </div>
     );
-    return (
-      <div className="ci-xfade ci-pane-card" key={ins.id}>
-        <div className="ci-pane-head-wrap" ref={popRef}>
-          <Head
-            pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
-            onPrev={() => go(-1)} onNext={() => go(1)} onClose={pane.onClose}
-            unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
-            actions={<>
-              <button type="button" className={`ci-head-btn${popOpen && panel === "edit" ? " on" : ""}`} onClick={() => (popOpen && panel === "edit" ? setPopOpen(false) : openPanel("edit"))} data-testid="button-edit-card">
-                <Icon d={icons.pencil} small />Edit
-              </button>
-              <button type="button" className={`ci-head-btn${popOpen && panel !== "edit" ? " on" : ""}`}
-                onClick={() => (popOpen && panel !== "edit" ? setPopOpen(false) : openPanel(ins.status === "sent" && panel === "resend" ? "resend" : "send"))} data-testid="button-open-send">
-                <Icon d={icons.send} small />{ins.status === "sent" ? "Sent" : "Send this insight"}
-              </button>
-            </>}
-            toast={toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
-            notice={notice && stage === "held" && tab !== "signals" ? (
-              <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Bring me to pricing mention</button></div>
-            ) : notice}
-          />
-          {popOpen && (
-            <div className="ci-send-pop" role="dialog" aria-label={panel === "edit" ? "Edit insight card" : "Send this insight"}>
-              {side}
-            </div>
-          )}
-        </div>
+    const tabbed = (
+      <>
         <div className="ci-pane-tabs" role="tablist" aria-label="Insight sections">
           <button type="button" role="tab" aria-selected={tab === "overview"} className={tab === "overview" ? "on" : ""} onClick={() => setTab("overview")} data-testid="tab-overview">Overview</button>
           <button type="button" role="tab" aria-selected={tab === "signals"} className={tab === "signals" ? "on" : ""} onClick={() => setTab("signals")} data-testid="tab-signals">
@@ -543,17 +529,61 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
             )}
           </div>
         </div>
+      </>
+    );
+
+  if (pane) {
+    const openPanel = (p: Panel) => { setPanel(p); setPopOpen(true); };
+    return (
+      <div className="ci-xfade ci-pane-card" key={ins.id}>
+        <div className="ci-pane-head-wrap" ref={popRef}>
+          <Head
+            pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
+            onPrev={() => go(-1)} onNext={() => go(1)} onClose={pane.onClose}
+            unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
+            actions={<>
+              <button type="button" className={`ci-head-btn${popOpen && panel === "edit" ? " on" : ""}`} onClick={() => (popOpen && panel === "edit" ? setPopOpen(false) : openPanel("edit"))} data-testid="button-edit-card">
+                <Icon d={icons.pencil} small />Edit
+              </button>
+              <button type="button" className={`ci-head-btn${popOpen && panel !== "edit" ? " on" : ""}`}
+                onClick={() => (popOpen && panel !== "edit" ? setPopOpen(false) : openPanel(ins.status === "sent" && panel === "resend" ? "resend" : "send"))} data-testid="button-open-send">
+                <Icon d={icons.send} small />{ins.status === "sent" ? "Sent" : "Send this insight"}
+              </button>
+            </>}
+            toast={toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
+            notice={notice && stage === "held" && tab !== "signals" ? (
+              <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Bring me to pricing mention</button></div>
+            ) : notice}
+          />
+          {popOpen && (
+            <div className="ci-send-pop" role="dialog" aria-label={panel === "edit" ? "Edit insight card" : "Send this insight"}>
+              {side}
+            </div>
+          )}
+        </div>
+        {tabbed}
       </div>
     );
   }
 
   return (
     <div className="ci-xfade" key={ins.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="ci-pane-head-wrap" ref={popRef}>
       <Head
-        pos={isRsm ? "Insight 1 of 12" : `Insight ${idx + 1} of ${order.length}`} noNav={isRsm}
+        pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
         onClose={close} onPrev={() => go(-1)} onNext={() => go(1)}
         unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
-        toast={toast ? (
+        actions={isRsm ? (
+          <button type="button" className={`ci-head-btn${popOpen ? " on" : ""}`} onClick={() => setPopOpen((o) => !o)} data-testid="button-open-send">
+            <Icon d={icons.send} small />Send this insight
+          </button>
+        ) : undefined}
+        toast={isRsm && rsmSent ? (
+          <div className="a2-toast" role="status">
+            <span className="a2-toast-ic"><Icon d={icons.check} small /></span>
+            <span><b>Insight sent to {rsmSent} {rsmSent === 1 ? "person" : "people"}.</b> They get it by email with a link to this card.</span>
+          </div>
+        ) : toast ? (
           <div className="a2-toast" role="status">
             <span className="a2-toast-ic"><Icon d={icons.check} small /></span>
             <span><b>Insight sent to {ins.recipients.length} {ins.recipients.length === 1 ? "person" : "people"}.</b> They get it by email with a link to this card.</span>
@@ -571,8 +601,16 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
         notice={notice}
         metrics={metrics}
       />
+      {isRsm && popOpen && (
+        <div className="ci-send-pop ci-rsm-send" role="dialog" aria-label="Send this insight">
+          <SendPanel ins={ins} onSend={rsmSend} sending={sending} autoFocus
+            suggested={["Sales rep, Milan", "Sales rep, Rome", "Key account manager, Lombardy"]} />
+        </div>
+      )}
+      </div>
+      {isRsm ? tabbed : (
       <div className="ci-drawer-scroll">
-        <div className={`a2-drawer-body${isRsm ? " ci-full" : ""}`}>
+        <div className="a2-drawer-body">
           <div>
             <PictureSection meta={c.pictureMeta}
               chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} />}
@@ -610,6 +648,7 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
           </div>}
         </div>
       </div>
+      )}
     </div>
   );
 }

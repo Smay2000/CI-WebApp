@@ -486,3 +486,4 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-rsm-table .ci-dash-tablehead .ci-rsm-search { flex: none; width: 280px; margin-left: auto; }
 .ci-rsm-grid .ci-dash-bar { grid-template-columns: 136px 1fr 20px; }
 .ci-rsm-grid .ci-dash-bar > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-send-pop.ci-rsm-send { top: 46px; right: 24px; }

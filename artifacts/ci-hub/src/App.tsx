@@ -20,7 +20,7 @@ function Router() {
         <Switch>
           <Route path="/dashboard"><AppShell><DashboardContent /></AppShell></Route>
           <Route path="/dashboard/all"><Redirect to="/dashboard" /></Route>
-          <Route path="/insights/olympus-backorder"><InsightCardPage id="olympus-backorder" /></Route>
+          <Route path="/insights/:id">{(p) => <InsightCardPage id={p.id} />}</Route>
           <Route><Redirect to="/dashboard" /></Route>
         </Switch>
       </RoutedErrorBoundary>
