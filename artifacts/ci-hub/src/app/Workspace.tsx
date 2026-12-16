@@ -50,8 +50,7 @@ function DigestStrip({ openId }: { openId?: string }) {
       {digest.scheduled ? (
         <span><b>Week 50 digest scheduled</b> · goes out {digest.when.replace(" · ", " at ")}</span>
       ) : (
-        <span><b>This week's digest is ready.</b> Star the insights to include or automatically select all by{" "}
-          <button type="button" className="ci-strip-link" onClick={() => nav(`/insights${openId ? `/${openId}` : ""}?view=select&all=1`)} data-testid="button-select-all-digest">clicking here</button>.</span>
+        <span><b>This week's digest is ready.</b> Star the insights to include.</span>
       )}
       <span className="a2-flex" />
       {digest.scheduled ? (
@@ -79,17 +78,12 @@ function StarButton({ id, label }: { id: string; label: string }) {
 }
 
 /* Digest selection while a card stays open: the strip becomes the selection bar and the list gets checkboxes. */
-function SelectStrip({ picked, total, starredCount, onStarred, onAll, onClear, onCancel, onReview }: { picked: Insight[]; total: number; starredCount: number; onStarred: () => void; onAll: () => void; onClear: () => void; onCancel: () => void; onReview: () => void }) {
+function SelectStrip({ picked, total, onCancel, onReview }: { picked: Insight[]; total: number; onCancel: () => void; onReview: () => void }) {
   return (
     <div className="ci-ws-digest selecting" role="region" aria-label="Digest selection">
       <span className="a2-sel-count sm" data-testid="text-selected-count">{picked.length}</span>
       <span className="ci-sel-text"><b>of {total} insights selected for the Week 50 digest</b><small>{picked.map((r) => SHORT[r.id]).join(" · ") || "Nothing selected yet"}</small></span>
       <span className="a2-flex" />
-      {starredCount > 0
-        ? <button type="button" className="a2-link" onClick={onStarred} data-testid="button-starred-only">Starred only ({starredCount})</button>
-        : <span className="ci-sel-hint">Nothing starred, so all insights are selected</span>}
-      <button type="button" className="a2-link" onClick={onAll} data-testid="button-select-all">Select all</button>
-      <button type="button" className="a2-link" onClick={onClear} data-testid="button-clear">Clear</button>
       <button type="button" className="a2-btn sm outline" onClick={onCancel} data-testid="button-cancel-select">Cancel</button>
       <button type="button" className="a2-btn sm primary" disabled={picked.length === 0} onClick={onReview} data-testid="button-review-send">
         Review and send digest ({picked.length}) <Icon d={icons.arrowRight} small />
@@ -171,7 +165,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const starredSendable = sendable.filter((id) => store.starred.includes(id));
   const defaultPick = () => new Set(starredSendable.length ? starredSendable : sendable);
   useEffect(() => {
-    if (selectMode) setPicked(params.get("keep") === "1" ? new Set(store.digest.selection) : params.get("all") === "1" ? new Set(sendable) : defaultPick());
+    if (selectMode) setPicked(params.get("keep") === "1" ? new Set(store.digest.selection) : defaultPick());
   }, [selectMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => {
@@ -204,10 +198,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   return (
     <div className="ci-ws">
       {selecting ? (
-        <SelectStrip picked={pickedRows} total={allRows.length} starredCount={starredSendable.length}
-          onStarred={() => setPicked(new Set(starredSendable))}
-          onAll={() => setPicked(new Set(allRows.filter((r) => !r.held).map((r) => r.id)))}
-          onClear={() => setPicked(new Set())}
+        <SelectStrip picked={pickedRows} total={allRows.length}
           onCancel={() => guard(() => { nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (

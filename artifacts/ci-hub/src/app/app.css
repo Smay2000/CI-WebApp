@@ -517,5 +517,3 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-ws-itemwrap > .ci-star { position: absolute; top: 9px; right: 10px; }
 .ci-ws-itemwrap > .ci-ws-item { padding-right: 40px; }
 .ci-sel-hint { font-size: 12px; color: var(--a2-text-2); }
-.ci-strip-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--a2-navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.ci-strip-link:hover { color: #0E3560; }
