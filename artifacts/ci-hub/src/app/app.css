@@ -570,3 +570,4 @@ body { margin: 0; background: var(--a2-bg); }
 /* Tabs start where the sidebar ends: sidebar 232px = top bar padding 18 + brand 192 + gap 22. */
 .ci-topbar .ci-top-brand { flex: none; width: 192px; }
 .ci-rsm-table .ci-dash-tablehead { gap: 8px; }
+.ci-ws-item-off { cursor: default; opacity: 0.55; }

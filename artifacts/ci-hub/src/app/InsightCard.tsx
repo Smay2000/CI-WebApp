@@ -7,9 +7,7 @@ import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric }
 import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
 import { AppShell, Dropdown, Modal, useOutside } from "./Shell";
-import { LeadWorkspace } from "./Workspace";
-import { LibraryContent } from "./Library";
-import { DashboardContent } from "./Dashboard";
+import { LeadWorkspace, RsmWorkspace } from "./Workspace";
 
 const OLD = "came in at about [PRICE] per unit";
 
@@ -541,7 +539,11 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
             pos={`Insight ${idx + 1} of ${order.length}`} noNav={order.length < 2}
             onPrev={() => go(-1)} onNext={() => go(1)} onClose={pane.onClose}
             unsaved={isClips && stage === "applied"} onSave={store.saveEdit}
-            actions={<>
+            actions={isRsm ? (
+              <button type="button" className={`ci-head-btn${popOpen ? " on" : ""}`} onClick={() => setPopOpen((o) => !o)} data-testid="button-open-send">
+                <Icon d={icons.send} small />Send this insight
+              </button>
+            ) : <>
               <button type="button" className={`ci-head-btn${popOpen && panel === "edit" ? " on" : ""}`} onClick={() => (popOpen && panel === "edit" ? setPopOpen(false) : openPanel("edit"))} data-testid="button-edit-card">
                 <Icon d={icons.pencil} small />Edit
               </button>
@@ -550,16 +552,26 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
                 <Icon d={icons.send} small />{ins.status === "sent" ? "Sent" : "Send this insight"}
               </button>
             </>}
-            toast={toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
+            toast={isRsm && rsmSent ? (
+              <div className="a2-toast" role="status">
+                <span className="a2-toast-ic"><Icon d={icons.check} small /></span>
+                <span><b>Insight sent to {rsmSent} {rsmSent === 1 ? "person" : "people"}.</b> They get it by email with a link to this card.</span>
+              </div>
+            ) : toastNode} tags={tags} title={ins.cardTitle} meta={c.meta} metrics={metrics}
             notice={notice && stage === "held" && tab !== "signals" ? (
               <div className="ci-notice-wrap">{notice}<button type="button" className="ci-head-btn ci-notice-go" onClick={() => setTab("signals")} data-testid="button-show-price">Bring me to pricing mention</button></div>
             ) : notice}
           />
-          {popOpen && (
+          {popOpen && (isRsm ? (
+            <div className="ci-send-pop ci-rsm-send" role="dialog" aria-label="Send this insight">
+              <SendPanel ins={ins} onSend={rsmSend} sending={sending} autoFocus
+                suggested={["Sales rep, Milan", "Sales rep, Rome", "Key account manager, Lombardy"]} />
+            </div>
+          ) : (
             <div className="ci-send-pop" role="dialog" aria-label={panel === "edit" ? "Edit insight card" : "Send this insight"}>
               {side}
             </div>
-          )}
+          ))}
         </div>
         {tabbed}
       </div>
@@ -653,100 +665,11 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
   );
 }
 
-/* Regional sales manager card: the drawer's left edge can be dragged to widen or narrow it; dragging it almost to the right edge closes it.
-   The width is kept outside the component so it survives moving between insights. */
-const DRAWER_DEFAULT = 1060;
-const DRAWER_MIN = 520;
-const DRAWER_CLOSE = 300;
-let savedDrawerW = DRAWER_DEFAULT;
-
-function useDrawerResize(onClose: () => void) {
-  const [w, setW] = useState(savedDrawerW);
-  const [drag, setDrag] = useState<null | { closing: boolean }>(null);
-  const frame = () => {
-    const vw = window.innerWidth;
-    return { right: 0, max: vw - 200 };
-  };
-  const set = (n: number) => { const c = Math.max(DRAWER_MIN, Math.min(n, frame().max)); savedDrawerW = c; setW(c); };
-  const handle = (
-    <div className={`ci-curtain ci-drawer-curtain${drag ? " dragging" : ""}${drag?.closing ? " closing" : ""}`}
-      role="separator" aria-orientation="vertical" aria-label="Resize the insight card" aria-valuenow={Math.round(w)} tabIndex={0}
-      title="Drag to resize the card. Double-click to reset."
-      onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); setDrag({ closing: false }); }}
-      onPointerMove={(e) => {
-        if (!drag) return;
-        const { right } = frame();
-        const width = window.innerWidth - right - e.clientX;
-        const closing = width < DRAWER_CLOSE;
-        if (closing !== drag.closing) setDrag({ closing });
-        set(width);
-      }}
-      onPointerUp={() => { if (drag?.closing) onClose(); setDrag(null); }}
-      onPointerCancel={() => setDrag(null)}
-      onDoubleClick={() => set(DRAWER_DEFAULT)}
-      onKeyDown={(e) => {
-        const step = e.shiftKey ? 80 : 24;
-        if (e.key === "ArrowLeft") { e.preventDefault(); set(w + step); }
-        if (e.key === "ArrowRight") { e.preventDefault(); set(w - step); }
-      }}
-      data-testid="handle-curtain">
-      <span className="grip" aria-hidden="true"><i /><i /><i /></span>
-      {drag?.closing && <span className="ci-curtain-hint left">Release to close</span>}
-    </div>
-  );
-  return { width: w, handle, dragging: !!drag };
-}
-
+/* /insights/:id for the regional sales manager: the same split view as the CI Lead (list on the left, card on the right). */
 export function InsightCardPage({ id }: { id: string }) {
   const store = useStore();
-  const [, nav] = useLocation();
-  const search = useSearch();
   const ins = store.insights.find((i) => i.id === id);
-  const [pending, setPending] = useState<(() => void) | null>(null);
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
-
-  const guard = (fn: () => void) => {
-    if (store.hold === "applied") setPending(() => fn);
-    else fn();
-  };
-
-  const closeDrawer = () => guard(() => nav(rsmHome(store.role, search)));
-  const resize = useDrawerResize(closeDrawer);
-
   if (!ins) return <Redirect to="/insights" />;
   if (store.role !== "rsm") return <AppShell><LeadWorkspace selectedId={id} /></AppShell>;
-  return (
-    <>
-      <div className="ci-blur" aria-hidden="true">
-        <AppShell>
-          {store.role !== "rsm" ? <LibraryContent selectedId={id} /> : <DashboardContent selectedId={id} />}
-        </AppShell>
-      </div>
-      <div className={`ci-layer${resize.dragging ? " resizing" : ""}`}>
-        <div className="ci-scrim" onClick={closeDrawer} />
-        <aside className="ci-drawer ci-rsm-drawer" aria-label="Insight card" role="dialog" style={{ width: resize.width }}>
-          {resize.handle}
-          <CardBody key={id} ins={ins} autoSend={new URLSearchParams(search).get("send") === "1"} guard={guard} />
-        </aside>
-      </div>
-      {pending && (
-        <Modal>
-          <div className="a2-modal" role="dialog" aria-modal="true" aria-labelledby="ci-unsaved">
-            <h3 id="ci-unsaved">Save your edit before closing?</h3>
-            <p>You removed the competitor price from this insight. If you close without saving, the price comes back and the insight stays on hold.</p>
-            <div className="a2-modal-quote"><b>Signal 3</b> · "{OLD}" replaced with "{store.replacement}"</div>
-            <div className="a2-modal-acts">
-              <button type="button" className="a2-btn sm primary" onClick={() => { store.saveEdit(); const f = pending; setPending(null); f(); }} data-testid="button-save-close">Save and close</button>
-              <button type="button" className="a2-btn sm outline" onClick={() => { store.discardEdit(); const f = pending; setPending(null); f(); }} data-testid="button-discard">Discard edit</button>
-              <span className="a2-flex" />
-              <button type="button" className="a2-link plain" onClick={() => setPending(null)} data-testid="button-keep-editing">Keep editing</button>
-            </div>
-          </div>
-        </Modal>
-      )}
-    </>
-  );
+  return <AppShell><RsmWorkspace selectedId={id} /></AppShell>;
 }

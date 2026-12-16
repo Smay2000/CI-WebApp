@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
-import { useMarketInsights, useStore, type Insight } from "@/store/store";
+import { URGENCY_RANK, useMarketInsights, useStore, type Insight } from "@/store/store";
+import { inSelection, matchesDashFilter, readDashFilter, ROWS } from "./dashData";
 import { MARKETS, ORDER, SHORT } from "@/store/content";
 import { CardBody } from "./InsightCard";
 import { EXTRA_LIST_TEXT } from "@/store/moreInsights";
@@ -168,12 +169,12 @@ const CARD_CLOSE = 220;
 let savedListW = 330;
 
 /* Drag handle between the list and the card. Drag left to widen the card, right to narrow it; dragging it almost to the right edge closes the card. */
-function useCurtain(onClose: () => void, open: boolean) {
+function useCurtain(onClose: () => void, open: boolean, animateOnMount = false) {
   const panes = useRef<HTMLDivElement>(null);
   const [listW, setListW] = useState(savedListW);
   /* Opening a card from the full list: the card grows in from the right edge to its width. */
   const [opening, setOpening] = useState<null | "start" | "run">(null);
-  const wasOpen = useRef(open);
+  const wasOpen = useRef(animateOnMount ? false : open);
   useLayoutEffect(() => {
     const was = wasOpen.current;
     wasOpen.current = open;
@@ -182,7 +183,8 @@ function useCurtain(onClose: () => void, open: boolean) {
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => setOpening("run")); });
     const done = window.setTimeout(() => setOpening(null), 460);
-    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); clearTimeout(done); };
+    /* Restoring the previous value keeps the effect repeatable (React runs mount effects twice in development). */
+    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); clearTimeout(done); wasOpen.current = was; setOpening(null); };
   }, [open]);
   const [drag, setDrag] = useState<null | { closing: boolean }>(null);
   const total = () => panes.current?.getBoundingClientRect().width ?? 1200;
@@ -373,6 +375,66 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
             </div>
           </div>
         </Modal>
+      )}
+    </div>
+  );
+}
+
+/* Regional sales manager: the same split view as the CI Lead. The dashboard's insights on the left (same franchise, country,
+   competitor and sidebar filter), the card on the right. Read-only: no stars, no editing. Insights without a card are listed but inactive. */
+export function RsmWorkspace({ selectedId }: { selectedId: string }) {
+  const store = useStore();
+  const search = useSearch();
+  const [, nav] = useLocation();
+  const [q, setQ] = useState("");
+  const filter = readDashFilter(search);
+  const qs = filter === "all" ? "" : `?f=${filter}`;
+  const t = q.trim().toLowerCase();
+  const rows = ROWS.filter((r) => inSelection(store.dashSel, r)).filter(matchesDashFilter(filter))
+    .filter((r) => !t || `${r.competitor} ${r.title} ${r.sub}`.toLowerCase().includes(t))
+    .sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || ROWS.indexOf(a) - ROWS.indexOf(b));
+  const withCard = (id: string) => store.insights.find((i) => i.id === id);
+  const current = withCard(selectedId);
+  const order = rows.filter((r) => withCard(r.id)).map((r) => r.id);
+  if (current && !order.includes(current.id)) order.unshift(current.id);
+  const hrefFor = (id: string) => `/insights/${id}${qs}`;
+  const closeCard = () => nav(`/dashboard${qs}`);
+  const curtain = useCurtain(closeCard, !!current, true);
+  const title = filter === "new" ? "New insights" : filter === "urgent" ? "Urgent insights" : "All insights";
+  return (
+    <div ref={curtain.panes} className={`ci-ws-panes ci-rsm-panes${curtain.dragging ? " resizing" : ""}${curtain.opening ? " opening" : ""}`} style={current ? curtain.style : undefined}>
+      {current && curtain.handle}
+      <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
+        <div className="ci-ws-list-head">
+          <div className="ci-ws-list-title"><h1>{title}</h1><span>{rows.length} {rows.length === 1 ? "result" : "results"}</span></div>
+          <div className="ci-ws-search-row">
+            <label className="ci-ws-search">
+              <Icon d={icons.search} small />
+              <input type="search" placeholder="Search this list" aria-label="Search this list" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-list-search" />
+            </label>
+          </div>
+        </div>
+        <div className="ci-ws-items">
+          {rows.length === 0 && <div className="ci-empty"><b>No insights match</b><p>Try another search.</p></div>}
+          {rows.map((r) => {
+            const ins = withCard(r.id);
+            if (ins) return <ListItem key={r.id} i={ins} selected={r.id === selectedId} onOpen={() => nav(hrefFor(r.id))} starrable={false} />;
+            return (
+              <div key={r.id} className="ci-ws-item ci-ws-item-off" aria-disabled="true" title="No card for this insight yet" data-testid={`row-${r.id}`}>
+                <span className={`ci-ws-urg ${r.urgency.toLowerCase()}`}><i />{r.urgency === "High" ? "High urgency" : r.urgency}</span>
+                <b>{r.competitor}: {r.title}</b>
+                <span className="ci-ws-sub">{r.sub}</span>
+                <span className="ci-ws-meta">{r.strength} · no card yet</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      {current && (
+        <section className="ci-ws-card" aria-label="Insight card">
+          <CardBody key={current.id} ins={current} autoSend={new URLSearchParams(search).get("send") === "1"} guard={(fn) => fn()}
+            pane={{ order, hrefFor, onClose: closeCard }} />
+        </section>
       )}
     </div>
   );
