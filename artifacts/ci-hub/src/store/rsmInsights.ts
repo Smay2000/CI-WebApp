@@ -1,6 +1,6 @@
 import type { Lane } from "@/a2/_shared/Drawer";
 import { ROWS, countryName, type DashRow } from "@/app/dashData";
-import { CONTENT, type CardContent, type Sig } from "./content";
+import { CONTENT, ORDER, type CardContent, type Sig } from "./content";
 import type { Insight } from "./store";
 
 /* Cards for the regional sales manager dashboard rows that have no CI Lead card. Built from the row itself so every
@@ -151,7 +151,9 @@ function build(r: DashRow): { ins: Insight; content: CardContent } {
   return { ins, content };
 }
 
-export const RSM_EXTRA: Insight[] = ROWS.filter((r) => !CONTENT[r.id]).map((r) => {
+/* Rows the CI Lead has no insight for. Checked against the CI Lead's list, not CONTENT, because CONTENT already holds
+   these cards when this module is re-run by a hot reload (which used to leave the list empty). */
+export const RSM_EXTRA: Insight[] = ROWS.filter((r) => !ORDER.includes(r.id)).map((r) => {
   const { ins, content } = build(r);
   CONTENT[r.id] = content;
   return ins;
