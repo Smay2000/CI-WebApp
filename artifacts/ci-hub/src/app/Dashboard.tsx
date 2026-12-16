@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
-import { URGENCY_RANK, useStore } from "@/store/store";
+import { useStore } from "@/store/store";
 import { Dropdown } from "./Shell";
 import { StrengthCell } from "./Library";
 import { ExportDialog } from "./ExportDialog";
-import { COUNTRY_NAMES, countryName, DEFAULT_SEL, inSelection, matchesDashFilter, readDashFilter, ROWS, type DashRow, type DashSel } from "./dashData";
+import { COUNTRY_NAMES, countryName, DASH_SORT_OPTIONS, DASH_SORTS, DEFAULT_SEL, inSelection, matchesDashFilter, readDashFilter, ROWS, type DashRow, type DashSel, type DashSort } from "./dashData";
 
 /* Regional sales manager (Italy · ETM) dashboard. Layout, wording and numbers follow wireframe A2 · 7 (settled layout).
    Every insight opens a card. Hovering a bar's number lists the insights behind it. */
@@ -50,30 +50,12 @@ function Bars({ title, rows, tone, scope, onOpen }: { title: string; rows: [stri
 
 const PAGE = 6;
 
-/* Sort orders for the dashboard table. "Priority" is the order the CI team set. */
-type DashSort = "priority" | "urgency" | "strength" | "competitor";
-const STRENGTH_RANK: Record<string, number> = { Strong: 0, Moderate: 1, Weak: 2 };
-const byRows = (a: DashRow, b: DashRow) => ROWS.indexOf(a) - ROWS.indexOf(b);
-const DASH_SORTS: Record<DashSort, (a: DashRow, b: DashRow) => number> = {
-  priority: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
-  urgency: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || byRows(a, b),
-  strength: (a, b) => (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
-  competitor: (a, b) => a.competitor.localeCompare(b.competitor) || byRows(a, b),
-};
-const DASH_SORT_OPTIONS: { value: DashSort; label: string }[] = [
-  { value: "priority", label: "Priority" },
-  { value: "urgency", label: "Urgency, high first" },
-  { value: "strength", label: "Strength, strongest first" },
-  { value: "competitor", label: "Competitor, A to Z" },
-];
-
 export function DashboardContent({ selectedId }: { selectedId?: string }) {
   const [, nav] = useLocation();
   const search = useSearch();
-  const { dashSel: sel, setDashSel, insights } = useStore();
+  const { dashSel: sel, setDashSel, insights, dashSort: sort, setDashSort: setSort } = useStore();
   const [q, setQ] = useState("");
   const [more, setMore] = useState(false);
-  const [sort, setSort] = useState<DashSort>("priority");
   const [exporting, setExporting] = useState(false);
   const filter = readDashFilter(search);
   const set = (p: Partial<DashSel>) => { setDashSel({ ...sel, ...p }); setMore(false); };

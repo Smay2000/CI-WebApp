@@ -1,5 +1,7 @@
 import type { Urgency } from "@/a2/_shared/data";
 
+const URGENCY_RANK: Record<Urgency, number> = { High: 0, Medium: 1, Low: 2 };
+
 /* Demo insights behind the dashboard. The default selection (ETM, Italy, all competitors) gives the wireframe numbers:
    12 insights; Olympus 5, Micro-Tech 4, Cook Medical 2, STERIS 1; supply 4, launch 3, tender 3, training 2. */
 export interface DashRow { id: string; competitor: string; title: string; sub: string; theme: string; franchise: string; countries: string[]; urgency: Urgency; strength: string; opens?: boolean; isNew?: boolean }
@@ -63,3 +65,21 @@ export function readDashFilter(search: string): DashFilter {
   /* The dashboard lands on New; All insights is ?f=all. */
   return f === "all" ? "all" : "new";
 }
+
+/* Sort orders for the dashboard table. "Priority" is the order the CI team set. */
+export type DashSort = "priority" | "urgency" | "strength" | "competitor";
+const STRENGTH_RANK: Record<string, number> = { Strong: 0, Moderate: 1, Weak: 2 };
+const byRows = (a: DashRow, b: DashRow) => ROWS.indexOf(a) - ROWS.indexOf(b);
+export const DASH_SORTS: Record<DashSort, (a: DashRow, b: DashRow) => number> = {
+  priority: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
+  urgency: (a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || byRows(a, b),
+  strength: (a, b) => (STRENGTH_RANK[a.strength] ?? 3) - (STRENGTH_RANK[b.strength] ?? 3) || URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || byRows(a, b),
+  competitor: (a, b) => a.competitor.localeCompare(b.competitor) || byRows(a, b),
+};
+export const DASH_SORT_OPTIONS: { value: DashSort; label: string }[] = [
+  { value: "priority", label: "Priority" },
+  { value: "urgency", label: "Urgency, high first" },
+  { value: "strength", label: "Strength, strongest first" },
+  { value: "competitor", label: "Competitor, A to Z" },
+];
+

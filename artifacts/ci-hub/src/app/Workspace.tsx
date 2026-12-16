@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { URGENCY_RANK, useMarketInsights, useStore, type Insight } from "@/store/store";
-import { inSelection, matchesDashFilter, readDashFilter, ROWS } from "./dashData";
+import { COUNTRY_NAMES, countryName, DASH_SORT_OPTIONS, DASH_SORTS, inSelection, matchesDashFilter, readDashFilter, ROWS, type DashSort } from "./dashData";
 import { MARKETS, ORDER, SHORT } from "@/store/content";
 import { CardBody } from "./InsightCard";
 import { EXTRA_LIST_TEXT } from "@/store/moreInsights";
@@ -400,12 +400,19 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
   const search = useSearch();
   const [, nav] = useLocation();
   const [q, setQ] = useState("");
+  const [urg, setUrg] = useState("");
+  const [str, setStr] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const sel = store.dashSel;
   const filter = readDashFilter(search);
   const qs = filter === "new" ? "" : `?f=${filter}`;
   const t = q.trim().toLowerCase();
-  const rows = ROWS.filter((r) => inSelection(store.dashSel, r)).filter(matchesDashFilter(filter))
+  const rows = ROWS.filter((r) => inSelection(sel, r)).filter(matchesDashFilter(filter))
+    .filter((r) => (!urg || r.urgency === urg) && (!str || r.strength === str))
     .filter((r) => !t || `${r.competitor} ${r.title} ${r.sub}`.toLowerCase().includes(t))
-    .sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || ROWS.indexOf(a) - ROWS.indexOf(b));
+    .sort(DASH_SORTS[store.dashSort]);
+  const uniq = (xs: string[]) => Array.from(new Set(xs));
+  const setSel = (k: "fr" | "country" | "comp") => (v: string) => store.setDashSel({ ...sel, [k]: v });
   const withCard = (id: string) => store.insights.find((i) => i.id === id);
   const current = withCard(selectedId);
   const order = rows.filter((r) => withCard(r.id)).map((r) => r.id);
@@ -425,10 +432,41 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
               <Icon d={icons.search} small />
               <input type="search" placeholder="Search this list" aria-label="Search this list" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-list-search" />
             </label>
+            {/* Franchise, country and competitor are the dashboard's own filters, so they stay in step with the dashboard. */}
+            <FiltersButton
+              groups={[
+                { key: "competitor", title: "Competitor", value: sel.comp, onChange: setSel("comp"), options: uniq(ROWS.map((r) => r.competitor)).map((c) => ({ value: c, label: c })) },
+                { key: "country", title: "Country", value: sel.country, onChange: setSel("country"), options: COUNTRY_NAMES.map(([c]) => ({ value: c, label: countryName(c) })) },
+                { key: "franchise", title: "Franchise", value: sel.fr, onChange: setSel("fr"), options: uniq(ROWS.map((r) => r.franchise)).map((c) => ({ value: c, label: c })) },
+                { key: "urgency", title: "Urgency", value: urg, onChange: setUrg, options: ["High", "Medium", "Low"].map((v) => ({ value: v, label: v })) },
+                { key: "strength", title: "Strength of evidence", value: str, onChange: setStr, options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v })) },
+              ]}
+            />
+            <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={store.dashSort} onChange={(v) => store.setDashSort(v as DashSort)}
+              label={<><Icon d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" small />Sort</>}
+              options={DASH_SORT_OPTIONS} testId="dropdown-sort" />
+            <button type="button" className="a2-dd ci-sort-dd" onClick={() => setExporting(true)} title="Export this view" aria-label="Export this view" data-testid="button-export">
+              <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" small />{current ? null : "Export"}
+            </button>
           </div>
         </div>
+        {exporting && (
+          <ExportDialog
+            scope={{ chips: [sel.fr || "All franchises", sel.country ? countryName(sel.country) : "All countries", sel.comp || "All competitors", title, urg && `${urg} urgency`, str && `${str} evidence`].filter(Boolean) as string[],
+              rows: rows.map((r) => withCard(r.id)).filter((i): i is Insight => !!i) }}
+            link={window.location.href}
+            onClose={() => setExporting(false)}
+            onChangeFilters={() => setExporting(false)}
+          />
+        )}
         <div className="ci-ws-items">
-          {rows.length === 0 && <div className="ci-empty"><b>No insights match</b><p>Try another search.</p></div>}
+          {rows.length === 0 && (
+            <div className="ci-empty">
+              <b>No insights match</b>
+              <p>Try another search or clear the filters.</p>
+              <button type="button" className="a2-btn sm outline" onClick={() => { setQ(""); setUrg(""); setStr(""); store.setDashSel({ fr: "", country: "", comp: "" }); }} data-testid="button-reset-filters">Clear filters</button>
+            </div>
+          )}
           {rows.map((r) => {
             const ins = withCard(r.id);
             if (ins) return <ListItem key={r.id} i={ins} selected={r.id === selectedId} onOpen={() => nav(hrefFor(r.id))} starrable={false} />;

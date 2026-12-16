@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { type InsightRowData, type Urgency } from "@/a2/_shared/data";
 import { ALL_ROWS, CONTENT, type Sig } from "./content";
 import { EXTRA_BULLETS } from "./moreInsights";
-import { DEFAULT_SEL, type DashSel } from "@/app/dashData";
+import { DEFAULT_SEL, type DashSel, type DashSort } from "@/app/dashData";
 
 export type Status = "new" | "open" | "sent" | "held";
 export type HoldStage = "held" | "applied" | "saved" | "public";
@@ -98,6 +98,9 @@ interface Store {
   digest: DigestState;
   dashSel: DashSel;
   setDashSel: (s: DashSel) => void;
+  /* Regional sales manager sort, shared by the dashboard table and the list beside an open card. */
+  dashSort: DashSort;
+  setDashSort: (s: DashSort) => void;
   setSelection: (ids: string[]) => void;
   starred: string[];
   toggleStar: (id: string) => void;
@@ -115,6 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [insights, setInsights] = useState<Insight[]>(seed);
   const [market, setMarket] = useState("All EMEA");
   const [dashSel, setDashSel] = useState<DashSel>(DEFAULT_SEL);
+  const [dashSort, setDashSort] = useState<DashSort>("priority");
   /* Landing on New: every new insight that can be sent starts starred, so the digest is ready as is. */
   const [starred, setStarred] = useState<string[]>(() => seed().filter((i) => i.status === "new").map((i) => i.id));
   const [role, setRole] = useState<Role | null>("ci-lead");
@@ -184,6 +188,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     digest,
     dashSel,
     setDashSel,
+    dashSort,
+    setDashSort,
     setSelection: (ids) => setDigestState((d) => ({ ...d, selection: ids })),
     starred: starred ?? [],
     setStarred: (ids) => setStarred(ids),
