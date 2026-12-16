@@ -8,34 +8,58 @@ import { ExportDialog } from "./ExportDialog";
 
 type TabId = "all" | "new" | "hold" | "sent";
 
-function Header({ urgentMode, urgent, fresh }: { urgentMode: boolean; urgent: number; fresh: number }) {
+function Header({ urgentMode, urgent }: { urgentMode: boolean; urgent: number }) {
   const [, nav] = useLocation();
+  const { insights, digest } = useStore();
+  const held = insights.filter((i) => i.held);
   return (
-    <section className="a2-dark-header" aria-label="Insights Library summary">
+    <section className="a2-dark-header" aria-label="Weekly digest">
       <HeaderTools />
-      <p className="a2-eyebrow">INSIGHTS LIBRARY</p>
-      <h1>All Insights</h1>
-      <p className="a2-header-sub">
-        Field reports and online research on the same topic are linked into one insight, then ranked by how urgent it is and how strong the evidence is.
-      </p>
-      <div className="a2-summary-strip">
+      <p className="a2-eyebrow">WEEKLY DIGEST</p>
+      <h1>Review and send the Week 50 digest</h1>
+      <p className="a2-header-sub">The digest is drafted from this week's insights. Check it, then send it to the field teams.</p>
+      <div className="a2-summary-strip ci-digest-strip">
         <div className="a2-summary-ai ci-no-ai-line">
-          <span className="a2-ai-chip">AI summary</span>
+          <span className="a2-ai-chip">AI summary of the digest</span>
           <p>Two competitors have supply problems we can act on, and Micro-Tech has launched against Endo-SPONGE.</p>
         </div>
-        <div className={`a2-kpi urgent ci-kpi-toggle${urgentMode ? " on" : ""}`} role="button" tabIndex={0} aria-pressed={urgentMode}
-          onClick={() => nav(urgentMode ? "/insights" : "/insights?view=urgent")}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nav(urgentMode ? "/insights" : "/insights?view=urgent"); } }}
-          data-testid="kpi-urgent">
-          <b data-testid="text-urgent-count">{urgent}</b>
-          {urgentMode ? (
-            <span className="a2-kpi-link" data-testid="button-hide-urgent">Close urgent view ×</span>
-          ) : (
-            <span className="a2-kpi-link" data-testid="button-review-urgent">Review urgent →</span>
+        <div className="ci-strip-col">
+          <p className="ci-strip-h">Before you send</p>
+          <div className="ci-check-row high">
+            <span className="ci-check-ic" aria-hidden="true">!</span>
+            <b>{urgent} urgent {urgent === 1 ? "insight" : "insights"}</b>
+            <button type="button" className="ci-strip-btn" onClick={() => nav(urgentMode ? "/insights" : "/insights?view=urgent")} data-testid="button-review-urgent">
+              {urgentMode ? "Close" : "Review"}
+            </button>
+          </div>
+          {held.length > 0 && (
+            <div className="ci-check-row medium">
+              <span className="ci-check-ic" aria-hidden="true">!</span>
+              <b>{held.length} {held.length === 1 ? "insight" : "insights"} on hold</b>
+              <button type="button" className="ci-strip-btn" onClick={() => nav(`/insights/${held[0].id}`)} data-testid="button-review-hold">Review</button>
+            </div>
           )}
         </div>
-        <div className="a2-kpi new"><b>{fresh}</b><span>new</span></div>
-        <div className="a2-kpi"><b>1</b><span>sent in the 2 Dec digest</span></div>
+        <div className="ci-strip-col">
+          {digest.scheduled ? (
+            <>
+              <p className="ci-strip-send">Scheduled for {digest.when.replace(" · ", ", ")}</p>
+              <small className="ci-strip-sub">By email, to the field teams</small>
+              <div className="ci-strip-acts">
+                <button type="button" className="a2-btn sm white" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest →</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="ci-strip-send">Send by {digest.when.replace(" · ", ", ")}</p>
+              <small className="ci-strip-sub">By email, to the field teams</small>
+              <div className="ci-strip-acts">
+                <button type="button" className="a2-btn sm ghost-dark" onClick={() => nav("/insights?view=select")} data-testid="button-personalise">Personalise selection</button>
+                <button type="button" className="a2-btn sm white" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and send digest →</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -72,37 +96,6 @@ function groupsOf(rows: Insight[], _compact = false): [string, string, Insight[]
   if (week.length) out.push(["This week", `${week.length} ${week.length === 1 ? "insight" : "insights"}`, week]);
   if (watch.length) out.push(["All other insights", `${watch.length} ${watch.length === 1 ? "insight" : "insights"}`, watch]);
   return out;
-}
-
-function DigestBar() {
-  const { digest } = useStore();
-  const all = useStore().insights;
-  const [, nav] = useLocation();
-  const fresh = all.filter((i) => i.status === "new").length;
-  if (digest.scheduled) {
-    return (
-      <footer className="a2-digest-bar" aria-label="Week 50 digest">
-        <span className="a2-digest-icon" aria-hidden="true"><Icon d={icons.check} /></span>
-        <div>
-          <b>Week 50 digest scheduled</b>
-          <small>Goes out {digest.when.replace(" · ", " at ")} · {digest.selection.length} insights · 52 recipients</small>
-        </div>
-        <div className="a2-digest-actions">
-          <button type="button" className="a2-btn white" onClick={() => nav("/digest/scheduled")} data-testid="button-view-digest">View digest →</button>
-        </div>
-      </footer>
-    );
-  }
-  return (
-    <footer className="a2-digest-bar" aria-label="Week 50 digest">
-      <span className="a2-digest-icon" aria-hidden="true"><Icon d={icons.send} /></span>
-      <div><b>Week 50 digest</b><small>6 insights ready · {fresh} new this week</small></div>
-      <div className="a2-digest-actions">
-        <button type="button" className="a2-btn ghost-dark" onClick={() => nav("/insights?view=select")} data-testid="button-personalise"><Icon d={icons.sliders} small />Personalise selection</button>
-        <button type="button" className="a2-btn white" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and send digest →</button>
-      </div>
-    </footer>
-  );
 }
 
 interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
@@ -222,7 +215,6 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
     t === "all" ? true : t === "new" ? i.status === "new" : t === "hold" ? !!i.held : i.status === "sent";
   const rows = byDropdowns.filter(tabFilter(tab));
   const urgentRows = all.filter((i) => i.urgency === "High" && i.status !== "sent");
-  const freshCount = all.filter((i) => i.status === "new").length;
   const reset = () => { setTab("all"); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
 
   const open = (id: string) => nav(`/insights/${id}`);
@@ -401,7 +393,7 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
 
   return (
     <>
-      <Header urgentMode={view === "urgent"} urgent={urgentRows.length} fresh={freshCount} />
+      <Header urgentMode={view === "urgent"} urgent={urgentRows.length} />
       <main className="a2-body">
         {(view === "default" || view === "split") && filters}
         {exporting && (
@@ -446,7 +438,11 @@ export function LibraryContent({ selectedId }: { selectedId?: string }) {
             </div>
           </footer>
         ) : isRsm ? null : (
-          <DigestBar />
+          <div className="ci-prev-digest">
+            <button type="button" className="a2-btn outline" onClick={() => nav("/digest/previous")} data-testid="button-previous-digest">
+              <Icon d={icons.send} small />Previous digest
+            </button>
+          </div>
         )}
       </main>
     </>

@@ -281,3 +281,39 @@ export function ScheduledPage() {
     </>
   );
 }
+
+export function PreviousDigestPage() {
+  const { insights } = useStore();
+  const [, nav] = useLocation();
+  const sent = insights.filter((i) => i.sentAt === "2 Dec digest");
+  const rows: [string, string][] = [
+    ["To", GROUPS],
+    ["Contained", `${sent.length} ${sent.length === 1 ? "insight" : "insights"}: ${sent.map((i) => SHORT[i.id]).join(" · ")}`],
+    ["Sent by", "CI Lead, 2 Dec"],
+  ];
+  return (
+    <>
+      <div className="a2-digest-page-head">
+        <Link href="/insights" className="a2-back-link"><Icon d={icons.arrowLeft} small />Insights Library</Link>
+        <div className="a2-digest-title-row">
+          <div><h1>Previous digest</h1><p>Sent on 2 Dec to 52 recipients.</p></div>
+        </div>
+      </div>
+      <main className="a2-body" style={{ paddingTop: 8 }}>
+        <section className="a2-done-card" aria-label="Previous digest">
+          <dl className="a2-facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><b>{v}</b></dd></div>)}</dl>
+          <h3 className="a2-next-h">Insights in this digest</h3>
+          {sent.map((i) => (
+            <div key={i.id} className="ci-prev-icard">
+              <ICard i={i} />
+              <button type="button" className="a2-btn sm outline" onClick={() => nav(`/insights/${i.id}`)} data-testid={`button-view-${i.id}`}>View</button>
+            </div>
+          ))}
+          <div style={{ display: "flex", justifyContent: "center", marginTop: 22 }}>
+            <button type="button" className="a2-btn primary" onClick={() => nav("/insights")} data-testid="button-back-library">Back to Insights Library <Icon d={icons.arrowRight} small /></button>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}

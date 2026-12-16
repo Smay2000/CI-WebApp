@@ -43,7 +43,7 @@ export const INSIGHTS: InsightRowData[] = [
   },
   {
     id: "microtech-evt",
-    group: "week",
+    group: "watching",
     competitor: "Micro-Tech",
     title: "EVT system launched at ESGE, aimed at Endo-SPONGE",
     category: "Product launch",
@@ -56,7 +56,7 @@ export const INSIGHTS: InsightRowData[] = [
   },
   {
     id: "microtech-clips",
-    group: "week",
+    group: "watching",
     competitor: "Micro-Tech",
     title: "low-cost clip range pushed in UK tenders",
     category: "Tender activity",
@@ -70,7 +70,7 @@ export const INSIGHTS: InsightRowData[] = [
   },
   {
     id: "olympus-duodenoscope",
-    group: "week",
+    group: "watching",
     competitor: "Olympus",
     title: "image drop-out complaints on a duodenoscope",
     category: "Quality complaint",

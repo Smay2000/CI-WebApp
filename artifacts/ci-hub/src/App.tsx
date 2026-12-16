@@ -5,7 +5,7 @@ import { StoreProvider, useStore } from '@/store/store';
 import { AppShell, LoginPage } from '@/app/Shell';
 import { LibraryContent } from '@/app/Library';
 import { InsightCardPage } from '@/app/InsightCard';
-import { DigestPage, ScheduledPage } from '@/app/Digest';
+import { DigestPage, PreviousDigestPage, ScheduledPage } from '@/app/Digest';
 import { NotFoundPage } from '@/app/Pages';
 import { ORDER } from '@/store/content';
 import { AllInsightsContent, DashboardContent } from '@/app/Dashboard';
@@ -35,6 +35,7 @@ function Router() {
           {(p) => ORDER.includes(p.id) ? <InsightCardPage id={p.id} /> : <AppShell><NotFoundPage /></AppShell>}
         </Route>
         <Route path="/digest">{lead ? <AppShell><DigestPage /></AppShell> : <Redirect to="/insights" />}</Route>
+        <Route path="/digest/previous"><AppShell><PreviousDigestPage /></AppShell></Route>
         <Route path="/digest/scheduled">{lead ? <AppShell><ScheduledPage /></AppShell> : <Redirect to="/insights" />}</Route>
         <Route path="/dashboard"><Redirect to="/insights" /></Route>
         <Route path="/landscape"><Redirect to="/insights" /></Route>

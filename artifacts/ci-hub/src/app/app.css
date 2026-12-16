@@ -338,3 +338,28 @@ body { margin: 0; background: var(--a2-bg); }
 .a2-btn.review { background: var(--a2-medium); border-color: var(--a2-medium); color: #FFFFFF; }
 .a2-btn.review:hover { background: #9A5A0C; border-color: #9A5A0C; }
 .ci-dash-chip.ci-dash-dd { cursor: pointer; }
+
+/* Library header: weekly digest strip (AI summary | before you send | send) */
+.a2-summary-strip.ci-digest-strip { grid-template-columns: minmax(0, 1fr) 230px 390px; }
+.ci-strip-col { padding: 14px 18px; border-left: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.ci-strip-h { font-size: 12px; color: var(--a2-text-on-dark-2); }
+.ci-check-row { display: flex; align-items: center; gap: 8px; }
+.ci-check-row b { font-size: 13px; font-weight: 500; flex: 1; }
+.ci-check-row.high b { color: var(--a2-high-on-dark); }
+.ci-check-row.medium b { color: #F5B547; }
+.ci-check-ic { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #FFFFFF; flex: none; }
+.ci-check-row.high .ci-check-ic { background: var(--a2-high-on-dark); }
+.ci-check-row.medium .ci-check-ic { background: #F5B547; color: #3A2500; }
+.ci-strip-btn { height: 24px; padding: 0 10px; border-radius: var(--a2-r-sm); border: 1px solid rgba(255, 255, 255, 0.36); background: transparent; color: #FFFFFF; font-size: 11.5px; cursor: pointer; }
+.ci-check-row.high .ci-strip-btn { border-color: rgba(255, 140, 140, 0.55); color: var(--a2-high-on-dark); }
+.ci-check-row.medium .ci-strip-btn { border-color: rgba(245, 181, 71, 0.55); color: #F5B547; }
+.ci-strip-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.ci-strip-send { font-size: 14px; font-weight: 600; color: #FFFFFF; }
+.ci-strip-sub { font-size: 12px; color: var(--a2-text-on-dark-2); margin-top: -6px; }
+.ci-strip-acts { display: flex; gap: 8px; margin-top: 4px; }
+.ci-strip-acts .a2-btn { white-space: nowrap; }
+
+/* Bottom of the library: link to the previous digest */
+.ci-prev-digest { display: flex; justify-content: flex-start; margin-top: auto; padding-top: 4px; }
+.ci-prev-icard { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.ci-prev-icard > :first-child { flex: 1; }
