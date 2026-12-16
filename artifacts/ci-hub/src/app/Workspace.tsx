@@ -277,6 +277,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const currentId = selectedId;
   const current = store.insights.find((i) => i.id === currentId);
   const guard = (fn: () => void) => { if (store.hold === "applied") setPending(() => fn); else fn(); };
+  /* Counts in the filter menus: insights in the current view (New, All, ...) with that value. */
+  const inList = all.filter(matchesFilter(filter));
   const competitors = Array.from(new Set(store.insights.map((i) => i.competitor)));
   const franchises = Array.from(new Set(store.insights.map((i) => i.franchise)));
   const clear = () => { setQ(""); setComp(""); setCountry(""); setFr(""); setUrg(""); setStr(""); };
@@ -317,12 +319,16 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
               </label>
               <FiltersButton
                 groups={[
-                  { key: "competitor", title: "Competitor", value: comp, onChange: setComp, options: competitors.map((c) => ({ value: c, label: c })) },
-                  { key: "country", title: "Country", value: country, onChange: setCountry,
-                    options: MARKETS.map(([c, n]) => ({ value: c, label: n, count: all.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => o.count > 0) },
-                  { key: "franchise", title: "Franchise", value: fr, onChange: setFr, options: franchises.map((c) => ({ value: c, label: c })) },
-                  { key: "urgency", title: "Urgency", value: urg, onChange: setUrg, options: ["High", "Medium", "Low"].map((v) => ({ value: v, label: v })) },
-                  { key: "strength", title: "Strength of evidence", value: str, onChange: setStr, options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v })) },
+                  { key: "competitor", title: "Competitor", allLabel: "All competitors", value: comp, onChange: setComp,
+                    options: competitors.map((c) => ({ value: c, label: c, count: inList.filter((i) => i.competitor === c).length })) },
+                  { key: "country", title: "Country", allLabel: "All countries", value: country, onChange: setCountry,
+                    options: MARKETS.map(([c, n]) => ({ value: c, label: n, count: inList.filter((i) => i.markets.split(", ").includes(c)).length })).filter((o) => o.count > 0) },
+                  { key: "franchise", title: "Franchise", allLabel: "All franchises", value: fr, onChange: setFr,
+                    options: franchises.map((c) => ({ value: c, label: c, count: inList.filter((i) => i.franchise === c).length })) },
+                  { key: "urgency", title: "Urgency", allLabel: "Any urgency", value: urg, onChange: setUrg,
+                    options: ["High", "Medium", "Low"].map((v) => ({ value: v, label: v, count: inList.filter((i) => i.urgency === v).length })) },
+                  { key: "strength", title: "Strength", allLabel: "Any strength", value: str, onChange: setStr,
+                    options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v, count: inList.filter((i) => i.strength === v).length })) },
                 ]}
               />
               <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={sort} onChange={(v) => setSort(v as SortKey)}
@@ -412,6 +418,7 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
     .filter((r) => !t || `${r.competitor} ${r.title} ${r.sub}`.toLowerCase().includes(t))
     .sort(DASH_SORTS[store.dashSort]);
   const uniq = (xs: string[]) => Array.from(new Set(xs));
+  const inView = ROWS.filter(matchesDashFilter(filter));
   const setSel = (k: "fr" | "country" | "comp") => (v: string) => store.setDashSel({ ...sel, [k]: v });
   const withCard = (id: string) => store.insights.find((i) => i.id === id);
   const current = withCard(selectedId);
@@ -435,11 +442,16 @@ export function RsmWorkspace({ selectedId }: { selectedId: string }) {
             {/* Franchise, country and competitor are the dashboard's own filters, so they stay in step with the dashboard. */}
             <FiltersButton
               groups={[
-                { key: "competitor", title: "Competitor", value: sel.comp, onChange: setSel("comp"), options: uniq(ROWS.map((r) => r.competitor)).map((c) => ({ value: c, label: c })) },
-                { key: "country", title: "Country", value: sel.country, onChange: setSel("country"), options: COUNTRY_NAMES.map(([c]) => ({ value: c, label: countryName(c) })) },
-                { key: "franchise", title: "Franchise", value: sel.fr, onChange: setSel("fr"), options: uniq(ROWS.map((r) => r.franchise)).map((c) => ({ value: c, label: c })) },
-                { key: "urgency", title: "Urgency", value: urg, onChange: setUrg, options: ["High", "Medium", "Low"].map((v) => ({ value: v, label: v })) },
-                { key: "strength", title: "Strength of evidence", value: str, onChange: setStr, options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v })) },
+                { key: "competitor", title: "Competitor", allLabel: "All competitors", value: sel.comp, onChange: setSel("comp"),
+                  options: uniq(ROWS.map((r) => r.competitor)).map((c) => ({ value: c, label: c, count: inView.filter((r) => r.competitor === c).length })) },
+                { key: "country", title: "Country", allLabel: "All countries", value: sel.country, onChange: setSel("country"),
+                  options: COUNTRY_NAMES.map(([c]) => ({ value: c, label: countryName(c), count: inView.filter((r) => r.countries.includes(c)).length })) },
+                { key: "franchise", title: "Franchise", allLabel: "All franchises", value: sel.fr, onChange: setSel("fr"),
+                  options: uniq(ROWS.map((r) => r.franchise)).map((c) => ({ value: c, label: c, count: inView.filter((r) => r.franchise === c).length })) },
+                { key: "urgency", title: "Urgency", allLabel: "Any urgency", value: urg, onChange: setUrg,
+                  options: ["High", "Medium", "Low"].map((v) => ({ value: v, label: v, count: inView.filter((r) => r.urgency === v).length })) },
+                { key: "strength", title: "Strength", allLabel: "Any strength", value: str, onChange: setStr,
+                  options: ["Strong", "Moderate", "Weak"].map((v) => ({ value: v, label: v, count: inView.filter((r) => r.strength === v).length })) },
               ]}
             />
             <Dropdown className="a2-dd ci-sort-dd" heading="Sort by" right value={store.dashSort} onChange={(v) => store.setDashSort(v as DashSort)}

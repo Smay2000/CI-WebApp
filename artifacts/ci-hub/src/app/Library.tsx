@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
 import { useMarketInsights, useStore, type Insight } from "@/store/store";
 import { CONTENT, MARKETS, SHORT, WHY_NOW } from "@/store/content";
-import { HeaderTools, Modal, marketLabel, useOutside, type Opt } from "./Shell";
+import { Dropdown, HeaderTools, Modal, marketLabel, useOutside, type Opt } from "./Shell";
 import { ExportDialog } from "./ExportDialog";
 
 type TabId = "all" | "new" | "hold" | "sent";
@@ -97,7 +97,7 @@ function groupsOf(rows: Insight[], _compact = false): [string, string, Insight[]
   return out;
 }
 
-export interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[] }
+export interface FilterGroup { key: string; title: string; value: string; onChange: (v: string) => void; options: Opt[]; allLabel?: string }
 
 /* One "Filters" button that holds the competitor, country, franchise, urgency and strength filters. */
 export function FiltersButton({ groups }: { groups: FilterGroup[] }) {
@@ -107,21 +107,18 @@ export function FiltersButton({ groups }: { groups: FilterGroup[] }) {
   return (
     <div className="ci-dd-wrap" ref={ref}>
       <button type="button" className={`a2-dd${active ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="button-filters">
-        <Icon d={icons.sliders} small />Filters
+        <Icon d={icons.sliders} small />Filters{active > 0 && <span className="ci-filter-count">{active}</span>}
       </button>
       {open && (
+        /* One labelled selector per filter, the same "Name: value" pattern as the regional sales manager dashboard. */
         <div className="ci-menu ci-filter-pop" role="dialog" aria-label="Filters">
+          <p className="ci-menu-h">Show me</p>
           {groups.map((g) => (
-            <div key={g.key} className="ci-filter-group">
-              <p className="ci-menu-h">{g.title}</p>
-              <div className="ci-filter-chips">
-                <button type="button" className={!g.value ? "on" : ""} onClick={() => g.onChange("")} data-testid={`filter-${g.key}-all`}>All</button>
-                {g.options.map((o) => (
-                  <button key={o.value} type="button" className={g.value === o.value ? "on" : ""} onClick={() => g.onChange(g.value === o.value ? "" : o.value)} data-testid={`filter-${g.key}-${o.value}`}>
-                    {o.label}
-                  </button>
-                ))}
-              </div>
+            <div key={g.key} className="ci-filter-row">
+              <span>{g.title}</span>
+              <Dropdown className="a2-dd ci-dash-chip ci-filter-dd" heading={g.title} allLabel={g.allLabel ?? "All"} value={g.value} onChange={g.onChange} right
+                label={<b>{g.options.find((o) => o.value === g.value)?.label ?? g.allLabel ?? "All"}</b>}
+                options={g.options} testId={`filter-${g.key}`} />
             </div>
           ))}
           <div className="ci-filter-foot">
