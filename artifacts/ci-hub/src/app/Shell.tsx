@@ -259,7 +259,7 @@ function LeadShell({ children }: { children: ReactNode }) {
   const search = useSearch();
   const { insights } = useStore();
   const onLibrary = loc.startsWith("/insights") && new URLSearchParams(search).get("view") !== "select";
-  const filter = new URLSearchParams(search).get("f") ?? "all";
+  const filter = new URLSearchParams(search).get("f") ?? "new";
   const counts: Record<string, number> = {
     all: insights.length,
     new: insights.filter((i) => i.status === "new").length,
@@ -273,14 +273,14 @@ function LeadShell({ children }: { children: ReactNode }) {
     return !!i && (f === "new" ? i.status === "new" : f === "urgent" ? i.urgency === "High" && i.status !== "sent" : f === "hold" ? !!i.held : true);
   };
   const hrefFor = (f: string) => {
-    const qs = f === "all" ? "" : `?f=${f}`;
+    const qs = f === "new" ? "" : `?f=${f}`;
     if (!openId) return `/insights${qs}`;
     const id = inSection(f, openId) ? openId : ORDER.find((x) => inSection(f, x));
     return id ? `/insights/${id}${qs}` : `/insights${qs}`;
   };
   const items: [string, string, string][] = [
-    ["all", "All insights", icons.library],
     ["new", "New", icons.spark],
+    ["all", "All insights", icons.library],
     ["urgent", "Urgent insights", icons.flag],
     ["hold", "Compliance review", icons.check],
   ];

@@ -12,8 +12,8 @@ import { Dropdown, Modal } from "./Shell";
 export type ListFilter = "all" | "new" | "urgent" | "hold";
 
 export const LIST_FILTERS: [ListFilter, string][] = [
+  ["new", "New insights"],
   ["all", "All insights"],
-  ["new", "New"],
   ["urgent", "Urgent insights"],
   ["hold", "Compliance review"],
 ];
@@ -28,7 +28,8 @@ export function matchesFilter(f: ListFilter) {
 
 export function readFilter(search: string): ListFilter {
   const f = new URLSearchParams(search).get("f");
-  return f === "new" || f === "urgent" || f === "hold" ? f : "all";
+  /* The landing page is New; All insights is the second section. */
+  return f === "all" || f === "urgent" || f === "hold" ? f : "new";
 }
 
 /* Short title and subtitle for each insight in the list. */
@@ -44,7 +45,7 @@ const LIST_TEXT: Record<string, [string, string]> = {
 /* Review and send digest goes straight to the digest: the starred insights if any, otherwise every insight that can be sent. */
 function DigestStrip({ onReview }: { onReview: () => void }) {
   const { digest, starred, insights } = useStore();
-  const starCount = starred.filter((id) => insights.some((i) => i.id === id && !i.held)).length;
+  const starCount = starred.filter((id) => insights.some((i) => i.id === id && !i.held && i.status === "new")).length;
   const [, nav] = useLocation();
   return (
     <div className="ci-ws-digest">
@@ -134,7 +135,7 @@ function urgencyLine(i: Insight) {
   return i.held ? `${base} · on compliance hold` : base;
 }
 
-function ListItem({ i, selected, onOpen, pick }: { i: Insight; selected: boolean; onOpen: () => void; pick?: { on: boolean; toggle: () => void } }) {
+function ListItem({ i, selected, onOpen, pick, starrable }: { i: Insight; selected: boolean; onOpen: () => void; pick?: { on: boolean; toggle: () => void }; starrable: boolean }) {
   const [title, sub] = LIST_TEXT[i.id] ?? [`${i.competitor}: ${i.title}`, i.category];
   const signals = i.signalsText.split(" · ")[0];
   const meta = [i.markets, signals, i.strength, i.status === "sent" ? "Sent" : ""].filter(Boolean).join(" · ");
@@ -146,7 +147,7 @@ function ListItem({ i, selected, onOpen, pick }: { i: Insight; selected: boolean
       <span className="ci-ws-meta">{meta}</span>
     </button>
   );
-  const star = <StarButton id={i.id} label={title} />;
+  const star = starrable ? <StarButton id={i.id} label={title} /> : null;
   if (!pick) return <div className="ci-ws-itemwrap">{item}{star}</div>;
   return (
     <div className={`ci-ws-pickrow ci-ws-itemwrap${selected ? " on" : ""}${pick.on ? " picked" : ""}`}>
@@ -178,7 +179,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(store.digest.selection));
   const selectMode = params.get("view") === "select";
   /* Entering selection: starred insights if any, otherwise everything that can be sent. "keep" (from the digest page) reopens the saved choice. */
-  const sendable = ORDER.filter((id) => store.insights.some((i) => i.id === id && !i.held));
+  /* The digest is chosen from the New page: starred new insights, or all new ones if none are starred. */
+  const sendable = ORDER.filter((id) => store.insights.some((i) => i.id === id && !i.held && i.status === "new"));
   const starredSendable = sendable.filter((id) => store.starred.includes(id));
   const defaultPick = () => new Set(starredSendable.length ? starredSendable : sendable);
   useEffect(() => {
@@ -197,7 +199,8 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
 
   const selecting = params.get("view") === "select";
 
-  const qs = selecting ? "?view=select" : filter === "all" ? "" : `?f=${filter}`;
+  const qs = selecting ? "?view=select" : filter === "new" ? "" : `?f=${filter}`;
+  const onNew = filter === "new" && !selecting;
   const hrefFor = (id: string) => `/insights/${id}${qs}`;
   const currentId = selectedId;
   const current = store.insights.find((i) => i.id === currentId);
@@ -219,7 +222,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
           onCancel={() => guard(() => { nav(current ? `/insights/${current.id}` : "/insights"); })}
           onReview={() => guard(() => { store.setSelection(pickedRows.map((r) => r.id)); nav("/digest"); })} />
       ) : (
-        <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
+        onNew && <DigestStrip onReview={() => guard(() => { store.setSelection(Array.from(defaultPick())); nav("/digest"); })} />
       )}
       <div className="ci-ws-panes">
         <section className={`ci-ws-list${current ? "" : " full"}`} aria-label="Insights list">
@@ -253,13 +256,13 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                 <button type="button" className="a2-btn sm outline" onClick={clear} data-testid="button-reset-filters">Clear filters</button>
               </div>
             )}
-            {current && rows.length > 0 && <div className="ci-ws-starbar"><StarAll rows={rows} /></div>}
+            {onNew && current && rows.length > 0 && <div className="ci-ws-starbar"><StarAll rows={rows} /></div>}
             {current
-              ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)}
+              ? rows.map((i) => <ListItem key={i.id} i={i} selected={i.id === currentId} onOpen={() => open(i.id)} starrable={onNew}
                 pick={selecting ? { on: picked.has(i.id), toggle: () => toggle(i.id) } : undefined} />)
               : rows.length > 0 && (
                 <div className="ci-ws-table">
-                  <div className={`a2-thead${selecting ? " check" : ""}`}>{selecting && <span />}<span className="ci-th-star"><StarAll rows={rows} /><span>INSIGHT</span></span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
+                  <div className={`a2-thead${selecting ? " check" : ""}`}>{selecting && <span />}<span className="ci-th-star">{onNew && <StarAll rows={rows} />}<span>INSIGHT</span></span><span>URGENCY</span><span>STRENGTH OF EVIDENCE</span><span /></div>
                   {rows.map((row) => (
                     <div key={row.id} className={`a2-row ci-ws-trow${row.held ? " held" : ""}${selecting ? " check" : ""}${selecting && picked.has(row.id) ? " picked" : ""}`}
                       onClick={() => (selecting ? !row.held && toggle(row.id) : open(row.id))} data-testid={`row-${row.id}`}>
@@ -268,7 +271,7 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                           title={row.held ? "Can be added once the pricing mention has been reviewed" : undefined}
                           aria-label={`Include ${row.competitor}: ${row.title} in the digest`} data-testid={`check-${row.id}`} />
                       )}
-                      <div className="ci-title-cell"><StarButton id={row.id} label={`${row.competitor}: ${row.title}`} /><div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div></div>
+                      <div className="ci-title-cell">{onNew && <StarButton id={row.id} label={`${row.competitor}: ${row.title}`} />}<div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div></div>
                       <UrgencyLabel urgency={row.urgency} />
                       <StrengthCell strength={row.strength} />
                       <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>
