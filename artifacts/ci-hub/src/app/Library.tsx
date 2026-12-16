@@ -51,11 +51,10 @@ function Header({ urgentMode, urgent }: { urgentMode: boolean; urgent: number })
             </>
           ) : (
             <>
-              <p className="ci-strip-send">Send by {digest.when.replace(" · ", ", ")}</p>
-              <small className="ci-strip-sub">By email, to the field teams</small>
+              <p className="ci-strip-send">Weekly Digest</p>
               <div className="ci-strip-acts">
-                <button type="button" className="a2-btn sm ghost-dark" onClick={() => nav("/insights?view=select")} data-testid="button-personalise">Personalise selection</button>
-                <button type="button" className="a2-btn sm white" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and send digest →</button>
+                <button type="button" className="a2-btn ghost-dark" onClick={() => nav("/insights?view=select")} data-testid="button-personalise">Personalise Selection</button>
+                <button type="button" className="a2-btn white" onClick={() => nav("/digest")} data-testid="button-review-digest">Review and Send <Icon d={icons.arrowRight} small /></button>
               </div>
             </>
           )}
