@@ -49,7 +49,8 @@ export const COUNTRY_NAMES: [string, string][] = [["IT", "Italy"], ["ES", "Spain
 export const countryName = (c: string) => COUNTRY_NAMES.find(([k]) => k === c)?.[1] ?? c;
 
 export interface DashSel { fr: string; country: string; comp: string }
-export const DEFAULT_SEL: DashSel = { fr: "ETM", country: "IT", comp: "" };
+/* The dashboard opens with no filters: every franchise, country and competitor. */
+export const DEFAULT_SEL: DashSel = { fr: "", country: "", comp: "" };
 export type DashFilter = "all" | "new" | "urgent";
 
 export const inSelection = (s: DashSel, r: DashRow, skip?: keyof DashSel) =>

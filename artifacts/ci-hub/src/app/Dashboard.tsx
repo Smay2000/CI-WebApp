@@ -134,7 +134,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
           <div className="ci-empty">
             <b>No insights match</b>
             <p>Try another search, franchise, country or competitor.</p>
-            <button type="button" className="a2-btn sm outline" onClick={() => { setDashSel(DEFAULT_SEL); setQ(""); }} data-testid="button-dash-reset">Back to ETM, Italy</button>
+            <button type="button" className="a2-btn sm outline" onClick={() => { setDashSel(DEFAULT_SEL); setQ(""); }} data-testid="button-dash-reset">Clear filters</button>
           </div>
         )}
         {shown.map((r) => (
