@@ -325,29 +325,30 @@ function RsmShell({ children }: { children: ReactNode }) {
   const onDash = loc.startsWith("/dashboard") || loc.startsWith("/insights");
   const filter = readDashFilter(search);
   const picked = ROWS.filter((r) => inSelection(dashSel, r));
+  /* Same order as the CI Lead: All Insights first, New Insights is the landing view. */
   const items: [string, string, string][] = [
-    ["new", "New Insights", icons.spark],
     ["all", "All Insights", icons.library],
+    ["new", "New Insights", icons.spark],
   ];
   return (
     <div className="ci-frame">
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
-          <nav className="ci-top-tabs" aria-label="Insight views">
-            {items.map(([f, label, d]) => (
-              <Link key={f} href={f === "new" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
-                {label}
-                <em className={f === "urgent" ? "urgent" : ""}>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
-              </Link>
-            ))}
-          </nav>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/dashboard" className="on" data-testid="side-dashboard"><Icon d={icons.landscape} small /><span>Your Dashboard</span></Link>
+              <Link href="/dashboard" className="ci-side-parent" data-testid="side-dashboard"><Icon d={icons.landscape} small /><span>Your Dashboard</span></Link>
+              {/* The dashboard's views sit under it as sub-categories, as in the CI Lead sidebar. */}
+              <div className="ci-side-sub" role="group" aria-label="Insight views">
+                {items.map(([f, label]) => (
+                  <Link key={f} href={f === "new" ? "/dashboard" : `/dashboard?f=${f}`} className={onDash && filter === f ? "on" : ""} aria-current={onDash && filter === f ? "page" : undefined} data-testid={`nav-${f}`}>
+                    <span>{label}</span><em>{picked.filter(matchesDashFilter(f as "all" | "new" | "urgent")).length}</em>
+                  </Link>
+                ))}
+              </div>
             </nav>
             <span className="a2-flex" />
             <UserMenu />
