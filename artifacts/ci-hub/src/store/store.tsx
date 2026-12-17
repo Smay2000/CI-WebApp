@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { type InsightRowData, type Urgency } from "@/a2/_shared/data";
 import { ALL_ROWS, CONTENT, type Sig } from "./content";
 import { EXTRA_BULLETS } from "./moreInsights";
+import { OVERVIEW } from "./overview";
 import { DEFAULT_SEL, type DashSel, type DashSort } from "@/app/dashData";
 
 export type Status = "new" | "open" | "sent" | "held";
@@ -13,6 +14,8 @@ export interface Insight extends InsightRowData {
   isNew: boolean;
   cardTitle: string;
   summary: string;
+  /* Suggested action, shown under the summary on the card. */
+  action: string;
   franchise: string;
   history: [string, string][];
   sentToday: boolean;
@@ -54,7 +57,8 @@ const seed = (): Insight[] =>
       status: r.held ? "held" : r.tag === "Sent" ? "sent" : c.isNew ? "new" : "open",
       isNew: c.isNew,
       cardTitle: c.cardTitle,
-      summary: c.summary,
+      summary: OVERVIEW[r.id]?.summary ?? c.summary,
+      action: OVERVIEW[r.id]?.action ?? "",
       franchise: c.franchise,
       history: c.history,
       sentToday: false,
@@ -94,7 +98,7 @@ interface Store {
   send: (id: string, recipients: string[], message: string) => void;
   undoSend: (id: string) => void;
   resend: (id: string, recipients: string[], message: string) => void;
-  update: (id: string, patch: Partial<Pick<Insight, "cardTitle" | "summary" | "urgency" | "strength" | "category" | "markets" | "signals">>) => void;
+  update: (id: string, patch: Partial<Pick<Insight, "cardTitle" | "summary" | "action" | "urgency" | "strength" | "category" | "markets" | "signals">>) => void;
   digest: DigestState;
   dashSel: DashSel;
   setDashSel: (s: DashSel) => void;

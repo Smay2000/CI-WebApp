@@ -606,3 +606,9 @@ body { margin: 0; background: var(--a2-bg); }
 .ci-menu .ci-filter-row .ci-filter-dd.on { border-color: var(--a2-navy); background: #E8F1FA; color: var(--a2-navy); }
 .ci-filter-row .ci-menu { min-width: 100%; max-height: 280px; overflow: auto; z-index: 45; }
 .a2-dd .ci-filter-count { margin-left: 2px; }
+/* CI Lead sidebar: the Insights Library views nested under it as sub-categories. */
+.ci-side-nav a.ci-side-parent { color: #FFFFFF; font-weight: 600; }
+.ci-side-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.ci-side-nav .ci-side-sub a { height: 32px; padding: 0 10px; font-size: 12.5px; }
+.ci-side-nav .ci-side-sub a.on { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-weight: 600; box-shadow: inset 2px 0 0 var(--a2-cyan, #00C1DE); }
+.ci-side-sub em { padding: 0 6px; min-width: 20px; height: 18px; line-height: 18px; text-align: center; border-radius: 9px; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.1); }

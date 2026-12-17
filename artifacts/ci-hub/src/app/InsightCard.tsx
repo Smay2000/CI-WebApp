@@ -181,6 +181,7 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
   const { update } = useStore();
   const [title, setTitle] = useState(ins.cardTitle);
   const [summary, setSummary] = useState(ins.summary);
+  const [action, setAction] = useState(ins.action);
   const [urgency, setUrgency] = useState<Urgency>(ins.urgency);
   const [strength, setStrength] = useState<Strength>(ins.strength);
   const [category, setCategory] = useState(ins.category);
@@ -190,15 +191,17 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
   const removed = original.length - sigs.length;
   const setSigText = (n: number, text: string) => setSigs((l) => l.map((x) => (x.n === n ? { ...x, text } : x)));
   const isPrice = (t: string) => /[€$£]\s?\d|\d+\s?(eur|euro|gbp)/i.test(t);
-  const priceLike = isPrice(title + summary + sigs.filter((x) => x.text !== "__CLIPS3__").map((x) => x.text).join(" "));
+  const priceLike = isPrice(title + summary + action + sigs.filter((x) => x.text !== "__CLIPS3__").map((x) => x.text).join(" "));
   const emptySig = sigs.some((x) => !x.text.trim());
   return (
     <section className="ci-subpanel ci-edit-panel" aria-label="Edit insight card">
       <h3>Edit insight card<button type="button" className="ci-x" aria-label="Close" onClick={onClose}><Icon d={icons.close} small /></button></h3>
       <label className="a2-field-label" htmlFor="ci-et">Title</label>
       <textarea id="ci-et" className="a2-textarea" style={{ height: 64 }} value={title} onChange={(e) => setTitle(e.target.value)} data-testid="input-edit-title" />
-      <label className="a2-field-label" htmlFor="ci-es">Summary · what it means</label>
-      <textarea id="ci-es" className="a2-textarea" value={summary} onChange={(e) => setSummary(e.target.value)} data-testid="input-edit-summary" />
+      <label className="a2-field-label" htmlFor="ci-es">Insight summary</label>
+      <textarea id="ci-es" className="a2-textarea" style={{ height: 110 }} value={summary} onChange={(e) => setSummary(e.target.value)} data-testid="input-edit-summary" />
+      <label className="a2-field-label" htmlFor="ci-ea">Suggested action</label>
+      <textarea id="ci-ea" className="a2-textarea" style={{ height: 96 }} value={action} onChange={(e) => setAction(e.target.value)} data-testid="input-edit-action" />
       <p className="a2-field-label">Urgency</p>
       <div className="ci-seg-sm">
         {(["High", "Medium", "Low"] as Urgency[]).map((u) => (
@@ -244,7 +247,7 @@ function EditPanel({ ins, onClose }: { ins: Insight; onClose: () => void }) {
       {priceLike && <p className="a2-locked" style={{ marginTop: 10 }}><Icon d={icons.flag} small />This looks like a price. Use [PRICE] instead.</p>}
       <div className="ci-acts">
         <button type="button" className="a2-btn sm primary" disabled={!title.trim() || priceLike || emptySig || sigs.length === 0}
-          onClick={() => { update(ins.id, { cardTitle: title.trim(), summary, urgency, strength, category, markets, signals: sigs }); onClose(); }} data-testid="button-save-card">Save changes</button>
+          onClick={() => { update(ins.id, { cardTitle: title.trim(), summary, action, urgency, strength, category, markets, signals: sigs }); onClose(); }} data-testid="button-save-card">Save changes</button>
         <span className="a2-flex" />
         <button type="button" className="a2-link plain" onClick={onClose}>Cancel</button>
       </div>
@@ -504,8 +507,12 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
           <div className="ci-pane-body">
             {tab === "overview" ? (
               <>
-                <div className="a2-sec-head"><span>What this means</span></div>
+                <div className="a2-sec-head"><span>Insight summary</span></div>
                 <p className="ci-means">{ins.summary}</p>
+                {ins.action && <>
+                  <div className="a2-sec-head" style={{ marginTop: 20 }}><span>Suggested action</span></div>
+                  <p className="ci-means" data-testid="text-action">{ins.action}</p>
+                </>}
                 <div style={{ marginTop: 20 }}>
                   <PictureSection meta={c.pictureMeta}
                     chart={<ConvergenceChart lanes={c.lanes} start={c.start} end={c.end} ticks={c.ticks} nodeLabel={ins.strength} month={c.month} />}

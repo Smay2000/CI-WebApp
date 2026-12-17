@@ -83,10 +83,10 @@ function LeftRail() {
           {newCount > 0 && <span className="a2-nav-badge">{newCount}</span>}
         </Link>
         <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-landscape">
-          <Icon d={icons.landscape} /><span>Landscape</span>
+          <Icon d={icons.landscape} /><span>Competitive Landscape</span>
         </span>
         <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-health">
-          <Icon d={icons.health} /><span>Health dashboard</span>
+          <Icon d={icons.health} /><span>Competitive Health</span>
         </span>
       </nav>
       )}
@@ -289,19 +289,20 @@ function LeadShell({ children }: { children: ReactNode }) {
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
-          <nav className="ci-top-tabs" aria-label="Insight views">
-            {items.map(([f, label, d]) => (
-              <Link key={f} href={hrefFor(f)} className={onLibrary && filter === f ? "on" : ""} data-testid={`nav-${f}`}>
-                {label}<em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
-              </Link>
-            ))}
-          </nav>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/insights" className="on" data-testid="side-library"><Icon d={icons.library} small /><span>Insights Library</span></Link>
+              <Link href="/insights" className="ci-side-parent" data-testid="side-library"><Icon d={icons.library} small /><span>Insights Library</span></Link>
+              {/* The library's views sit under it as sub-categories, like a shop's category menu. */}
+              <div className="ci-side-sub" role="group" aria-label="Insight views">
+                {items.map(([f, label]) => (
+                  <Link key={f} href={hrefFor(f)} className={onLibrary && filter === f ? "on" : ""} aria-current={onLibrary && filter === f ? "page" : undefined} data-testid={`nav-${f}`}>
+                    <span>{label}</span><em className={f === "urgent" ? "urgent" : ""}>{counts[f]}</em>
+                  </Link>
+                ))}
+              </div>
               <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Competitive Landscape</span></span>
               <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Competitive Health</span></span>
             </nav>

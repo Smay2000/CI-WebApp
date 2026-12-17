@@ -91,11 +91,11 @@ export function LeftRail({ active = "library" }: { active?: "library" | "landsca
         </button>
         <button type="button" className={`a2-nav-item${active === "landscape" ? " active" : ""}`}>
           <Icon d={icons.landscape} />
-          <span>Landscape</span>
+          <span>Competitive Landscape</span>
         </button>
         <button type="button" className={`a2-nav-item${active === "health" ? " active" : ""}`}>
           <Icon d={icons.health} />
-          <span>Health dashboard</span>
+          <span>Competitive Health</span>
         </button>
       </nav>
 

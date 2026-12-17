@@ -1,6 +1,7 @@
 import type { Lane } from "@/a2/_shared/Drawer";
 import { ROWS, countryName, type DashRow } from "@/app/dashData";
 import { CONTENT, ORDER, type CardContent, type Sig } from "./content";
+import { OVERVIEW } from "./overview";
 import type { Insight } from "./store";
 
 /* Cards for the regional sales manager dashboard rows that have no CI Lead card. Built from the row itself so every
@@ -145,7 +146,8 @@ function build(r: DashRow): { ins: Insight; content: CardContent } {
   const ins: Insight = {
     id: r.id, group: r.isNew ? "week" : "watching", competitor: r.competitor, title: r.title, category, markets: r.countries.join(", "),
     urgency: r.urgency, strength: r.strength as Insight["strength"], signalsText, actionLabel: "View",
-    status: r.isNew ? "new" : "open", isNew: !!r.isNew, cardTitle: content.cardTitle, summary, franchise: r.franchise,
+    status: r.isNew ? "new" : "open", isNew: !!r.isNew, cardTitle: content.cardTitle,
+    summary: OVERVIEW[r.id]?.summary ?? summary, action: OVERVIEW[r.id]?.action ?? "", franchise: r.franchise,
     history: content.history, sentToday: false, recipients: [], sentMessage: "", signals,
   };
   return { ins, content };
