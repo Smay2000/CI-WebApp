@@ -127,7 +127,7 @@ export function DashboardContent({ selectedId }: { selectedId?: string }) {
             </div>
             <UrgencyLabel urgency={r.urgency} />
             <StrengthCell strength={r.strength} />
-            <button type="button" className="a2-btn sm outline" onClick={() => open(r.id)} data-testid={`button-open-${r.id}`}>View</button>
+            <button type="button" className="ci-row-go" aria-label={`View ${r.title}`} onClick={(e) => { e.stopPropagation(); open(r.id); }} data-testid={`button-open-${r.id}`}><Icon d={icons.right} /></button>
           </div>
         ))}
         {!t && rows.length > PAGE && (

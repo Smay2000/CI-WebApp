@@ -138,7 +138,7 @@ export function StrengthCell({ strength }: { strength: string }) {
     <div className="a2-str ci-str">
       <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
         {[0, 1, 2].map((i) => (
-          <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1" fill="#14487E" opacity={i < level ? 1 : 0.2} />
+          <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1.5" fill="#00737B" opacity={i < level ? 1 : 0.18} />
         ))}
       </svg>
       <b>{strength}</b>

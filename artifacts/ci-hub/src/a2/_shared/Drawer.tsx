@@ -86,7 +86,7 @@ export function ConvergenceChart({ lanes, start, end, ticks, nodeLabel, month = 
   const xForDay = (d: number) => 156 + ((d - start) / (end - start)) * 334;
   return (
     <svg className="a2-chart-svg" viewBox={`0 0 650 ${height}`} role="img" aria-label={`Signals from ${lanes.map((l) => l.label).join(", ")} converging into 1 insight`}>
-      <g stroke="#E2E8F0" strokeWidth="1">
+      <g stroke="#E6E2DA" strokeWidth="1">
         {laneYs.map((y, i) => <line key={i} x1="138" y1={y} x2="532" y2={y} />)}
       </g>
       {lanes.map((lane, i) => (
@@ -109,16 +109,16 @@ export function ConvergenceChart({ lanes, start, end, ticks, nodeLabel, month = 
       {lanes.flatMap((lane, i) =>
         lane.days.map((d, j) =>
           lane.kind === "field" ? (
-            <circle key={`${lane.label}-d-${j}`} cx={xForDay(d)} cy={laneYs[i]} r="4.2" fill="#14487E" />
+            <circle key={`${lane.label}-d-${j}`} cx={xForDay(d)} cy={laneYs[i]} r="4.2" fill="#0A2A52" />
           ) : (
-            <circle key={`${lane.label}-d-${j}`} cx={xForDay(d)} cy={laneYs[i]} r="4.2" fill="#FFFFFF" stroke="#00C1DE" strokeWidth="2" />
+            <circle key={`${lane.label}-d-${j}`} cx={xForDay(d)} cy={laneYs[i]} r="4.2" fill="#FFFFFF" stroke="#00A3AD" strokeWidth="2" />
           ),
         ),
       )}
-      <circle cx={node.x} cy={node.y} r="22" fill="#FFFFFF" stroke="#14487E" strokeWidth="2" />
-      <circle cx={node.x} cy={node.y} r="14" fill="none" stroke="#14487E" strokeWidth="1.8" opacity="0.75" />
-      <circle cx={node.x} cy={node.y} r="7" fill="none" stroke="#14487E" strokeWidth="1.8" />
-      <circle cx={node.x} cy={node.y} r="2.5" fill="#14487E" />
+      <circle cx={node.x} cy={node.y} r="22" fill="#FFFFFF" stroke="#0A2A52" strokeWidth="2" />
+      <circle cx={node.x} cy={node.y} r="14" fill="none" stroke="#0A2A52" strokeWidth="1.8" opacity="0.75" />
+      <circle cx={node.x} cy={node.y} r="7" fill="none" stroke="#0A2A52" strokeWidth="1.8" />
+      <circle cx={node.x} cy={node.y} r="2.5" fill="#0A2A52" />
       <text x={node.x} y={node.y + 38} textAnchor="middle" fill="#0F172A" fontSize="13" fontWeight="600">1 insight</text>
       <text x={node.x} y={node.y + 53} textAnchor="middle" fill="#64748B" fontSize="11">{nodeLabel}</text>
     </svg>

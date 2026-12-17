@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocation, useSearch } from "wouter";
-import { Icon, icons, UrgencyLabel } from "@/a2/_shared/Shell";
+import { Icon, icons, solarNav, UrgencyLabel } from "@/a2/_shared/Shell";
 import { URGENCY_RANK, useMarketInsights, useStore, type Insight } from "@/store/store";
 import { COUNTRY_NAMES, countryName, DASH_SORT_OPTIONS, DASH_SORTS, inSelection, matchesDashFilter, readDashFilter, ROWS, type DashSort } from "./dashData";
 import { MARKETS, ORDER, SHORT } from "@/store/content";
@@ -54,7 +54,7 @@ function DigestStrip({ onReview }: { onReview: () => void }) {
   const [, nav] = useLocation();
   return (
     <div className="ci-ws-digest">
-      <Icon d={icons.send} small />
+      <Icon d={solarNav.sendNav} />
       {digest.scheduled ? (
         <span><b>Week 50 digest scheduled</b> · goes out {digest.when.replace(" · ", " at ")}</span>
       ) : (
@@ -367,9 +367,11 @@ export function LeadWorkspace({ selectedId }: { selectedId?: string }) {
                       <div className="ci-title-cell">{!selecting && <StarButton id={row.id} label={`${row.competitor}: ${row.title}`} />}<div><RowTitle row={row} /><p className="a2-row-sub">{row.category} · {row.markets}</p></div></div>
                       <UrgencyLabel urgency={row.urgency} />
                       <StrengthCell strength={row.strength} />
-                      <button type="button" className={`a2-btn sm ${row.held ? "review" : "outline"}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>
-                        {row.held ? "Review" : "View"}
-                      </button>
+                      {row.held ? (
+                        <button type="button" className="a2-btn sm review" onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}>Review</button>
+                      ) : (
+                        <button type="button" className="ci-row-go" aria-label={`View ${row.title}`} onClick={(e) => { e.stopPropagation(); open(row.id); }} data-testid={`button-open-${row.id}`}><Icon d={icons.right} /></button>
+                      )}
                     </div>
                   ))}
                 </div>

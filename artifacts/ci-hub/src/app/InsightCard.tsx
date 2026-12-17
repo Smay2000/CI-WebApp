@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { Redirect, useLocation, useSearch } from "wouter";
 import type { Strength, Urgency } from "@/a2/_shared/data";
-import { Icon, icons, StrengthRings } from "@/a2/_shared/Shell";
+import { Icon, icons, solarNav, StrengthRings } from "@/a2/_shared/Shell";
 import { ConvergenceChart, HoldNotice, LockedSend, PictureSection, type Metric } from "@/a2/_shared/Drawer";
 import { DEFAULT_NEW, useStore, type Insight } from "@/store/store";
 import { CONTENT, ORDER, type Sig } from "@/store/content";
@@ -24,7 +24,7 @@ function LevelBars({ level, color }: { level: number; color: string }) {
   return (
     <svg className="ci-level-bars" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
       {[0, 1, 2].map((i) => (
-        <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1"
+        <rect key={i} x={1 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1.5"
           fill={color} opacity={i < level ? 1 : 0.25} />
       ))}
     </svg>
@@ -61,7 +61,7 @@ function Head({
             <small>{m.label}</small>
             <div className={`a2-metric-val${m.tone ? ` ${m.tone}` : ""}`}>
               {m.label === "Urgency" && <LevelBars level={m.value === "High" ? 3 : m.value === "Medium" ? 2 : 1} color={m.tone === "high" ? "#FF7875" : m.tone === "medium" ? "#F5B041" : "#94A3B8"} />}
-              {m.label === "Strength" && <LevelBars level={m.value === "Strong" ? 3 : m.value === "Moderate" ? 2 : 1} color="#4CE0F5" />}
+              {m.label === "Strength" && <LevelBars level={m.value === "Strong" ? 3 : m.value === "Moderate" ? 2 : 1} color="#7FE3E9" />}
               {m.value}
             </div>
             <p>{m.note}</p>
@@ -510,8 +510,13 @@ export function CardBody({ ins, autoSend, guard, pane }: { ins: Insight; autoSen
                 <div className="a2-sec-head"><span>Insight summary</span></div>
                 <p className="ci-means">{ins.summary}</p>
                 {ins.action && <>
-                  <div className="a2-sec-head" style={{ marginTop: 20 }}><span>Suggested action</span></div>
-                  <p className="ci-means" data-testid="text-action">{ins.action}</p>
+                  <div className="ci-action">
+                    <Icon d={solarNav.checkNav} />
+                    <div>
+                      <div className="a2-sec-head"><span>Suggested action</span></div>
+                      <p className="ci-means" data-testid="text-action">{ins.action}</p>
+                    </div>
+                  </div>
                 </>}
                 <div style={{ marginTop: 20 }}>
                   <PictureSection meta={c.pictureMeta}

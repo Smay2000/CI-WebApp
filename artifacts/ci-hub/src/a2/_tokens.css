@@ -3,44 +3,44 @@
 
 :root {
   /* Brand palette */
-  --a2-navy: #14487E;
-  --a2-navy-hover: #0F3A66;
-  --a2-navy-deep: #091B33;
-  --a2-navy-rail: #091A30;
-  --a2-purple: #8B2FD6;
-  --a2-purple-soft: #F3E8FF;
-  --a2-purple-text: #7A24C2;
-  --a2-cyan: #00C1DE;
-  --a2-cyan-soft: #E0F7FA;
-  --a2-cyan-text: #007E94;
+  --a2-navy: #0B2545;
+  --a2-navy-hover: #071A33;
+  --a2-navy-deep: #071426;
+  --a2-navy-rail: #0A1A30;
+  --a2-purple: #00A3AD;
+  --a2-purple-soft: #E3F3F2;
+  --a2-purple-text: #00737B;
+  --a2-cyan: #00A3AD;
+  --a2-cyan-soft: #E3F3F2;
+  --a2-cyan-text: #00737B;
 
   /* Surfaces */
-  --a2-bg: #F3F6FA;
+  --a2-bg: #F6F4EF;
   --a2-surface: #FFFFFF;
-  --a2-surface-subtle: #F8FAFC;
-  --a2-surface-tint: #EDF3FA;
-  --a2-border: #E2E8F0;
-  --a2-border-strong: #CBD5E1;
+  --a2-surface-subtle: #FAF9F6;
+  --a2-surface-tint: #F1EEE8;
+  --a2-border: #E6E2DA;
+  --a2-border-strong: #D5D0C6;
 
   /* Text */
-  --a2-text-1: #0F172A;
-  --a2-text-2: #475569;
-  --a2-text-3: #64748B;
+  --a2-text-1: #101C2E;
+  --a2-text-2: #4A5565;
+  --a2-text-3: #737C89;
   --a2-text-on-dark-1: #FFFFFF;
-  --a2-text-on-dark-2: #C8D9EC;
-  --a2-text-on-dark-3: #90ABC7;
+  --a2-text-on-dark-2: #C2CEDD;
+  --a2-text-on-dark-3: #8A9BB2;
 
   /* Semantic — urgency & compliance */
-  --a2-high: #D9383A;
-  --a2-high-on-dark: #FF7875;
-  --a2-high-soft: #FEF2F2;
-  --a2-medium: #B4690E;
-  --a2-medium-dot: #D97706;
-  --a2-medium-on-dark: #F5B041;
-  --a2-hold-bg: #FEF5DF;
-  --a2-hold-border: #E7C36A;
-  --a2-low: #64748B;
-  --a2-low-dot: #94A3B8;
+  --a2-high: #BE3B2E;
+  --a2-high-on-dark: #FFA79B;
+  --a2-high-soft: #FBEEEC;
+  --a2-medium: #9C5D10;
+  --a2-medium-dot: #C27A1A;
+  --a2-medium-on-dark: #F3C067;
+  --a2-hold-bg: #FBF1DA;
+  --a2-hold-border: #EBD39A;
+  --a2-low: #737C89;
+  --a2-low-dot: #A3AAB4;
 
   /* Semantic — success */
   --a2-success: #15803D;
@@ -48,15 +48,12 @@
   --a2-success-soft: #E8F7EE;
   --a2-success-border: #BBE7CC;
 
-  /* Dark header gradient (the only gradient in the system) */
-  --a2-header-bg:
-    radial-gradient(620px 320px at 88% 12%, rgba(0, 193, 222, 0.28), transparent 68%),
-    radial-gradient(520px 300px at 22% 95%, rgba(139, 47, 214, 0.24), transparent 65%),
-    linear-gradient(125deg, #0C2344 0%, #103562 52%, #134A7F 100%);
-  --a2-stripe: linear-gradient(90deg, #14487E 0%, #14487E 33%, #8B2FD6 33%, #8B2FD6 66%, #00C1DE 66%, #00C1DE 100%);
+  /* Insight header and digest masthead gradient: navy to teal */
+  --a2-header-bg: linear-gradient(120deg, #0A2A52 0%, #003C71 45%, #00606E 100%);
+  --a2-stripe: none;
 
   /* Typography */
-  --a2-font: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --a2-font: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --a2-text-xs: 11px;
   --a2-text-sm: 12.5px;
   --a2-text-base: 14px;
@@ -75,15 +72,15 @@
   --a2-sp-7: 28px;
 
   /* Radii */
-  --a2-r-sm: 6px;
-  --a2-r-md: 8px;
-  --a2-r-lg: 12px;
+  --a2-r-sm: 8px;
+  --a2-r-md: 10px;
+  --a2-r-lg: 16px;
   --a2-r-pill: 999px;
 
   /* Elevation */
-  --a2-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
-  --a2-shadow-drawer: -12px 0 36px rgba(9, 26, 48, 0.24);
-  --a2-shadow-modal: 0 20px 50px rgba(9, 26, 48, 0.28);
+  --a2-shadow-card: 0 1px 2px rgba(16, 28, 46, 0.05), 0 10px 28px rgba(16, 28, 46, 0.08);
+  --a2-shadow-drawer: -12px 0 36px rgba(10, 26, 48, 0.22);
+  --a2-shadow-modal: 0 20px 50px rgba(10, 26, 48, 0.24);
 
   /* Motion timings */
   --a2-motion-fast: 150ms;

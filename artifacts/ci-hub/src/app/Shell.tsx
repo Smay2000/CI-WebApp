@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { BrandMark, Icon, icons } from "@/a2/_shared/Shell";
+import { BrandMark, Icon, icons, solarNav } from "@/a2/_shared/Shell";
 import { ROLES, useStore, type Role } from "@/store/store";
 import { MARKETS, ORDER } from "@/store/content";
 import { inSelection, matchesDashFilter, readDashFilter, ROWS } from "./dashData";
@@ -289,13 +289,13 @@ function LeadShell({ children }: { children: ReactNode }) {
     <div className="ci-frame">
       <div className="a2 ci-lead">
         <header className="ci-topbar">
-          <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
+          <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b><span className="ci-top-sub">Endoscopy EMEA</span></Link>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/insights" className="ci-side-parent" data-testid="side-library"><Icon d={icons.library} small /><span>Insights Library</span></Link>
+              <Link href="/insights" className="ci-side-parent" data-testid="side-library"><Icon d={solarNav.libraryNav} /><span>Insights Library</span></Link>
               {/* The library's views sit under it as sub-categories, like a shop's category menu. */}
               <div className="ci-side-sub" role="group" aria-label="Insight views">
                 {items.map(([f, label]) => (
@@ -334,13 +334,13 @@ function RsmShell({ children }: { children: ReactNode }) {
     <div className="ci-frame">
       <div className="a2 ci-lead">
         <header className="ci-topbar">
-          <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b></Link>
+          <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b><span className="ci-top-sub">Endoscopy EMEA</span></Link>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
-              <Link href="/dashboard" className="ci-side-parent" data-testid="side-dashboard"><Icon d={icons.landscape} small /><span>Your Dashboard</span></Link>
+              <Link href="/dashboard" className="ci-side-parent" data-testid="side-dashboard"><Icon d={solarNav.dashboardNav} /><span>Your Dashboard</span></Link>
               {/* The dashboard's views sit under it as sub-categories, as in the CI Lead sidebar. */}
               <div className="ci-side-sub" role="group" aria-label="Insight views">
                 {items.map(([f, label]) => (

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import type { Urgency } from "./data";
+import { SOLAR_BY_PATH, solarNav } from "./solarIcons";
+
+export { solarNav };
 
 export const icons = {
   library: "M4 6.5L12 3l8 3.5-8 3.5L4 6.5zM4 12l8 3.5 8-3.5M4 17.5L12 21l8-3.5",
@@ -22,6 +25,11 @@ export const icons = {
 };
 
 export function Icon({ d, small }: { d: string; small?: boolean }) {
+  /* Solar replacement, when there is one: either mapped from the original path or passed in as markup. */
+  const solar = d.startsWith("<") ? d : SOLAR_BY_PATH[d];
+  if (solar) {
+    return <svg className={`a2-ic solar${small ? " sm" : ""}`} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: solar }} />;
+  }
   return (
     <svg className={`a2-ic${small ? " sm" : ""}`} viewBox="0 0 24 24" aria-hidden="true">
       <path d={d} />
@@ -32,17 +40,19 @@ export function Icon({ d, small }: { d: string; small?: boolean }) {
 export function BrandMark() {
   return (
     <span className="a2-brand-mark" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="12" cy="12" r="8" opacity="0.55" />
-        <circle cx="12" cy="12" r="4.5" />
-        <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+      {/* Signals converging into one insight */}
+      <svg width="30" height="30" viewBox="0 0 32 32">
+        <defs><linearGradient id="ci-mark-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#00A3AD" /><stop offset="1" stopColor="#003C71" /></linearGradient></defs>
+        <rect width="32" height="32" rx="9" fill="url(#ci-mark-g)" />
+        <path d="M7 9.5c6 0 9 2.5 12 6.5M7 16h12M7 22.5c6 0 9-2.5 12-6.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.75" />
+        <circle cx="22" cy="16" r="3.6" fill="#fff" />
       </svg>
     </span>
   );
 }
 
 export function StrengthRings({ size = 26, onDark = true }: { size?: number; onDark?: boolean }) {
-  const stroke = onDark ? "#4CE0F5" : "#14487E";
+  const stroke = onDark ? "#7FE3E9" : "#0A2A52";
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
       <circle cx="14" cy="14" r="11" stroke={stroke} strokeWidth="1.6" opacity="0.45" />
