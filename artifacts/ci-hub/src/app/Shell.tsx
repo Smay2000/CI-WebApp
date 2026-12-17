@@ -290,6 +290,11 @@ function LeadShell({ children }: { children: ReactNode }) {
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/insights" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b><span className="ci-top-sub">Endoscopy EMEA</span></Link>
+          <span className="a2-flex" />
+          <nav className="ci-app-switch" aria-label="Switch between the demo apps">
+            <span className="on" aria-current="page">CI Hub</span>
+            <a href="https://ci-field-agent-demo.vercel.app" data-testid="link-field-agent">Field agent<Icon d={icons.arrowRight} small /></a>
+          </nav>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">
@@ -335,6 +340,11 @@ function RsmShell({ children }: { children: ReactNode }) {
       <div className="a2 ci-lead">
         <header className="ci-topbar">
           <Link href="/dashboard" className="ci-top-brand" data-testid="link-home"><BrandMark /><b>CI Hub</b><span className="ci-top-sub">Endoscopy EMEA</span></Link>
+          <span className="a2-flex" />
+          <nav className="ci-app-switch" aria-label="Switch between the demo apps">
+            <span className="on" aria-current="page">CI Hub</span>
+            <a href="https://ci-field-agent-demo.vercel.app" data-testid="link-field-agent">Field agent<Icon d={icons.arrowRight} small /></a>
+          </nav>
         </header>
         <div className="ci-lead-body">
           <aside className="ci-side" aria-label="Sections">

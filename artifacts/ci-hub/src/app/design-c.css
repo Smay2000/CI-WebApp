@@ -267,3 +267,9 @@ div.ci-ws-item.ci-ws-item-off { margin: 0 12px 8px; width: auto; opacity: 0.6; b
 .ci-ws-list:not(.full) .ci-ws-search-row .ci-sort-dd .a2-ic:not(:first-child) { display: none; }
 .ci-ws-list:not(.full) .ci-ws-search-row .a2-dd { padding: 0 10px; }
 .ci-rsm-grid .ci-dash-bar { grid-template-columns: 168px 1fr 28px; }
+
+/* ---------- Demo switch between CI Hub and the field agent (top bar, right) ---------- */
+.ci-app-switch { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 12.5px; }
+.ci-app-switch > * { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; color: #C2CEDD; font-weight: 500; white-space: nowrap; transition: background var(--a2-motion-fast) ease, color var(--a2-motion-fast) ease; }
+.ci-app-switch .on { background: #FFFFFF; color: #0A1A30; font-weight: 600; }
+.ci-app-switch a:hover, .ci-app-switch a:focus-visible { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
