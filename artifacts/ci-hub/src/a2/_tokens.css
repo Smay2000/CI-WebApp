@@ -14,6 +14,13 @@
   --a2-cyan-soft: #E3F3F2;
   --a2-cyan-text: #00737B;
 
+  /* Design system accents and soft fills (overridden by app/design-midnight.css) */
+  --ci-accent: #00A3AD;
+  --ci-accent-ink: #00737B;
+  --ci-accent-soft: #E3F3F2;
+  --ci-tint: #EFF7F6;
+  --ci-line-soft: #EFECE6;
+
   /* Surfaces */
   --a2-bg: #F6F4EF;
   --a2-surface: #FFFFFF;
