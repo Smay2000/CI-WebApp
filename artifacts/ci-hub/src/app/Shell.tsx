@@ -279,8 +279,9 @@ function LeadShell({ children }: { children: ReactNode }) {
     return id ? `/insights/${id}${qs}` : `/insights${qs}`;
   };
   const items: [string, string, string][] = [
-    ["new", "New Insights", "M4 13h4.5l1.5 3h4l1.5-3H20M6.5 5h11L20 13v6H4v-6z"],
+    /* All Insights is listed first, but New Insights is still the landing view (plain /insights). */
     ["all", "All Insights", icons.library],
+    ["new", "New Insights", "M4 13h4.5l1.5 3h4l1.5-3H20M6.5 5h11L20 13v6H4v-6z"],
     ["urgent", "Urgent Insights", icons.flag],
     ["hold", "Compliance Review", icons.check],
   ];
