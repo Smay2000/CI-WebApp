@@ -302,8 +302,8 @@ function LeadShell({ children }: { children: ReactNode }) {
             <p className="ci-side-h first">SECTIONS</p>
             <nav className="ci-side-nav">
               <Link href="/insights" className="on" data-testid="side-library"><Icon d={icons.library} small /><span>Insights Library</span></Link>
-              <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Landscape</span></span>
-              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Health</span></span>
+              <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Competitive Landscape</span></span>
+              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Competitive Health</span></span>
             </nav>
             <span className="a2-flex" />
             <UserMenu />
