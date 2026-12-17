@@ -1,0 +1,188 @@
+/* CI Hub "Midnight" look: near-black navy, dotted signal field, electric blue accent, lighter headlines.
+   Loaded after design-c.css (see main.tsx) and built almost entirely from token overrides.
+   ROLLBACK: remove the import of this file in main.tsx and the app returns to the warm design (tag design-warm-2026-12-17). */
+
+:root {
+  --a2-navy: #8FB4FF;
+  --a2-navy-hover: #B5CCFF;
+  --a2-navy-deep: #05070F;
+  --a2-navy-rail: #070A16;
+  --a2-purple: #4F7CFF;
+  --a2-purple-soft: rgba(79, 124, 255, 0.16);
+  --a2-purple-text: #8FB4FF;
+  --a2-cyan: #4F7CFF;
+  --a2-cyan-soft: rgba(79, 124, 255, 0.16);
+  --a2-cyan-text: #8FB4FF;
+
+  --ci-accent: #4F7CFF;
+  --ci-accent-ink: #8FB4FF;
+  --ci-accent-soft: rgba(79, 124, 255, 0.16);
+  --ci-tint: rgba(79, 124, 255, 0.10);
+  --ci-line-soft: rgba(255, 255, 255, 0.07);
+
+  --a2-bg: #0A0E1C;
+  --a2-surface: #0F1426;
+  --a2-surface-subtle: #131A30;
+  --a2-surface-tint: #161E38;
+  --a2-border: rgba(255, 255, 255, 0.10);
+  --a2-border-strong: rgba(255, 255, 255, 0.18);
+
+  --a2-text-1: #EEF2FB;
+  --a2-text-2: #A9B4CC;
+  --a2-text-3: #6F7B98;
+  --a2-text-on-dark-2: #A9B4CC;
+  --a2-text-on-dark-3: #6F7B98;
+
+  --a2-high: #FF8F86;
+  --a2-high-on-dark: #FF8F86;
+  --a2-high-soft: rgba(255, 143, 134, 0.10);
+  --a2-medium: #F2B552;
+  --a2-medium-dot: #F2B552;
+  --a2-medium-on-dark: #F2B552;
+  --a2-hold-bg: rgba(242, 181, 82, 0.09);
+  --a2-hold-border: rgba(242, 181, 82, 0.35);
+  --a2-low: #8D98B3;
+  --a2-low-dot: #8D98B3;
+  --a2-success: #5FD3A0;
+  --a2-success-dot: #2FB57C;
+  --a2-success-soft: rgba(95, 211, 160, 0.12);
+  --a2-success-border: rgba(95, 211, 160, 0.30);
+
+  --a2-header-bg: radial-gradient(700px 320px at 85% 0%, rgba(47, 91, 255, 0.28), transparent 70%), linear-gradient(180deg, #0B1230 0%, #0A0E1C 100%);
+  --a2-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --a2-shadow-drawer: -12px 0 48px rgba(0, 0, 0, 0.6);
+  --a2-shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.10), 0 24px 60px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+body { background: #0A0E1C; }
+
+/* ---------- Type: lighter, tighter headlines ---------- */
+.a2 h1, .a2 h2, .ci-login h1,
+.ci-ws-list-title h1, .ci-rsm-title, .a2-digest-title-row h1,
+.ci-pane-head-wrap .a2-drawer-head h2, .a2-drawer-head h2, .a2-email-banner h2, .a2-email-sec-title h3, .a2-done-card h2 { font-weight: 400; letter-spacing: -0.03em; }
+.a2-metric-val { font-weight: 400; letter-spacing: -0.02em; }
+
+/* ---------- Shell ---------- */
+.ci-topbar { background: #05070F; border-bottom-color: rgba(255, 255, 255, 0.06); }
+.ci-top-sub { color: #6F7B98; }
+.ci-side { background: #070A16; }
+.ci-side-h, .a2-user small { color: #5F6B88; }
+.ci-side-nav a.ci-side-parent .a2-ic { color: #7FA2FF; }
+.ci-side-nav > span.off { color: #4D5873; }
+.ci-side-nav .ci-side-sub a { color: #A9B4CC; }
+.ci-side-nav .ci-side-sub a.on { background: rgba(79, 124, 255, 0.18); color: #FFFFFF; }
+.ci-app-switch .on { background: #E4ECFF; color: #0A0E1C; }
+.a2-brand-mark svg rect { fill: #3D63F2; }
+
+/* ---------- Signal field behind the insight header, digest masthead and sign-in ---------- */
+.a2-drawer-head, .a2-email-banner, .a2-dark-header { background: url("./signal-field.svg") right center / auto 100% no-repeat, var(--a2-header-bg); }
+.ci-login { background: url("./signal-field-nodes.svg") right 35% / 78% auto no-repeat, radial-gradient(900px 600px at 80% 10%, rgba(47, 91, 255, 0.26), transparent 70%), #05070F; }
+
+/* ---------- Buttons and controls ---------- */
+.a2-btn.primary { background: #4F7CFF; color: #FFFFFF; }
+.a2-btn.primary:hover { background: #6A90FF; }
+.a2-btn.white, .a2-btn.light, .ci-head-btn[data-testid="button-open-send"] { background: #E4ECFF; color: #0A0E1C; }
+.a2-btn.white:hover, .a2-btn.light:hover, .ci-head-btn[data-testid="button-open-send"]:hover, .ci-head-btn[data-testid="button-open-send"].on { background: #FFFFFF; }
+.a2-btn.dark { background: #1B2B6B; }
+.a2-btn.review, .a2-btn.review:hover { color: #1A1200; }
+.a2-btn.review:hover { background: #FFC769; border-color: #FFC769; }
+.a2-btn.outline:hover { background: var(--a2-surface-subtle); }
+.a2-dd, .a2-select-pill, .a2-pill-btn { color: var(--a2-text-1); }
+.a2-dd.on, .ci-dash-chip.on { background: rgba(79, 124, 255, 0.14); border-color: rgba(79, 124, 255, 0.45); color: #B5CCFF; }
+.ci-filter-count, .a2-step-dot.current, .ci-ws-digest .a2-sel-count.sm { background: #4F7CFF; color: #FFFFFF; }
+.a2-digest-bar { background: #111A3A; }
+.ci-switch { background: rgba(255, 255, 255, 0.18); }
+.ci-switch::after { background: #FFFFFF; }
+.ci-switch:checked { background: #4F7CFF; }
+.a2-check { accent-color: #4F7CFF; }
+.ci-curtain .grip { background: #1A2240; border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
+.ci-curtain .grip i { background: #8D98B3; }
+.ci-curtain-hint { background: #E4ECFF; color: #0A0E1C; }
+.a2-input, .a2-textarea, .ci-edit-area { background: #0A0E1C; color: var(--a2-text-1); border-color: rgba(255, 255, 255, 0.12); }
+.ci-ws-search { background: var(--a2-surface); }
+.ci-ws-search:focus-within { box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.22); }
+.ci-menu, .ci-user-menu, .ci-pop-note, .a2-suggest-pop, .ci-dash-pop, .ci-send-pop, .a2-modal, .a2-toast { background: #141B33; box-shadow: var(--a2-shadow-modal); }
+.ci-menu button:hover, .ci-menu a:hover, .ci-role-opt:hover, .ci-user-link:hover, .ci-dash-pop button:hover { background: rgba(255, 255, 255, 0.06); }
+.ci-menu .ci-filter-row .ci-filter-dd, .ci-menu .ci-filter-chips button, .a2-chip, .a2-chip.plain { background: #0F1426; }
+.ci-scrim, .a2-scrim, .a2-modal-layer { background: rgba(2, 4, 10, 0.62); }
+.ci-user-menu-head .a2-avatar, .ci-login-role .a2-avatar { background: #24345F; }
+.a2-next li::before { background: #4F7CFF; }
+
+/* ---------- Lists and cards ---------- */
+.ci-ws-digest { background: #0C1122; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.ci-ws-digest > .a2-ic { color: #8FB4FF; }
+.ci-ws-item, .ci-ws-item:hover, .ci-ws-item.on { background: var(--a2-surface); }
+.ci-ws-item:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.ci-ws-item.on { box-shadow: 0 0 0 1.5px #4F7CFF, 0 8px 30px rgba(47, 91, 255, 0.18); }
+.ci-ws-item.held { background: #17170F; box-shadow: 0 0 0 1px rgba(242, 181, 82, 0.35); }
+.ci-ws-item.held.on { box-shadow: 0 0 0 1.5px #F2B552; }
+.ci-ws-pickrow.on > .ci-ws-item { background: var(--a2-surface); }
+.ci-ws-urg.high, .a2-urg.high { background: rgba(255, 143, 134, 0.12); }
+.ci-ws-urg.medium, .a2-urg.medium { background: rgba(242, 181, 82, 0.12); }
+.ci-ws-urg.low, .a2-urg.low { background: rgba(141, 152, 179, 0.14); color: #A9B4CC; }
+.ci-ws-urg.low { color: #A9B4CC; }
+.ci-star { color: #4D5873; }
+.ci-star.on, .ci-star:hover { color: #F2C14E; }
+.ci-star-all.on svg path { color: #F2C14E; fill: #F2C14E; stroke: #F2C14E; }
+.ci-ws-table .a2-row:hover, .a2-row:hover, .ci-ilink:hover, .a2-crow:hover { background: rgba(255, 255, 255, 0.03); }
+.a2-row.held, .a2-crow.held { background: rgba(242, 181, 82, 0.07); }
+.a2-row.held:hover, .ci-ws-table .a2-row.held:hover { background: rgba(242, 181, 82, 0.11); }
+.a2-row.selected, .a2-row.opened, .a2-crow.selected { box-shadow: inset 3px 0 0 #4F7CFF; }
+.a2-row:hover .ci-row-go, .ci-row-go:focus-visible { background: rgba(79, 124, 255, 0.16); color: #B5CCFF; }
+.a2-tag.neutral, .a2-tag.market { background: rgba(255, 255, 255, 0.05); }
+.a2-tag.dark-cyan { background: #4F7CFF; color: #FFFFFF; }
+.a2-tag.market.accent { background: rgba(79, 124, 255, 0.14); }
+.a2-mark-price { color: #F2B552; }
+.ci-results mark { background: rgba(79, 124, 255, 0.30); }
+
+/* ---------- Insight card: facts as a plain row, not tiles ---------- */
+.a2-metrics { gap: 0; margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.a2-metric, .a2-metric + .a2-metric { padding: 2px 20px 2px 0; border-radius: 0; background: none; }
+.a2-metric + .a2-metric { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, 0.10); }
+.a2-metric small, .a2-metric p, .a2-email-banner p, .a2-email-banner .a2-eyebrow, .a2-eyebrow { color: #9FB0D4; }
+.ci-head-btn, .a2-sq-btn { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+.a2-tag.dark { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.10); color: #DCE6FF; }
+.ci-pane-tabs em { background: rgba(255, 255, 255, 0.08); }
+.a2-hold-notice { background: rgba(242, 181, 82, 0.12); }
+.a2-hold-notice .mk { color: #1A1200; }
+.a2-leg-dot, .a2-dots i { background: #8FB4FF; }
+.a2-leg-ring, .a2-dots i.ring { background: transparent; }
+.a2-panel.sent h3 { color: #5FD3A0; }
+.a2-sent-msg, .a2-locked, .a2-unlocked { background: #0A0E1C; }
+.a2-mark-edit { box-shadow: inset 0 0 0 1px #8FB4FF; }
+
+/* Charts drawn with fixed colours in the components: re-tint for the dark background. */
+.a2-chart-svg [fill="#0A2A52"] { fill: #8FB4FF; }
+.a2-chart-svg [stroke="#0A2A52"] { stroke: #8FB4FF; }
+.a2-chart-svg [fill="#FFFFFF"] { fill: #0A0E1C; }
+.a2-chart-svg [stroke="#00A3AD"] { stroke: #5FD3F5; }
+.a2-chart-svg g[stroke="#E6E2DA"] { stroke: rgba(255, 255, 255, 0.10); }
+.a2-chart-svg g[stroke="#9BB6D3"] { stroke: #4F7CFF; opacity: 0.45; }
+.a2-chart-svg text[fill="#0F172A"] { fill: #EEF2FB; }
+.a2-chart-svg text[fill="#64748B"] { fill: #6F7B98; }
+.a2-leg-ring { border-color: #5FD3F5; }
+.a2-str.ci-str rect { fill: #8FB4FF; }
+
+/* ---------- Digest ---------- */
+.a2-select-pill { background: #0A0E1C; }
+.a2-ai-chip { background: #4F7CFF; }
+.a2-email-icard, .a2-chart-box { background: #0A0E1C; }
+.a2-step-dot.done { background: rgba(79, 124, 255, 0.18); color: #8FB4FF; }
+.ci-icard-x { background: #141B33; }
+
+/* ---------- Sales manager dashboard ---------- */
+.ci-rsm .ci-dash-chip.plain, .ci-dash-chip, .ci-export-off { background: var(--a2-surface); border-color: rgba(255, 255, 255, 0.08); }
+.ci-dash-track { background: rgba(255, 255, 255, 0.07); }
+.ci-dash-track i.navy, .ci-dash-track i.cyan, .ci-dash-track i.purple { background: #33456B; }
+.ci-dash-bars > .ci-dash-bar:first-child .ci-dash-track i { background: linear-gradient(90deg, #2F5BFF, #8FB4FF); }
+.ci-rsm-search, .a2-search { background: #0A0E1C; }
+.ci-rsm-search input, .a2-search input { color: var(--a2-text-1); }
+
+/* ---------- Sign-in and dialogs ---------- */
+.ci-login-card { background: #0F1426; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 80px rgba(0, 0, 0, 0.6); }
+.ci-login-role { background: #0A0E1C; }
+.ci-login-role.on { background: #131A30; box-shadow: inset 0 0 0 1.5px #4F7CFF; }
+.ci-login-role.on .ci-login-radio { border-color: #4F7CFF; background: #4F7CFF; }
+.ci-export-format.on { background: #131A30; border-color: #4F7CFF; }
+.ci-export-chip { color: #B5CCFF; }
