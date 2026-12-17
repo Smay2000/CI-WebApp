@@ -186,9 +186,3 @@ body { background: #0A0E1C; }
 .ci-login-role.on .ci-login-radio { border-color: #4F7CFF; background: #4F7CFF; }
 .ci-export-format.on { background: #131A30; border-color: #4F7CFF; }
 .ci-export-chip { color: #B5CCFF; }
-
-/* ---------- High-urgency insights: a red ring around the card ---------- */
-.ci-ws-item:has(.ci-ws-urg.high) { box-shadow: 0 0 0 1.5px rgba(255, 143, 134, 0.60); }
-.ci-ws-item:has(.ci-ws-urg.high):hover { box-shadow: 0 0 0 1.5px rgba(255, 143, 134, 0.85); }
-/* Selected and high: the blue selection ring stays inside, the red ring sits outside it. */
-.ci-ws-item.on:has(.ci-ws-urg.high) { box-shadow: 0 0 0 1.5px #4F7CFF, 0 0 0 3.5px rgba(255, 143, 134, 0.70), 0 8px 30px rgba(47, 91, 255, 0.18); }
