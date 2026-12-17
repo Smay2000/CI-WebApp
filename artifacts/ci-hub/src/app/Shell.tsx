@@ -86,7 +86,7 @@ function LeftRail() {
           <Icon d={icons.landscape} /><span>Competitive Landscape</span>
         </span>
         <span className="a2-nav-item ci-nav-off" aria-disabled="true" data-testid="nav-health">
-          <Icon d={icons.health} /><span>Competitive Health</span>
+          <Icon d={icons.health} /><span>Process Health</span>
         </span>
       </nav>
       )}
@@ -305,7 +305,7 @@ function LeadShell({ children }: { children: ReactNode }) {
                 ))}
               </div>
               <span className="off" aria-disabled="true" data-testid="side-landscape"><Icon d={icons.landscape} small /><span>Competitive Landscape</span></span>
-              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Competitive Health</span></span>
+              <span className="off" aria-disabled="true" data-testid="side-health"><Icon d={icons.health} small /><span>Process Health</span></span>
             </nav>
             <span className="a2-flex" />
             <UserMenu />
