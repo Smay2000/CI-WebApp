@@ -273,3 +273,7 @@ div.ci-ws-item.ci-ws-item-off { margin: 0 12px 8px; width: auto; opacity: 0.6; b
 .ci-app-switch > * { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; color: #C2CEDD; font-weight: 500; white-space: nowrap; transition: background var(--a2-motion-fast) ease, color var(--a2-motion-fast) ease; }
 .ci-app-switch .on { background: var(--a2-surface); color: #0A1A30; font-weight: 600; }
 .ci-app-switch a:hover, .ci-app-switch a:focus-visible { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+
+/* High-urgency insights: a red ring around the card (the midnight stylesheet sets its own version). */
+.ci-ws-item:has(.ci-ws-urg.high) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--a2-high) 55%, transparent); }
+.ci-ws-item.on:has(.ci-ws-urg.high) { box-shadow: var(--a2-shadow-card), 0 0 0 1.5px var(--ci-accent), 0 0 0 3.5px color-mix(in srgb, var(--a2-high) 60%, transparent); }
